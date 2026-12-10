@@ -4084,6 +4084,13 @@ const SET_ROWS = [
   { sec: 'Data', k: 'import', label: 'Import Save', fmt: () => 'Paste or Choose a File', act: () => { PANEL.open = 'import'; renderPanel(); } },
   { sec: 'Data', k: 'reset', label: 'Reset to Default', fmt: () => resetArmed() ? 'Press Again to Confirm' : 'Settings Only, Keeps Your Save', act: resetSettings },
 ];
+// private Vercel edition only: /api/session answers there (behind the login gate). Game Vibes is never https, so it
+// never probes and never shows the row. The auth cookie is httpOnly: nothing about it reaches settings, saves or storage.
+if (location.protocol === 'https:') fetch('/api/session', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(j => {
+  if (j?.edition !== 'midnight-vercel') return;
+  SET_ROWS.push({ sec: 'Data', k: 'logout', label: 'Log Out', fmt: () => 'This Device', act: () => { fetch('/api/logout', { method: 'POST' }).finally(() => location.replace('/')); } });
+  if (PANEL.open === 'settings') renderPanel();
+}).catch(() => {});
 // two presses within 3 s: only the settings return to SETTINGS_DEFAULT; the save, cash and best times are not touched
 const resetArmed = () => PANEL.resetArm > 0 && performance.now() - PANEL.resetArm < 3000;
 function resetSettings() {

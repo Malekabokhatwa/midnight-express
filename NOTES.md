@@ -1,0 +1,267 @@
+# Midnight Express: notes
+
+It's 1998 and you owe ¥250,000 on an old Kitsune 86. Each night runs from 23:47 to dawn on an endless
+night expressway. You carry courier jobs between service areas, thread traffic for near-miss cash,
+race rivals, stay ahead of the police, and make the loan payment by dawn.
+
+Open `index.html` from Game Vibes. Everything lives in that one file; the textures are embedded
+(`assets/` holds the source images).
+
+## Controls
+
+| Key | Action |
+|---|---|
+| W / ↑, S / ↓ | Throttle; brake (hold to reverse) |
+| A D / ← → | Steer (gentler at speed) |
+| Space | Handbrake (also starts a round) |
+| E | Service-area menu; hold for a tow |
+| L · F | Headlights · high beams (flash a rival to race) |
+| V · R · H | Wipers · radio · horn |
+| C · M | Cockpit / chase camera · paper road atlas |
+| Z X | Shift down / up (manual gearbox) |
+| Esc / P · Q · N | Pause · back to Game Vibes (from pause) · sound |
+| 1 2 3 4 0 (title) | Render scale · reduced motion · relaxed mode · gearbox · erase save |
+
+## Systems
+
+- **Road:** a seeded, endless expressway with city, coast and works regions. It has tunnels, service
+  areas about every 4 km, toll plazas about every 9 km, and gantry signs.
+- **Car:** a 2D rigid body on a bicycle tyre model, with weight transfer, a torque curve and an auto or
+  manual gearbox. Damage covers the body, lamps and temperature.
+- **Collisions:** an SAT solver for car against traffic and structures (pillars, islands, booths), plus
+  a wall solver for the guardrail and median. Positional correction runs first, then the impulse and
+  Coulomb friction.
+- **Traffic:** IDM car-following, lane changes, and recovery after being shunted. Police pursue when your
+  heat rises, and rivals stalk you and race on a headlight flash.
+- **Economy:** fuel, repairs, courier jobs, garage parts, tolls, tows, and the dawn payment.
+  Progress saves to `localStorage`.
+- **Look:** a PS1-style pipeline renders at low resolution, upscales with nearest-neighbour, then
+  applies ordered dither and 5-bit colour. The cockpit (gauges, mirror, radio) is drawn crisp on top.
+  Rain, wipers, and a dawn sky grade finish it.
+- **Debug:** `#test=1` runs the in-game test suite (results land on `window.__tests`). `#seed=N` fixes the
+  world. `window.ME` exposes `teleport`, `spawnTraffic`, `startPursuit`, `openStation`, `scene` and the
+  rest for QA.
+
+## This QA round (2026-12-09)
+
+Fixed:
+1. **Canopy lights:** the pure-white slabs are now real fixtures, each a dark housing with two cool
+   fluorescent tubes and a faint spill on the ceiling. Worn stations get dead and green-tinted tubes.
+   The toll canopy's single white slab became a grid of the same fixtures. The canopy point lights went
+   from 45 to 16 and moved down off the ceiling, which also removes the hot spot.
+2. **Road readability:** the road and paint shaders now get a headlight-wash term keyed to the car's
+   position, heading, beam and range. It follows curves and elevation, and markings retroreflect at
+   2.6× gain. High beams reach about 150 m. The spot apex moved back into the body and intensity
+   dropped, so nearby walls and pumps no longer blow out.
+3. **Blown whites:** the post pass now has a soft highlight shoulder above 0.72 linear, so values no
+   longer hard-clip. The pumps, pillars and toll booths got darker bodies with dark bands. The tunnel
+   strip lights were toned down from near-white.
+4. **Gauges:** the odometer had covered the speedo's "180"; it now sits below the scale. "km/h" and
+   "x1000 r/min" moved to positions the needle doesn't cross while driving.
+5. **Text and layout:**
+   - The title settings no longer wrap mid-option.
+   - The atlas places its labels away from the route and from each other, and now fits small windows.
+   - The debrief splits stats from the payment line.
+   - The feed and prompt sit above the dashboard visor, and they hide while pause, help or debrief
+     is open.
+6. **Collision:**
+   - A near-perpendicular wall hit spun the car at 8.4 rad/s, which felt like a launch. The yaw rate
+     that wall contacts leave behind is now capped at 3.5 rad/s.
+   - Pursuing police never actually made contact (their IDM gap was 3 m + 0.7 s). Now, when squarely
+     behind you, they close in and nudge at +1.5 m/s, which is below the damage threshold.
+
+## Verified
+
+- **In-game tests:** 36/36 pass (up from 29), repeated over 4+ runs with 0 console errors. The 7 new
+  tests are wall head-on (no pass-through, no launch, real damage), no sticking (scrape the median,
+  then drive off), and police push (contact made, no overlap, no launch). The existing tests cover
+  rear-end, head-on, side scrape, a 20° barrier hit, a station pillar, toll tunnelling at 216 km/h,
+  reversing off a wall, and a gentle bump.
+- **Collision results:**
+  - Max penetration is 0.005 m in every contact case.
+  - A wall hit at 25 m/s stops the car at the wall with no speed gain.
+  - Police shoves push you from 20 to about 26 m/s with a yaw rate under 0.1 rad/s.
+- **Screenshot tour** (headless Chromium, SwiftShader, 1920×1080, each frame viewed): title, cockpit at the
+  station, station menu, chase cam, toll (under the canopy), tunnel (cockpit and chase), coast road
+  (low and high beam), radio, paper atlas, police chase (chase cam and mirror), pause, help, dawn,
+  and debrief. Repeated at 960×540 for the title, cockpit, menu, atlas, pause and debrief.
+
+## Known limits (honest)
+
+- The QA ran in headless SwiftShader. Frame rate and GPU-specific looks were not measured on real
+  hardware.
+- Screenshots were reached by teleporting. No full real-time night was played start to finish this
+  round.
+- The pump and booth faces right in front of the headlights are still bright, though no longer
+  clipped. That's intentional: lit objects at arm's length.
+- The 3.5 rad/s yaw cap on wall contact is a gameplay limit, not physics. Handbrake spins away from
+  walls are unaffected.
+- Police only nudge from directly behind, within 0.6 m laterally. Side PIT manoeuvres aren't modelled.
+
+## Textures
+
+None needed. The existing embedded set covers everything, so there is no `TEXTURE-REQUESTS.md`.
+
+## Round 2026-12-09 (afternoon): handling, station exit, car look, rain
+
+- **Left pull:** damage pull used to be a fixed left steer (pullSign defaults to 1) worth ~40% of
+  highway lock, so a car with >25% body damage circled. It is now a fixed toe-out of at most ~1 mrad
+  (`env.pull`), about 0.5° per second. Clean cars track dead straight. A car held straight on a
+  bending road still drifts toward the outside of the bend: that's the road, not the car.
+- **Station exit:** the lay-by wall closed over 50 m (42° taper across the car's path). The exit taper
+  is now 120 m (`ST_RAMP_OUT`, STATION_LEN 310). The station layout keeps its old offset (`mid = s0 + 120`).
+- **Car:** Phong paint (specular), baked height and underside shading (`shadeBody`), a soft contact shadow
+  under every car (`CAR_SHADOW`), twin exhausts, a diffuser, reverse lenses, an off-axis fill light, and a
+  chase cam at 2.45 m.
+- **Rain:** world-space drops around the car. Each streak is motion blur along the drop's velocity
+  relative to the eye. Drops are lit by the headlight cone and nearby lamps and stay dark elsewhere
+  (additive blending), and they splash on the road inside the beam. Windshield beads now have a lens
+  crescent and wind trails.
+- **Tests:** 38/38. Two new tests: "handling: straight and true" and "station: drives out cleanly".
+- **UI (antislop: during):** the prompt is now a green expressway-sign plate with keycaps, below the car in chase cam (body.chase). The title has no frosted card: left falloff, amber keycaps, a separate start line, text-shadow over the canopy. The station menu, job slip and atlas are unchanged (they already had identity).
+
+## Round 2026-12-09 (late afternoon): braking spin, courier jobs, sound, PS1 car
+
+- **Braking spin (the real "unstable" bug):** at 150 km/h, braking with 5% steer used to spin the car 96°.
+  The front tyres had no friction circle (full brake force plus full side grip), the rear brakes took 36%,
+  and weight transfer made the car oversteer-unstable. The fix has four parts:
+  - a front friction circle with 15% ABS headroom;
+  - rear brakes capped at 40% of rear grip;
+  - tyre load sensitivity, where stiffness grows with sqrt(load);
+  - a stiffer rear tyre (B 14 vs 8; the handbrake still drops to 9).
+  Full brake with 30% steer now curves at 0.27 rad/s. Cornering radius is unchanged.
+- **Courier jobs:** 17 cargo types, each with a client line on the slip. Rush jobs are tagged, and a board
+  never repeats a cargo. The time is `contractTime`: dist / 21 m/s × tight × (relaxed 1.5) + 60 s. The old
+  formula asked for 29.5 m/s, and 34.7 m/s for koi, while a flawless bot with no traffic averages
+  33.4 m/s. New test: a clean run beats the tightest rush job (0.75) by more than 35% (255 s vs 364 s over 8.5 km).
+- **Sound:**
+  - Engine: an inline-four harmonic periodic wave, a half-order rumble, exhaust noise pulsed at the firing
+    rate, soft clipping that rises with load, and a non-resonant low-pass.
+  - Tyre squeal is band-passed noise; the horn is a 415/494 Hz pair; near-misses whoosh.
+  - Cash and chimes are struck-bar bells, and a compressor sits on the master.
+  - None of it has been listened to (headless).
+- **Car look:** `CAR_SKIN`, a 256² code-drawn skin multiplied over the paint and atlas-mapped by `skinUVs`
+  (side, top, nose and tail regions). `carPS1` gives Lambert shading, vertex snap and affine texturing. The
+  Phong specular is gone. A hand-painted skin (TEXTURE-REQUESTS.md) can replace CAR_SKIN one-to-one.
+- **Tests:** 39/39.
+
+## Round 2026-12-09 (evening): skin, gauges, cruise, lofi, town, people, station
+
+- **Car skin:** Malek's "Retro Hatchback Texture Atlas.png" is cropped into the 256² UV atlas as
+  `assets/textures/car_kitsune.png` and embedded in textures.js. Only the player uses it (`carMats.player`);
+  traffic keeps the code-drawn CAR_SKIN. The code pinstripe was removed.
+- **Gauges and radio:** drawn on the big canvas, then `pixelate()` shrinks them (3×/3×) with a 4×4 Bayer
+  dither and 5-bit colour, filtered nearest. The speedo labels every 40 km/h in bigger numerals.
+- **Jobs:**
+  - Only 1 or 2 stations away now, with time = dist / 17 m/s.
+  - Title key 3 cycles relaxed: off, then on, then cruise. Cruise stops the job clock, shows "no rush"
+    and hides times on the board.
+- **Station entry:** the entry ramp went from 50 to 110 m (STATION_LEN 370).
+- **Sound:**
+  - New lofi station, "77.7 MIDNIGHT LOFI", on by default: five HoliznaCC0 tracks (CC0 public domain,
+    downloaded with yt-dlp, loudnorm −20 LUFS, Opus 56k) in `assets/music.js` as base64, decoded by WebAudio.
+    The sources are in assets/music/.
+  - Driving mix cut hard: engine about ⅓, wind about ¼, rain and hiss about ½. Road roar now leads the mix.
+- **World:**
+  - `townBlock`: 30 m blocks on the city's right side, on an embankment level with the road. Each has a
+    frontage road, a sidewalk, gabled two-storey shops with lit windows, awnings, signs and light pools,
+    utility poles with wires and sodium lamps, and vending machines. Right-side city towers moved out to u 58+.
+  - `stepPeople`: up to 14 walkers on the town sidewalk and 3 at each station. They are box-built with
+    swinging limbs, some carry umbrellas, and they despawn past 260 m.
+  - Traffic now includes `bus` (lofted, lit windows, destination sign) and `moto` (bike plus rider).
+  - Station: octagonal pillars on plinths, faceted pumps (red band, lit price head, holsters, hoses),
+    bollards, a 12 m Mikura pole sign, a kiosk awning, a bench and bins.
+- **Tests:** 39/39, 0 console errors.
+- **Not done yet / next:**
+  - The pedestrians haven't been seen up close in the town.
+  - No horn or collision check for motorcycles beyond the shared SAT solver.
+  - Audio not heard by me (headless).
+  - The station entry "jank" was only addressed by the longer ramp; if it persists, ask Malek what exactly
+    feels janky (the camera? the stop zone? bumping the island?).
+
+- Pause screen: "Main menu" button (or T) returns to the title. Progress since the last station save is dropped, same as quitting.
+- People: station walkers moved off the forecourt onto a raised kerb in front of the shop (blocks cars). Anyone the car bears down on steps aside, then drifts back.
+- Station life (night 9 Dec): pavement wraps the shop (kerb obb 'kerb'), zebra at a 5.8-8.6 to the pumps, phone booth moved to a 10.
+  Walkers follow PED_EDGES between shop door (hidden inside), bench, vending, phone, pumps and parked-car doors; they wait at the
+  zebra until crossingClear(), jog sideways when the player bears down, and stop the car like a bollard if hit ('person' impact, no damage).
+  Visitors (traffic with t.visit): 1-2 parked by the shop, up to 2 at the outer pump lane (u -16, slots a -4.2 / 2.6), driver stands at the pump,
+  then they leave along u -16 to -20 and hand over to lane 0. Never in the centre lane (u -22), where you spawn and leave.
+- Driving mix halved again (9 Dec): engine, exhaust, intake, wind, road roar, wet hiss and squeal roughly x0.5.
+- Speed sag under full throttle (9 Dec): auto box now kicks down (throttle>0.7, rpm<4200, lower gear <6400). Overheat cut 0.55 -> 0.8 with a one-time feed warning at 112 C.
+- 3D model pipeline (9 Dec): assets/models/src/*.py build GLBs in headless Blender (blender -b --factory-startup --python X.py -- out.glb [preview.png]); assets/models.js embeds them (regenerate with the python snippet in the session or by hand: base64 of each glb). readGLB()/modelBuild() bake material-name colour roles into Builder geometry. Motorcycle + rider is the first model (3.1k tris), box version kept as fallback.
+- Textures in (9 Dec): shop_konbini (kiosk front, kiosk now 5.6 m tall, code awning removed), town_shops (4 panels on town shopfronts, UVs flipped so text reads, vertical signs dropped), car_bus (carMats.bus, skinH 3.7, emissive so the windows glow; code windows removed).
+- Save (9 Dec): state now also keeps temp, clock and the active job; autosaves every 5 s, on pause, on leaving a station, on pagehide/hidden. Resume is still at the last service area. DEFAULT_SAVE carries temp/clock/contract (missing them made the clock NaN on a fresh save).
+- Resume (9 Dec): save keeps pos {s,u,yaw}. Space on the title opens a chooser when the car was left >80 m from its last service area: carry on here (free), carry on and drop the job (free), tow to the last service area before the drop and still ahead (3000 + 900/km, skipped if unaffordable), start at the last service area with the job cancelled (free). Logic: resumeOptions/openResume/chooseResume; reset() applies G.resumeMode after placeAtStation.
+- Reviewer pass started (9 Dec): see REVIEW.md for found/fixed/asked/todo.
+- Round 10 Dec (night, supervised by Mr. Tux for Malek): all 10 requested textures wired. shop_konbini_side/_back on the kiosk
+  (MAT.konbiniSide/Back), vending (station + town, one machine per third), town_shops_2 (k8 picks one of 8 fronts; sheet 2 panels
+  are square so buildings get taller), town_side on shop side walls (up to depth height, tint above). Traffic skins: SKIN_RECTS
+  holds each atlas's measured side/top/front/rear rects; skinUVs(g,t,R) maps ground-to-roof; loftBody extras.skin drops code
+  glass, bumpers, grille and truck ribs; skinPaint keeps taxi/police white and tints sedan/van/truck; emissiveMap 0.2 self-light.
+  Near-side town: townBlock(B,s,rng,side) with U(u)=17-u and al()*side (180-degree turn); near towers start at u -34; walkers
+  on both sidewalks (nearSide), removed at tunnels / service areas. Tunnels: drops + film dry under cover; fans, emergency bays
+  (MAT.tsign code sign sheet), delineators, grime, entrance lighting. Wet road: 9 shaded strips per carriageway, puddles in
+  wheel tracks, lamp reflection streaks, tail streaks (tail builder), left lamp pools kept on the asphalt, town puddles.
+  Coast: fog forced 0.18 (was 0.35), haze +0.06; surf, rocks, pines, turbines, harbour villages + breakwater lights, nearer
+  boats with reflections, far-shore lights, sea colour lifted. People: mid-tone coats, PED_MAT adds vColor*0.42 emissive.
+  ME.playerMesh getter added for screenshots. Tests 39/39, 0 errors.
+- Round 3 (10 Dec, Tux R3): hamletAt(s) (coast, ~half the 500 m blocks, offset 140-340) cuts a road-level terrace u 19.5-42 with a
+  retaining wall into the cliff and dresses it (coast branch of buildScenery). Arrow poles on the sea rail. Far carriageway strips x0.62,
+  right lamp pools centre u 0.9 r 5.4. Sparks PointsMaterial sizeAttenuation false, 1.6 px. ME.teleport clamps u to the carriageway.
+  Tests 39/39, 0 errors.
+- Round 4 (10 Dec, Tux R4): coast terrain non-hamlet = toe wall u 19.5 (3 m) + lattice slope or rock bands (kind per 240 m),
+  quadAt(..., yA2, yB2) for seamless slopes, far-side lamps every 64 m (u 19.2, head 15.8). Hamlet houses u 23+, 1-3 floors,
+  lanterns, quay lamps at u 20.4. SOS posts on the sea rail (22% per scenery step, tsign SOS half). Gantry sign 6.8x3.4 at 4.5 m.
+  Lamp pools 4.8/4.2 x 7.5, 0x3a2009. Dawn: dawnE smoothstep, zenith 0x15264a, horizon 0x4a4a78, glow 0x6a3a4a.
+  yen() prints -¥. ME.openStation() = nearest; ME.renderer exposed; ME.teleport clamps to wallOffsets(s).
+  Play-test autopilot: /tmp/tour/ad.js (heading-assist + real W/S keys, lane picking; window.__adGen++ stops it).
+- Round 5 (10 Dec, Tux R5): tunnel fixtures = detail housing + lamp lens box 2.4 m every 8 m at u -6.6/5.0 (PS(i*DS+2)),
+  pools 7.5x6. worksSite(B, PS, s0, obbs, lamps, rng) once per 420 m block (B._wk guard). MAT.tsign canvas is 256x64 in quarters:
+  exit, SOS, 工事中 board, arrow board. B.distant / MAT.distant (fog false) for far shore + isaribi boats. Guardrail delineators
+  i%3, guide posts i%9. Shoulder strip base 0.48/0.5. Rival race want by bend over 70 m, lead rubber band, spawn car.s-70.
+  stepPolice: hidden = |d|>420 or (in a station, u < WALL_L-4, |d|>60); bust needs |du|<9. tuneRadio feeds the station.
+  Play-test tools: /tmp/tour/gp.js (fake gamepad running the test-suite steering law: window.__cap, __bendCap, __forceLane).
+
+## Round 1 (10 Dec 2026, Mr. Tux R1 brief, staging copy only) -- v1.1.0
+- Shops: town shopfronts were painted quads 6 cm in front of a box face (sides 1 cm), vending fronts 1 cm: with
+  near 0.1 / far 1400 and PS1 vertex snapping (each quad snaps its own corners) they tore through each other at range.
+  Builder.box takes `skip: '+z -z +x -x +y -y'`; town shops now keep only the box's back, the painted front/sides ARE the
+  walls (front at u 40.8, plain wall above hq), vending skips its front face. Station konbini had no overlay (clean).
+- Slide: SPEC.rearB rear cornering stiffness 14 -> 15 (+7%). Lane change at 108 km/h: mean sideslip about 9-11% less dry;
+  holding full lock about 15-17% less. Handbrake (9) untouched.
+- Fuel: burnFuel(ds, throttle, dt) in every mode; relaxed/cruise at 0.5x (was: no drain at all in relaxed, the reported bug).
+  Chase-cam FUEL bar under cash (#fuel-hud, hidden in cockpit), one low-fuel feed at 15% with the next SA distance.
+  Out of fuel in relaxed: tow is free and says so.
+- Settings panel (O on title and pause, PANEL/SET_ROWS/adjustSetting): master, radio, engine (A.engVol), ambience (A.ambVol
+  scales wind/road/rain/hiss/amb/waves), steering sens, camera shake (impact shake + head motion), CRT (post dither,
+  5-bit, vignette all x uniform), render scale, reduced motion, gearbox, pace (normal/relaxed/cruise), fullscreen,
+  tips reset, export, import, controller (info row). All persist in the 'settings' key; export carries them.
+- Credits and changes (I): VERSION, CHANGES, CREDITS. Title shows v1.1.0 · 10 Dec 2026.
+- Saves: SAVE_V 3 (adds teach{}); normalizeSave(raw) migrates v1/v2 (seenTutorial => all tips done). readSlot() reports junk;
+  damaged main slot is kept in 'state-corrupt', 'state-backup' (written at most once a minute) restores, else fresh;
+  G.notice shows on the title and once as a feed. exportCode()/exportSave() (clipboard + .json download), importSave()
+  (refuses non-JSON, other games, newer versions; old save becomes the backup). Erase clears the backup too.
+- Onboarding: TEACH steps goal, engine, toll, fuel (<25%), job, deliver; one card bottom-left, done for good, B hides all,
+  Settings > First-night tips brings them back. #goal objective line top centre: loan due, now, short/covered, next step.
+- Softlocks: out of fuel on a station ramp/lay-by could not tow (tow only off-station). canTow = stuck, not in the canopy
+  zone, and (off-station or empty or totalled); tow() takes you to the station you are in if its pumps are ahead.
+  Totalled with no cash: "Repair on credit" (1.5x into the loan).
+- Frame: autoPause on blur/visibility hidden; contextmenu blocked page-wide; PageUp/Down/Home/End no longer scroll;
+  typing in the import textarea is not driving; webglcontextlost pauses with a note. No-WebGL screen already existed (verified).
+- Controller: padBridge maps Start=Esc (pause), D-pad=arrows, X=E (station + hold to tow), and A=Enter / B=Backspace only
+  in menus. Driving still reads the pad in input(). Verified with a stub pad in the suite only; no real controller here.
+- Debug: ME.view = { pos, at } free camera; ME.roadFrame, ME.townLevel exposed.
+- Tests 60/60 (was 39): fuel x5, tow x2, repair credit, job expiry, slide vs rearB 14, saves x7, settings x3, controller.
+  Station drive-out bot now gets 20 s (was 14): with rearB 15 its crude steering law overshoots once before it exits.
+
+### Round 1 review fixes (Mr. Tux brutal pass, 10 Dec)
+- Shop "blank sign" slabs were the upstairs-window lamp box (flat lit rectangle, grey-blue/green tints). Now a real
+  window in townBlock: dark frame, mullion gap, two warm amber panes, brown blind on the top third. RNG stream unchanged.
+  Proof: shots-round1/shops-windows-fixed.png.
+- Steering sensitivity: shipped default was already 1.0x; the UI caps at 1.4x, so 1.8x came from an unclamped stored or
+  imported value. New sanitizeSettings() (after SET_ROWS) resets any out-of-range slider/list value to its default on
+  load and on import. New test: sens 1.8 -> 1.0.
+- Title at 640x360/480x360 overflowed (start line off screen, hint groups split). Drive hints now nowrap .opt groups;
+  @media (max-height:480px),(max-width:560px) hides the lede and shrinks logo/text. 720p unchanged.
+  Proof: shots-round1/title-small-widths.png.
+- Tests 61/61, 0 console errors.

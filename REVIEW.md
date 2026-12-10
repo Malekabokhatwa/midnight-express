@@ -1,0 +1,80 @@
+# Playtest review (reviewer pass, 9-10 Dec)
+
+Status key: FIXED / ASKED (waiting on Malek) / TODO (next session).
+Round notes from Mr. Tux (Malek's supervising bot, night of 9-10 Dec) are folded in as R1/R2.
+
+## Found and fixed
+- FIXED Shop sides and back wore the apartment-tower texture. Now Malek's shop_konbini_side / _back paintings (10 Dec).
+- FIXED Forecourt black beyond the canopy: 5 lamp posts (lot, parking, crossing) with light pools and collision.
+- FIXED Vending machines (station + town) were flat coloured slabs: vending.png, one machine per third of the sheet.
+- FIXED Town fronts repeated (4 panels): town_shops_2 adds 4 more (square panels, taller buildings); town_side on shop side walls.
+- FIXED Traffic all shared one code skin: sedan/taxi/police/van/truck wear Malek's painted atlases (measured rects in SKIN_RECTS,
+  slight self-light so they read at night; sedans/vans/trucks keep a paint tint so the road isn't clones).
+- FIXED R1/R2 town only on the far side: near-side town (townBlock side -1, the same block turned 180 degrees so signs read),
+  near towers pushed behind it, walkers on both sidewalks, no near town or walkers at service areas.
+- FIXED R2 rain drops stayed on the windscreen inside tunnels: drops and film dry off under cover in a few seconds.
+- FIXED R2 tunnel a bare tube: jet fan pairs, emergency bays (exit + SOS signs, extinguisher, recess), amber delineators,
+  wall grime, extra entrance-zone lighting near the portals.
+- FIXED R1/R2 road a flat brown band: asphalt in shaded strips (dark wheel tracks, lighter lane centres, dull shoulders, wandering
+  along), puddles in the wheel tracks, lamp reflections streaked on the wet road, tail-light streaks behind every car, lamp pools
+  no longer float in the air past the rail (that was the brown sheet beside the road), puddles on town streets.
+- FIXED R1/R2 coast a void: sea fog forced far less often (0.35 to 0.18, haze +0.15 to +0.06), surf + rocks at the waterline,
+  pine silhouettes on the ridge, wind turbines with beacons, harbour villages (windows, quay lamps, red/green breakwater lights,
+  their streaks on the water), more and nearer fishing boats with reflections, far-shore town lights on the horizon, sea lifted.
+- FIXED R1 people were black silhouettes: mid-tone coat palette + a little self-fill light (PED_MAT shader), proof close-ups taken.
+
+- FIXED R3 coast from the cockpit: fishing hamlets on a road-level terrace beside the far carriageway in about half the coast
+  500 m blocks (houses with lit windows, quay lamps, vending, boats on trailers, blue harbour sign); red/white arrow poles on the sea
+  rail; the far carriageway darkened (no lamps of its own) and right-hand lamp pools kept inside the median: the brown band is gone.
+- FIXED R3 tunnel amber squares: crash sparks were distance-scaled points, huge beside the cockpit. Now fixed 1.6 px.
+- FIXED debug teleport past the median produced a NaN car (black screen); teleport clamps to our carriageway. Normal play is
+  covered by the median tests.
+- CHECKED toll plaza approach (cockpit), bus in motion; sparks scale.
+
+- FIXED R4 coast hillside: concrete toe wall + lattice-framed slope (法枠) or banded rock face per 240 m, no stair seams
+  (slopes interpolate both ends), far-side sodium lamps every 64 m lighting the far lanes and washing the wall.
+- FIXED R4 hamlets read from the cockpit: houses 4.5-9 m tall from u 23 (was 27+), 1-3 floors of bigger windows, red lanterns,
+  quay lamps along the terrace edge. Sea-side villages cannot read by design: the coast road is 43-64 m above the sea, so the
+  rail hides anything not near the horizon. Road-level interest now lives inland + SOS phone posts on the sea rail.
+- FIXED R4 city gantry sign 8x4 m -> 6.8x3.4 m at 4.5 m; lamp pools 6.8x11 -> 4.8x7.5 and dimmer, streaks shorter.
+- FIXED R4 ME.openStation() with no argument opens the nearest station.
+- FIXED negative cash showed as ¥-3,600 (now -¥3,600); repair line says "N% damage".
+- FIXED dawn was invisible: last 35 min blend zenith, horizon and glow to blue/violet (dawn.png).
+- FIXED ME.teleport clamps to the real wall at s (wallOffsets), so station forecourts are reachable again.
+- PLAYED rival race (challenge, F flash, 3 km bar, loss result), police pursuit (heat -> cop spawns behind -> busted fine
+  ¥13,600 when stopped), courier loop Mikura -> Hayase (slip, toll ¥700, paid on arrival), dawn screen, motorbike in motion,
+  cockpit at 360p (gauges readable). Proof: /tmp/tour/proof-r4/.
+- PERF (software renderer only, no real GPU here): city 345 draw calls / 90k tris per frame, coast 174 / 75k, tunnel 188 / 61k.
+
+- FIXED R5 tunnel: fixtures are housings with lit lenses + wall wash (were edge-on strips = diagonal dashes); road pools
+  brighter; amber delineators bigger with halos.
+- FIXED R5 works zones: a night roadworks site every ~420 m at road level (advance 工事中 board, cones, yellow/black barrier,
+  arrow-board truck with chevrons + obb, tripod work lights, excavator and dump truck past the rail). Shoulders darker
+  everywhere (base 0.48/0.5): the brown band is gone in works and coast too.
+- FIXED R5 coast sea side: tall guide posts with reflectors every 36 m, rail delineators every 12 m, far-shore town raised
+  onto the far hills (it sat below the rail line) and fog-free (MAT.distant), squid-fishing boat lights on the horizon.
+- FIXED R5 city lamp streaks: one short dim streak per lamp.
+- FIXED R5 race balance: the rival held 209 km/h through every bend (unwinnable on the coast). It now brakes for bends
+  (37/47/58 m/s), mild catch-up either way, and spawns 70 m back so it can reach a fast player. WON a race on the coast
+  ("Beat The Wangan Ghost +¥5,000", win.png).
+- FIXED R5 pursuit escape: hiding in a service area never worked (loseT was reset every frame) and a cop passing on the
+  road could bust a car parked 26 m away in the forecourt. ESCAPED by pulling into Hayase (esc1.png).
+- FIXED R5 radio at 360p: station name 32 px on the LCD + a toast on tuning. Wipers read (blade + toast).
+- Note: Tux's s=9000/20000 are tunnel/works on his seed; on seed 1 they are coast. Checked tunnels at 5900/11700, works at 29300+.
+
+## Round 1 (10 Dec, v1.1.0, staging)
+- FIXED shop texture glitch: town shopfronts and vending fronts z-fought their own box faces (1-6 cm apart, PS1 snap
+  makes them tear). Hidden box faces removed. Proof: shots-round1/shops-before-ztears.png vs shops-after-*.png.
+- FIXED fuel "doesn't decrease": relaxed/cruise skipped fuel entirely. Now half rate in relaxed, full in normal; fuel bar in
+  chase view; low-fuel warning; free tow in relaxed says it is free. ASK Malek: keep half rate in relaxed? (recommended yes)
+- TUNED slide: rear cornering stiffness +7%, about 10% less sideslip in a lane change, 15% less holding full lock.
+- ADDED settings panel (O), credits and changes (I), tips + objective line, save backup/recovery/export/import, autopause
+  on focus loss, controller menu bridge. FIXED softlocks: empty tank on a station ramp, wreck with no cash.
+- NOT DONE: real controller test (no pad here), tower facades still show distant dark streaks (building overlap, not shops).
+
+## Waiting on Malek / Tux
+- ASKED tunnel_signs.png (emergency exit + SOS phone sign sheet): the current ones are code-drawn stand-ins.
+
+## TODO: still to play through and judge (not yet reviewed)
+- ASKED Malek: real-GPU frame time on his machine; a lowered sea-level coast stretch (road-plan change).
+- Nothing else open from the reviewer list. Next pass: replay start to dawn in one sitting at real speed.

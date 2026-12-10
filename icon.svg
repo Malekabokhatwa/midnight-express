@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <rect width="256" height="256" rx="56" fill="#141b30"/>
+  <!-- moon -->
+  <circle cx="186" cy="66" r="28" fill="#e9e1cc"/>
+  <circle cx="200" cy="56" r="26" fill="#141b30"/>
+  <!-- the expressway running to the horizon -->
+  <path d="M40 256 L118 120 L138 120 L216 256 Z" fill="#ffb347"/>
+  <path d="M124.5 132 h7 l2 20 h-11 Z M121 168 h14 l3 30 h-20 Z M116 216 h24 l4 40 h-32 Z" fill="#141b30"/>
+  <rect x="24" y="118" width="208" height="5" rx="2.5" fill="#ffb347"/>
+</svg>

@@ -15,13 +15,15 @@ theme palette). NEVER run `omarchy-games-vibes-launch` or open a browser window 
 | TEXTURE-REQUESTS.md | Texture slots and specs | When art arrives |
 
 ## Status
-v1.1.0 (Round 1, 10 Dec): see NOTES.md "Round 1". Tests: `#test=1` → TESTS 61/61 passed, 0 console errors.
-Active: reviewer pass (REVIEW.md), waiting on Malek's textures and answers.
+v1.3.0 (10 Dec, Round 2 + drift on Shift): see NOTES.md "Round 2", "v1.3.0", "Audio pass". Tests: `#test=1` → TESTS 73/73 passed,
+0 console errors, no known flakes (courier/economy run on fixed road sets since judge fix round 1; do not add seed=1, it
+breaks two save tests). Proof-shot hooks: ME.bot, ME.view {pos, at}, ME.freeze.
+Active: waiting on Mr. Tux's judge pass (~/muse-agent/work/midnight-r2-status.md), Malek's ear and a real controller.
 
 ## Next session: start like this
 1. Read LESSONS.md, HANDOFF.md "Current handoff", REVIEW.md.
 2. Check Malek's answers: `mcp__human-in-the-loop__list_tasks` and ~/Downloads for new PNGs.
-3. Baseline: run the test suite (command below), expect 61/61.
+3. Baseline: run the test suite (command below), expect 73/73.
 4. Wire any arrived textures (pattern below), screenshot every side and distance.
 5. Continue REVIEW.md TODO: play each area like a player, fix, screenshot, ask questions with a recommended answer.
 6. Wrap up: update NOTES/REVIEW/HANDOFF, run tests.

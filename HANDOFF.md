@@ -7,19 +7,28 @@
 6. No git here (outside ~/Work). Nothing to push.
 7. Report: done, in flight, unverified, first step next.
 
-## Current handoff (10 Dec 2026, Round 1 of 2-3, staging copy)
-- Worked ONLY in ~/muse-agent/work/midnight-round1-staging/index.html. Mr. Tux swaps it into ~/Games/vibes/midnight-express
-  after Malek closes the game. Do not touch the live copy.
-- Done (v1.1.0): shop z-fight fix, slide -~10%, fuel in all modes + HUD, settings panel, credits/changes, tips + objective
-  line, save v3 (backup, recovery, export/import), softlock fixes, autopause, context menu/scroll, controller bridge.
-  Details in NOTES.md "Round 1". Tests 61/61 (after Tux review fixes: shop windows, settings clamp, small-title layout; NOTES "Round 1 review fixes"), 0 console errors. Proof shots in shots-round1/.
-- Deferred to Round 2: full-night economy balance; real-GPU perf; audio listen pass (engine/ambience sliders untested by ear);
-  tunnel_signs.png still a stand-in; distant tower facade streaks (overlapping tower boxes); real controller check; the
-  station drive-out test bot needed 20 s instead of 14 with the new rear grip (bot overshoot, not a wall hit).
-- Open questions for Malek: relaxed fuel at half rate (recommended yes); which pace he plays (his save is in Game Vibes'
-  storage, not readable from here).
-- IN FLIGHT (settings redesign, NOTES "Settings redesign"): code and 2 new tests are written but NOT RUN, because the
-  session's permission mode blocked playwright-cli and every Bash command. First step next: run /tmp/r1/runtests.sh
-  (expect 63/63, 0 errors). Then save the shots shots-round1/settings-sections-1.png (top) and -2.png (scrolled to Data),
-  and check 480x360. Pre-edit copy: none (cp was blocked); the diff is limited to SET_ROWS, renderPanel, the title quick line, CSS and the test.
-- Scratch: /tmp/r1 (lib.sh free-cam helpers cam/camT, slide.js, runtests.sh).
+## Judge fix round 1 (10 Dec, Tux): DONE, waiting for re-judge. Details: ~/muse-agent/work/midnight-r2-status.md "Fix round 1"
+- Title: text block has its own feathered dark panel (#title > div); canopy can't cross it. Shots retaken (720p, 854x480, 640x360, 1280x400).
+- Drift proof: shotdrift2.sh pattern = road-locked overhead ME.view (getter pos/at), ME.bot scripted input counted in
+  physics steps, ME.freeze = true at the hold time (new debug hook in frame()), ArrowHelpers added to ME.scene for the shot.
+- Tests: courier now 12 fixed roads x 3 weathers via courierBotRun(wet) (healthy car, middle toll lane); economy via
+  econSurplus(n) which rebuilds each board's own road. Both restore the player's road. ME.courierRun(seed, wet) and
+  ME.econSurplus(n, seedOf) are debug entries for sweeps. No balance change.
+
+## Current handoff (10 Dec 2026 evening, after Round 2 + v1.3.0 drift, staging copy)
+- Worked ONLY in ~/muse-agent/work/midnight-round1-staging. Live copy (~/Games/vibes/midnight-express) untouched; Mr. Tux judges,
+  then swaps. The repo (~/muse-agent/work/midnight-express-repo, v1.2.0) was not touched or pushed.
+- v1.3.0 done: drift only while Shift (pad LB) is held; grip-mode stability limit (no-Shift full lock no longer spins); Space
+  alone is a hard stop; measured audio pass; one-shot SFX now follow Master Volume and the compressor (they skipped both);
+  help overlay fits at 640x360; Round 2 written up. Details: NOTES "Round 2", "v1.3.0", "Audio pass".
+- Tests: 73/73, 0 console errors (`#test=1`), twice in a row after fix round 1. No known flakes. Do not pin with `seed=1`:
+  a fixed seed skips the save slot, so two save tests fail (checked).
+- Proof shots: shots-round2/drift-noshift.png, drift-shift.png, drift-pair.png (road-locked camera, heading/velocity arrows),
+  title/settings/controls at 720p and 640x360, title at 854x480 and 1280x400.
+- UNVERIFIED: real controller (stub pad only); audio by ear (measured only, nobody listened); real-GPU frame time of v1.3 (the
+  README perf table is Round 2's); Firefox Shift behaviour; drift feel by a human hand (numbers only).
+- Questions for Malek (recommended answer first): drift strength OK at 40 degrees max, or looser? (keep); the grip limit
+  changes no-Shift handling only past 7 degrees of slide: keep? (yes); radio about 12 dB over the road at default: OK? (lower
+  the radio default to 60%).
+- First step next: wait for Mr. Tux's judge pass on ~/muse-agent/work/midnight-r2-status.md. Then whatever he briefs.
+- Scratch (session only): /tmp/claude-1000/s/795773558997/scratchpad (runtests2.sh, shotdrift.sh, audio.js, sfx.js, lane.js).

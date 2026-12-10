@@ -25,7 +25,7 @@
   .tag { font-style: italic; letter-spacing: 1px; margin-top: 0 !important; }
   #title > div, #over > div { max-width: 760px; }
   #title.show { place-items: start start; padding: 7vh 0 0 5vw; box-sizing: border-box; background: linear-gradient(90deg, rgba(4,4,6,0.82), rgba(4,4,6,0.5) 45%, transparent 75%); }
-  #title > div { text-align: left; max-width: min(680px, 90vw); padding: 0; background: none; border: 0; border-radius: 0; color: #e8e2d0; text-shadow: 0 1px 3px #000, 0 0 8px rgba(0,0,0,0.8); }
+  #title > div { text-align: left; max-width: min(680px, 90vw); padding: 18px 22px; margin: -18px 0 0 -22px; background: rgba(5,5,7,0.8); box-shadow: 0 0 36px 22px rgba(5,5,7,0.8); border: 0; border-radius: 6px;   /* v1.3: a keep-out so the canopy never crosses the text */ color: #e8e2d0; text-shadow: 0 1px 3px #000, 0 0 8px rgba(0,0,0,0.8); }
   #title .tag { color: #b3a68a; }
   #title .dim { color: #a39c8c; }
   #title .lede { line-height: 1.5; margin: 14px 0 16px; }
@@ -117,6 +117,8 @@
     #title p { font-size: 13px; margin: 6px 0; }
     #title .settings { font-size: 12px !important; }
     #title .start { margin-top: 10px; font-size: 15px; }
+    #help > div { padding: 10px 18px; max-height: 96vh; overflow-y: auto; } #help h1 { font-size: 26px; margin: 0 0 2px; }
+    #help table { font-size: 12px; border-spacing: 10px 2px; margin: 4px auto; } #help td.key { white-space: nowrap; } #help p { font-size: 12px; margin: 4px 0; }
   }
   #panel { z-index: 20; } #panel > div { text-align: left; min-width: min(600px, 90vw); max-height: 86vh; overflow-y: auto; background: rgba(10, 9, 7, 0.92); border-color: rgba(255,179,71,0.25); color: #e8e2d0; }
   #panel h1 { font-family: "Arial Narrow", "Avenir Next Condensed", "Helvetica Neue", sans-serif; font-style: italic; font-weight: 800; color: #ffb347; font-size: 34px; letter-spacing: 3px; }
@@ -151,7 +153,7 @@
   <h1 class="logo">MIDNIGHT EXPRESS</h1>
   <p class="tag dim">No destination. No witnesses. Just the road.</p>
   <p class="lede">1998. You owe money on an old Kitsune 86. Take courier jobs between service areas, thread traffic for near-miss cash, stay ahead of the police, and make the loan payment by dawn.</p>
-  <p class="keys"><span class="opt"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> drive</span> · <span class="opt"><kbd>Space</kbd> handbrake</span> · <span class="opt"><kbd>E</kbd> service area</span> · <span class="opt"><kbd>C</kbd> camera</span></p>
+  <p class="keys"><span class="opt"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> drive</span> · <span class="opt"><kbd>Shift</kbd> hold to drift</span> · <span class="opt"><kbd>Space</kbd> handbrake</span> · <span class="opt"><kbd>E</kbd> service area</span> · <span class="opt"><kbd>C</kbd> camera</span></p>
   <p class="settings dim"><span class="opt"><kbd>1</kbd> Render <span id="set-q"></span></span> · <span class="opt"><kbd>2</kbd> Reduced Motion <span id="set-r"></span></span> · <span class="opt"><kbd>3</kbd> Relaxed <span id="set-x"></span></span> · <span class="opt"><kbd>4</kbd> Gearbox <span id="set-m"></span></span><br><span class="opt"><kbd>0</kbd> Erase Save</span> · <span class="opt"><span id="set-erase"></span></span> · <span class="opt"><kbd>?</kbd> All Controls</span></p>
   <p class="settings dim"><span class="opt"><kbd>O</kbd> Settings</span> · <span class="opt"><kbd>I</kbd> Credits and Changes</span> · <span class="opt" id="ver"></span></p>
   <p id="notice" hidden></p>
@@ -192,12 +194,13 @@
   <table>
     <tr><td class="key">W / ↑   S / ↓</td><td>Throttle · brake, hold to reverse</td></tr>
     <tr><td class="key">A D / ← →</td><td>Steer (gentler at speed)</td></tr>
-    <tr><td class="key">Space</td><td>Handbrake</td></tr>
+    <tr><td class="key">Shift (hold)</td><td>Drift: the rear steps out, counter-steer to hold it, let go to grip</td></tr>
+    <tr><td class="key">Space</td><td>Handbrake: a hard stop · with Shift, flicks the rear out</td></tr>
     <tr><td class="key">E</td><td>Service area menu · hold for a tow</td></tr>
     <tr><td class="key">L · F</td><td>Headlights · high beams (flash a rival to race)</td></tr>
     <tr><td class="key">V · R · H</td><td>Wipers · radio · horn</td></tr>
     <tr><td class="key">C · M</td><td>Cockpit or chase camera · road atlas</td></tr>
-    <tr><td class="key">Z X</td><td>Shift down / up (manual gearbox)</td></tr>
+    <tr><td class="key">Z X</td><td>Gear down / up (manual gearbox)</td></tr>
     <tr><td class="key">Esc / P · N</td><td>Pause, back to all games · sound on or off</td></tr>
   </table>
   <p class="dim">Press any key to close</p>
@@ -332,7 +335,7 @@ addEventListener('resize', () => {
 const ACTIONS = {
   left: ['ArrowLeft', 'KeyA'], right: ['ArrowRight', 'KeyD'], up: ['ArrowUp', 'KeyW'], down: ['ArrowDown', 'KeyS'],
   action: ['Space', 'Enter'], pause: ['Escape', 'KeyP'], leave: ['KeyQ'], menu: ['KeyT'], mute: ['KeyN'], help: ['Slash'],
-  hand: ['Space'], interact: ['KeyE'], lights: ['KeyL'], high: ['KeyF'], radio: ['KeyR'], cam: ['KeyC'], map: ['KeyM'], wipers: ['KeyV'], horn: ['KeyH'],
+  hand: ['Space'], drift: ['ShiftLeft', 'ShiftRight'], interact: ['KeyE'], lights: ['KeyL'], high: ['KeyF'], radio: ['KeyR'], cam: ['KeyC'], map: ['KeyM'], wipers: ['KeyV'], horn: ['KeyH'],
   shiftUp: ['KeyX'], shiftDown: ['KeyZ'], select: ['Enter'], back: ['Backspace'], tips: ['KeyB'],
 };
 const _held = new Set(), _pressed = new Set(), _stepPressed = new Set();
@@ -368,7 +371,7 @@ function pickPlane(y = 0) {
 }
 
 // Sound, synthesized so the game stays one file. Browsers allow it only after a key press or click.
-let _audio = null, _muted = saved.get('muted', false);
+let _audio = null, _muted = saved.get('muted', false), _sfxBus = null;   // _sfxBus: the car mix's master once it exists, so one-shots follow the Master slider and the compressor
 function _unlockSound() {
   try { _audio ??= new AudioContext(); _audio.resume(); } catch {}
 }
@@ -380,7 +383,7 @@ function sound(freq = 440, seconds = 0.1, type = 'square', slideTo = freq, volum
   osc.frequency.exponentialRampToValueAtTime(Math.max(1, slideTo), t + seconds);
   gain.gain.setValueAtTime(volume, t);
   gain.gain.exponentialRampToValueAtTime(0.0001, t + seconds);
-  osc.connect(gain).connect(_audio.destination);
+  osc.connect(gain).connect(_sfxBus ?? _audio.destination);
   osc.start(t);
   osc.stop(t + seconds);
 }
@@ -396,7 +399,7 @@ function noise(seconds = 0.15, volume = 0.2, tone = 2000) {
   filter.frequency.value = tone;
   gain.gain.setValueAtTime(volume, t);
   gain.gain.exponentialRampToValueAtTime(0.0001, t + seconds);
-  source.connect(filter).connect(gain).connect(_audio.destination);
+  source.connect(filter).connect(gain).connect(_sfxBus ?? _audio.destination);
   source.start(t);
 }
 
@@ -1897,13 +1900,14 @@ function resolveWall(b, c, e = 0.12, mu = 0.32) {
 // a torque curve and an automatic gearbox (manual optional).
 // =============================================================================
 const SPEC = { m: 1050, I: 1500, a: 1.1, b: 1.3, h: 0.5, r: 0.3, gears: [3.25, 2.05, 1.45, 1.12, 0.9], final: 4.3, rev: 3.4, idle: 850, red: 7400, brake: 9800, tank: 40, rearB: 15 };   // rearB: rear cornering stiffness (14 until Round 1: a touch less slide)
+const DRIFT = { cap: 0.8, B: 15, lim: 0.55, grip: 0.12, K: 60, Kv: 15, out: 0.9 };   // rear grip and stiffness at full drift mode (Shift held)
 const car = {};
 function resetCar(s, u, yawOff = 0) {
   const f = roadFrame(s, {});
   Object.assign(car, {
     x: f.x + f.rx * u, z: f.z + f.rz * u, y: f.y, yaw: f.h + yawOff, vx: 0, vz: 0, w: 0,
     hw: 0.86, hl: 2.12, invM: 1 / SPEC.m, invI: 1 / SPEC.I, kind: 'player',
-    s, u, steer: 0, delta: 0, throttle: 0, brake: 0, hand: false, gear: 1, rpm: SPEC.idle, shiftT: 0, revHold: 0,
+    s, u, steer: 0, delta: 0, throttle: 0, brake: 0, hand: false, drift: 0, gear: 1, rpm: SPEC.idle, shiftT: 0, revHold: 0,
     engineOn: false, crank: 0, ax: 0, ay: 0, pitch: 0, roll: 0, pitchV: 0, rollV: 0, slip: 0, spin: 0,
     scrape: 0, contactCd: 0, lastHit: 0, heave: 0, heaveV: 0,
   });
@@ -1927,6 +1931,12 @@ function stepCar(dt, input, env) {
   const reversing = car.gear === -1;
   let throttle = reversing ? input.brake : input.throttle;
   let brake = reversing ? input.throttle : input.brake;
+  // drift mode, only while Shift (pad LB) is held: eased in over 0.3 s and out over DRIFT.out s so a release never snaps,
+  // forward above 5 m/s only (no slide in reverse, at a crawl or on a forecourt). The handbrake only slides the rear
+  // in drift mode; on its own Space is a hard stop through the ABS.
+  car.drift = clamp((car.drift || 0) + clamp((input.drift && vx > 5 ? 1 : 0) - (car.drift || 0), -dt / DRIFT.out, dt / 0.3), 0, 1);
+  const hd = input.hand ? car.drift : 0;
+  if (input.hand) brake = Math.max(brake, 1 - hd);
   if (!car.engineOn) {
     if (input.throttle > 0 && env.canStart) { car.crank += dt; if (car.crank > 0.55) { car.engineOn = true; env.onStart?.(); } }
     throttle = 0;
@@ -1961,7 +1971,7 @@ function stepCar(dt, input, env) {
   const bF = brake * SPEC.brake * env.brakes;
   let Fxf = -Math.sign(vx) * Math.min(bF * 0.64, mu * Nf * 0.85);   // ABS keeps 15% headroom so the car still steers
   let Fxr = drive - Math.sign(vx) * Math.min(bF * 0.3, mu * Nr * 0.4);   // proportioning valve: rear brakes never use most of the rear's grip
-  if (input.hand) Fxr -= Math.sign(vx) * mu * Nr * 0.7;
+  if (hd) Fxr -= Math.sign(vx) * mu * Nr * 0.7 * hd;
   const spinLimit = mu * Nr;
   car.spin = Math.abs(Fxr) > spinLimit ? (Math.abs(Fxr) - spinLimit) / spinLimit : 0;
   Fxr = clamp(Fxr, -spinLimit, spinLimit);
@@ -1971,12 +1981,12 @@ function stepCar(dt, input, env) {
   const af = Math.atan2(vy + SPEC.a * car.w, sv) - car.delta * Math.sign(vx || 1);
   const ar = Math.atan2(vy - SPEC.b * car.w, sv);
   const tyre = (alpha, Nmax, B = 9) => -Nmax * Math.sin(1.4 * Math.atan(B * alpha));
-  const rearCap = Math.sqrt(Math.max(0.04 * (mu * Nr) ** 2, (mu * Nr) ** 2 - Fxr * Fxr)) * (input.hand ? 0.42 : 1);
+  const rearCap = Math.sqrt(Math.max(0.04 * (mu * Nr) ** 2, (mu * Nr) ** 2 - Fxr * Fxr)) * lerp(1, input.hand ? 0.42 : DRIFT.cap, car.drift);
   // load sensitivity: a tyre's cornering stiffness grows with the square root of its load, so braking
   // (front loaded, rear light) cannot flip the car into oversteer; the rear is stiffer, a stable road car
   const Nf0 = m * g * SPEC.b / L, Nr0 = m * g * SPEC.a / L;
   const frontCap = Math.sqrt(Math.max(0.09 * (mu * Nf) ** 2, (mu * Nf) ** 2 - Fxf * Fxf));
-  const Fyf = tyre(af, frontCap, 8 * Math.sqrt(Nf0 / Nf) * mu * Nf / frontCap), Fyr = tyre(ar, rearCap, (input.hand ? 9 : SPEC.rearB) * Math.sqrt(Nr0 / Nr));
+  const Fyf = tyre(af, frontCap, 8 * Math.sqrt(Nf0 / Nf) * mu * Nf / frontCap), Fyr = tyre(ar, rearCap, lerp(SPEC.rearB, input.hand ? 9 : DRIFT.B, car.drift) * Math.sqrt(Nr0 / Nr));
   car.slip = Math.max(Math.abs(ar) > 0.12 ? (Math.abs(ar) - 0.12) * 4 : 0, car.spin * 0.6, Math.abs(af) > 0.16 ? (Math.abs(af) - 0.16) * 3 : 0) * clamp(speed / 6, 0, 1);
   const cd = Math.cos(car.delta), sd = Math.sin(car.delta);
   const drag = 0.4 * Math.hypot(vx, vy), roll = 160 * Math.sign(vx) * clamp(Math.abs(vx), 0, 1);
@@ -1989,6 +1999,16 @@ function stepCar(dt, input, env) {
   car.vx += (fx * Fx + lx * Fy) / m * dt;
   car.vz += (fz * Fx + lz * Fy) / m * dt;
   car.w += torque / SPEC.I * dt;
+  // sideslip limits. Drift mode (Shift): past DRIFT.lim the yaw is pulled back toward the travel direction, so a held drift
+  // is a slide, not a spin. Grip mode: past DRIFT.grip (about 7 degrees, which gentle driving never reaches) the yaw rate
+  // is pulled toward what the steering asks for, capped at what the grip can turn (stability control), so a held full
+  // lock no longer swaps ends and a lane change cannot pendulum. car.drift blends the two, so letting go of Shift eases from one to the other.
+  if (vx > 2) {
+    const beta = Math.atan2(vy, vx), overD = beta - clamp(beta, -DRIFT.lim, DRIFT.lim);
+    car.w += overD * DRIFT.K * car.drift * dt;
+    const overG = Math.abs(beta) - DRIFT.grip;
+    if (overG > 0 && car.drift < 1) { const wRef = clamp(vx * Math.tan(car.delta) / L, -mu * 9.81 / vx, mu * 9.81 / vx); car.w += (wRef - car.w) * Math.min(1, DRIFT.Kv * dt) * Math.min(1, overG / 0.05) * (1 - car.drift); }
+  }
   // low speed: blend toward kinematic steering so parking is calm, kill sideways creep
   const k = clamp(1 - speed / 4, 0, 1);
   if (k > 0) {
@@ -2524,7 +2544,7 @@ function audioInit() {
   const ac = _audio; AU.ac = ac;
   AU.master = ac.createGain();
   const comp = ac.createDynamicsCompressor(); comp.threshold.value = -16; comp.knee.value = 12; comp.ratio.value = 4; comp.attack.value = 0.004; comp.release.value = 0.2;
-  AU.comp = comp; AU.master.connect(comp).connect(ac.destination);                                         // glue: crashes and rain never clip over the engine
+  AU.comp = comp; AU.master.connect(comp).connect(ac.destination); _sfxBus = AU.master;                                         // glue: crashes and rain never clip over the engine
   const noiseBuf = (sec, color = 'white') => {
     const b = ac.createBuffer(1, ac.sampleRate * sec, ac.sampleRate), d = b.getChannelData(0); let last = 0;
     for (let i = 0; i < d.length; i++) { const w = Math.random() * 2 - 1; last = color === 'brown' ? (last + 0.02 * w) / 1.02 : w; d[i] = color === 'brown' ? last * 3.5 : w; }
@@ -2779,7 +2799,7 @@ function contractTime(dist, cargo) { return dist / 17 * (cargo.tight ?? 1) * (G.
 // first-night tips, one small card at a time, each gone for good once done (B hides them all)
 const TEACH = [
   { id: 'goal', text: () => G.relaxed ? 'Relaxed night: no loan payment, no tolls. Drive, take jobs, enjoy the radio.' : `Tonight's goal: have ${yen(PRICES.dawnPayment)} in cash at dawn (05:00) for the loan. The line at the top keeps count.`, show: () => true, done: () => G.time > 12 },
-  { id: 'engine', text: 'Hold W to turn the key, then drive. S brakes, Space is the handbrake, C swaps the camera.', show: () => true, done: () => car.engineOn && carSpeed() > 4 },
+  { id: 'engine', text: 'Hold W to turn the key, then drive. S brakes, Space stops hard, hold Shift to drift, C swaps the camera.', show: () => true, done: () => car.engineOn && carSpeed() > 4 },
   { id: 'toll', text: () => G.relaxed ? 'Toll gate ahead: free in relaxed. Keep it under 80 km/h or the police take an interest.' : `Toll gate ahead: ${yen(PRICES.toll)} as you pass. Over 80 km/h through it draws the police.`, show: () => road.tolls.some(t => t.s0 - car.s > 0 && t.s0 - car.s < 600), done: () => !!G.tollSeen },
   { id: 'fuel', text: 'Fuel is getting low (gauge under your cash). Any service area sells it: stop under the canopy, E, then Fuel.', show: () => G.fuel / tankSize() < 0.25, done: () => !!G.refueled },
   { id: 'job', text: 'Courier jobs pay best. Pull into a service area, stop under the canopy and press E.', show: () => !G.contract, done: () => !!G.contract },
@@ -3229,14 +3249,15 @@ function input() {
   if (window.ME?.bot) return window.ME.bot();   // dev/test autopilot (economy sim), never set in play
   const gp = navigator.getGamepads?.()?.[0];
   let steer = (isHeld('left') ? 1 : 0) - (isHeld('right') ? 1 : 0), throttle = isHeld('up') ? 1 : 0, brake = isHeld('down') ? 1 : 0, analog = false;
-  let hand = isHeld('hand');
+  let hand = isHeld('hand'), drift = isHeld('drift');
   if (gp) {
     const ax = gp.axes[0] ?? 0;
     if (Math.abs(ax) > 0.12) { steer = -ax * Math.abs(ax) ** 0.4; analog = true; }
     throttle = Math.max(throttle, gp.buttons[7]?.value ?? 0); brake = Math.max(brake, gp.buttons[6]?.value ?? 0);
     hand = hand || !!gp.buttons[0]?.pressed;
+    drift = drift || !!gp.buttons[4]?.pressed;   // LB mirrors Shift
   }
-  return { steer, throttle, brake, hand, analog, shiftUp: wasPressed('shiftUp'), shiftDown: wasPressed('shiftDown') };
+  return { steer, throttle, brake, hand, drift, analog, shiftUp: wasPressed('shiftUp'), shiftDown: wasPressed('shiftDown') };
 }
 function gpEdge(i) { const gp = navigator.getGamepads?.()?.[0]; const now = !!gp?.buttons[i]?.pressed; const was = G.gpPrev[i]; G.gpPrev[i] = now; return now && !was; }
 
@@ -4018,8 +4039,11 @@ function renderSettings() {
 // ROUND 1: settings panel, credits and changes, save export/import, first-night tips, objective line,
 // controller bridge, focus-loss pause
 // =============================================================================
-const VERSION = '1.2.0', VERSION_DATE = '10 Dec 2026';
+const VERSION = '1.3.0', VERSION_DATE = '10 Dec 2026';
 const CHANGES = [
+  ['1.3.0', '10 Dec 2026', ['Drift only while Shift is held (controller: LB): the rear steps out, counter-steer holds it, letting go brings the grip back',
+    'Without Shift the car grips: a held full lock no longer swaps ends. Space alone is a hard straight stop; Shift + Space flicks the rear out',
+    'Crash, thud and click sounds now follow Master Volume', 'The controls card fits small windows']],
   ['1.2.0', '10 Dec 2026', ['Settings grouped into Audio, Controls, Display, Accessibility, Gameplay and Data, with Reset to Default',
     'Courier pay rebalanced (¥1,300 per km): a clean night clears the dawn payment with room to spare, a wreck eats the margin',
     'Police fines and tows scaled to match', 'Painted tunnel exit and SOS signs', 'Road and rain a little louder, engine a little quieter',
@@ -4047,6 +4071,7 @@ const SET_ROWS = [
   { sec: 'Audio', k: 'ambience', label: 'Ambience Volume (Road, Rain, Wind)', step: 0.1, min: 0, max: 1, fmt: pct },
   { sec: 'Controls', k: 'sens', label: 'Steering Sensitivity', step: 0.1, min: 0.6, max: 1.4, fmt: v => v.toFixed(1) + 'x' },
   { sec: 'Controls', k: 'manual', label: 'Gearbox', fmt: v => v ? 'Manual (Z / X)' : 'Automatic' },
+  { sec: 'Controls', k: 'drift', label: 'Drift', fmt: () => 'Hold Shift · Pad LB', info: true },
   { sec: 'Controls', k: 'pad', label: 'Controller', fmt: () => { const gp = [...(navigator.getGamepads?.() ?? [])].find(Boolean); return gp ? gp.id.slice(0, 34) : 'None Connected'; }, info: true },
   { sec: 'Display', k: 'quality', label: 'Render Scale', list: [0, 1, 2], fmt: v => ['270p', '360p', '540p'][v] },
   { sec: 'Display', k: 'crt', label: 'CRT Effect (Dither and Vignette)', fmt: onOff },
@@ -4208,6 +4233,31 @@ function objectiveText() {
   return next ? goal + '  ›  ' + next : goal;
 }
 
+// Economy check: surplus of a clean first night (three best one-hop jobs, fuel at cruise for the distance, two tolls, start cash
+// minus the dawn payment) on n fixed roads, each board priced on its own road. Sorted ascending. Restores the player's road.
+function econSurplus(n, seedOf = k => k * 7919) {
+  const seed0 = G.P.seed, rep0 = G.P.rep, night0 = G.P.night, sur = []; G.P.rep = 0; G.P.night = 1;
+  for (let k = 1; k <= n; k++) { G.P.seed = seedOf(k); resetRoad(G.P.seed); let pay = 0, dist = 0;
+    for (let i = 0; i < 3; i++) { const best = contractOffers(i).filter(o => o.dest === i + 1).sort((a, b) => b.pay - a.pay)[0]; pay += best.pay; dist += best.dist; }
+    sur.push(8000 + pay - dist * (0.0012 + 0.5 * 0.0022) * PRICES.fuel - 2 * PRICES.toll - PRICES.dawnPayment); }
+  G.P.seed = seed0; G.P.rep = rep0; G.P.night = night0; resetRoad(seed0); for (const ch of [...chunks.values()]) disposeChunk(ch);
+  return sur.sort((a, b) => a - b);
+}
+
+// Test bot: drive from the first service area to the third on the current road, no traffic, a sane driver
+// (42 m/s on straights, 30 in bends, 20 through tolls). Returns the clean time and the tightest rush job's limit.
+function courierBotRun(wet = 0.8) {
+  // a healthy car in a fixed condition: earlier tests leave damage, and the live weather is random (it was the suite's flake)
+  const w0 = { ...G.weather }; Object.assign(dmg, { body: 0, lamps: 0, temp: 82 }); G.fuel = tankSize(); Object.assign(G.weather, { rain: wet * 0.4, wet, fog: 0 });
+  const st = road.stations[0], st2 = road.stations[2]; placeAtStation(st); car.engineOn = true; let T = 0, vmax = 0, hits = 0, last = G.lastImpact; const hitAt = [], goal = stationGeo(st2).mid;
+  while (car.s < goal && T < 900) { if (Math.round(T * 60) % 60 === 0) ensureChunks(car.s, 400, 100, 4); physicsStep(1 / 60, (() => { const sp = carSpeed(), f = roadFrame(car.s + 6 + sp * 0.5, {}), rel = Math.atan2(Math.sin(car.yaw - f.h), Math.cos(car.yaw - f.h)), goU = car.s > stationGeo(st).mid + 30 ? 0 : -22;
+    const bend = Math.abs(roadFrame(car.s + 60, {}).h - roadFrame(car.s, {}).h), cap = bend > 0.12 ? 30 : 42, tollNear = road.tolls.some(t => car.s > t.s0 - 250 && car.s < t.s1);
+    return { steer: clamp((car.u - goU) * (tollNear ? 0.3 : 0.08) - rel * 2.2, -1, 1), throttle: sp < (tollNear ? 18 : cap) ? 1 : 0, brake: sp > (tollNear ? 22 : cap + 4) ? 0.6 : 0, hand: false }; })());   // lines up on the middle toll lane (islands at u +-1.8)
+    T += 1 / 60; vmax = Math.max(vmax, carSpeed()); if (G.lastImpact !== last) { hits++; last = G.lastImpact; hitAt.push(`${last.kind}@${Math.round(car.s - stationGeo(st).mid)}m u${car.u.toFixed(1)} v${last.vn.toFixed(0)}`); } }
+  const km = (goal - stationGeo(st).mid) / 1000; Object.assign(G.weather, w0);
+  return { clean: T, limit: contractTime(goal - stationGeo(st).mid, { tight: 0.75 }), km, done: car.s >= goal, vmax, hits, hitAt, s: car.s };
+}
+
 // =============================================================================
 // TESTS (#test=1): collision cases and world invariants, run headless, results on window.__tests
 // =============================================================================
@@ -4320,12 +4370,11 @@ function runTests() {
     sim(20, () => { const f = roadFrame(car.s, {}), rel = Math.atan2(Math.sin(car.yaw - f.h), Math.cos(car.yaw - f.h)), goU = car.s > stationGeo(st).mid + 30 ? -2 : -22;
       return { steer: clamp((car.u - goU) * 0.06 - rel * 1.4, -0.6, 0.6), throttle: 0.5, brake: 0, hand: false }; }, () => { if (wallContacts(car, car.s).some(c => c.side === 'L')) wallHits++; maxV = Math.max(maxV, carSpeed()); });
     check('station: drives out onto the expressway cleanly', car.u > -8 && wallHits === 0, `u ${car.u.toFixed(1)}, ${wallHits} wall frames, s past exit ${(car.s - st.s1).toFixed(0)} m, top ${maxV.toFixed(1)} m/s, hit ${G.lastImpact?.kind ?? 'nothing'} ${G.lastImpact?.other?.kind ?? ''}`); }
-  { const st = road.stations[0], st2 = road.stations[2]; placeAtStation(st); car.engineOn = true; let T = 0; const goal = stationGeo(st2).mid; let vmax = 0;
-    while (car.s < goal && T < 900) { if (Math.round(T * 60) % 60 === 0) ensureChunks(car.s, 400, 100, 4); physicsStep(1 / 60, (() => { const sp = carSpeed(), f = roadFrame(car.s + 6 + sp * 0.5, {}), rel = Math.atan2(Math.sin(car.yaw - f.h), Math.cos(car.yaw - f.h)), goU = car.s > stationGeo(st).mid + 30 ? 0 : -22;
-      const bend = Math.abs(roadFrame(car.s + 60, {}).h - roadFrame(car.s, {}).h), cap = bend > 0.12 ? 30 : 42, tollNear = road.tolls.some(t => car.s > t.s0 - 120 && car.s < t.s1);
-      return { steer: clamp((car.u - goU) * 0.08 - rel * 2.2, -1, 1), throttle: sp < (tollNear ? 18 : cap) ? 1 : 0, brake: sp > (tollNear ? 22 : cap + 4) ? 0.6 : 0, hand: false }; })()); T += 1 / 60; vmax = Math.max(vmax, carSpeed()); }
-    const clean = T, limit = contractTime(goal - stationGeo(st).mid, { tight: 0.75 });
-    check('courier: a clean run beats even the tightest rush job by 35%', car.s >= goal && limit > clean * 1.35, `clean ${clean.toFixed(0)} s, limit ${limit.toFixed(0)} s over ${((goal - stationGeo(st).mid) / 1000).toFixed(1)} km`); }
+  // v1.3: 12 fixed roads x dry/damp/soaked, each with a healthy car (the old single run used the page's random road, random
+  // weather and the damage earlier tests left, and on some roads the bot clipped a toll island: the courier flake).
+  { const seed0 = G.P.seed, rs = []; for (let k = 1; k <= 12; k++) { resetRoad(k * 37 + 5); for (const ch of [...chunks.values()]) disposeChunk(ch); clearTraffic(); rs.push(courierBotRun([0, 0.8, 1][k % 3])); }
+    resetRoad(seed0); for (const ch of [...chunks.values()]) disposeChunk(ch); const worst = rs.reduce((a, r) => (r.limit / r.clean < a.limit / a.clean ? r : a));
+    check('courier: a clean run beats even the tightest rush job by 35% (12 roads, dry to soaked)', rs.every(r => r.done && r.limit > r.clean * 1.35), `worst: clean ${worst.clean.toFixed(0)} s, limit ${worst.limit.toFixed(0)} s over ${worst.km.toFixed(1)} km (x${(worst.limit / worst.clean).toFixed(2)})`); }
   // ---------- Round 1 ----------
   // fuel: it burns while driving in every mode (relaxed at half rate), an empty tank stops the car, the pumps refill it
   { const burn = relaxed => { setup(S, 0, 25); G.relaxed = relaxed; G.fuel = 30; const f0 = G.fuel; let s0 = car.s;
@@ -4357,8 +4406,11 @@ function runTests() {
     const slide = (rearB, wet) => { SPEC.rearB = rearB; G.weather.wet = G.weather.rain = wet; setup(S, 0, 30); let sum = 0, n = 0;
       sim(3, k => ({ steer: lane(k), throttle: 0.6, brake: 0, hand: false }), () => { const fx = Math.sin(car.yaw), fz = Math.cos(car.yaw), vx = car.vx * fx + car.vz * fz, vy = car.vx * Math.cos(car.yaw) - car.vz * Math.sin(car.yaw); sum += Math.abs(Math.atan2(vy, Math.abs(vx))) * 180 / Math.PI; n++; });
       return sum / n; };
-    const rb = SPEC.rearB, dry = slide(rb, 0) / slide(14, 0), wet = slide(rb, 1) / slide(14, 1); SPEC.rearB = rb; Object.assign(G.weather, w0);
-    check('handling: a bit less slide than v1.0 (lane change, 108 km/h, dry), not a lot', dry > 0.8 && dry < 0.97 && wet < 1.02, `mean sideslip ${((1 - dry) * 100).toFixed(0)}% less dry, ${((1 - wet) * 100).toFixed(0)}% less wet`); }
+    // the rear-stiffness trim is measured with the v1.3 slip limit opened up (it would mask it); then the limit's own effect
+    const rb = SPEC.rearB, gl = DRIFT.grip; DRIFT.grip = 9; const dry = slide(rb, 0) / slide(14, 0), wet = slide(rb, 1) / slide(14, 1), open = slide(rb, 0); DRIFT.grip = gl;
+    const lim = slide(rb, 0); SPEC.rearB = rb; Object.assign(G.weather, w0);
+    check('handling: a bit less slide than v1.0 (lane change, 108 km/h, dry), not a lot', dry > 0.8 && dry < 0.97 && wet < 1.02, `mean sideslip ${((1 - dry) * 100).toFixed(0)}% less dry, ${((1 - wet) * 100).toFixed(0)}% less wet`);
+    check('handling: the v1.3 grip limit adds no real slide to a hard lane change (within 10%)', lim <= open * 1.1, `mean sideslip ${open.toFixed(1)} -> ${lim.toFixed(1)} deg`); }
   // saves: stash the real slots, test, put them back
   { const K = k => `omarchy-game:${NAME}:${k}`, keys = ['state', 'state-backup', 'state-corrupt'], stash = keys.map(k => localStorage.getItem(K(k)));
     try {
@@ -4408,11 +4460,9 @@ function runTests() {
     check('controller: Start pauses, A and the D-pad work menus', start && a); }
   // economy (R2 balance, NOTES "Economy balance"): a clean night of three one-hop jobs pays the dawn payment with room to spare
   // but is no landslide, and one wreck's repair eats the margin. Median over 24 job boards; fuel at cruise for 17 km, two tolls.
-  { const seed0 = G.P.seed, rep0 = G.P.rep, night0 = G.P.night, sur = []; G.P.rep = 0; G.P.night = 1;
-    for (let k = 1; k <= 24; k++) { G.P.seed = k * 7919; let pay = 0;
-      for (let i = 0; i < 3; i++) pay += Math.max(...contractOffers(i).filter(o => o.dest === i + 1).map(o => o.pay));
-      sur.push(8000 + pay - 17000 * (0.0012 + 0.5 * 0.0022) * PRICES.fuel - 2 * PRICES.toll - PRICES.dawnPayment); }
-    G.P.seed = seed0; G.P.rep = rep0; G.P.night = night0; sur.sort((a, b) => a - b); const med = sur[12];
+  // v1.3: each board is priced on ITS OWN road (resetRoad per seed); before, every board used whatever road the page loaded, so
+  // the median moved with the random road and the wreck check flaked. Fuel is now charged on the real distance driven.
+  { const sur = econSurplus(24); const med = sur[12];
     check('economy: a clean night pays the loan with room to spare, not a landslide', med > 5000 && med < 25000, `median surplus ${yen(med)}, range ${yen(sur[0])} to ${yen(sur[23])}`);
     check('economy: one wreck eats the margin', med - 100 * PRICES.repairPct < 5000, `after a full repair ${yen(med - 100 * PRICES.repairPct)}`); }
   // controller: A on the courier board opens the board; held over the next frames it must not also take a job (gpEdge double-fire)
@@ -4422,6 +4472,43 @@ function runTests() {
     for (let k = 0; k < 4; k++) { padBridge(held); _inStep = true; update(STEP); _inStep = false; _stepPressed.clear(); _pressed.clear(); }
     check('controller: A opens the courier board without taking a job', menu.open && menu.page === 'jobs' && !G.contract, `page ${menu.page}, job ${G.contract?.cargo.name ?? 'none'}`);
     closeStation(); menu.page = 'main'; navigator.getGamepads = gpOld; for (const k in _padPrev) delete _padPrev[k]; G.contract = c0; }
+  // drift only while Shift is held (v1.3.0). Same input script with and without Shift, free body (no walls), 90 km/h in 3rd.
+  { const env = { mu: 1, grade: 0, sens: 1, power: 1, brakes: 1, pull: 0, aqua: 0, t: 0, canStart: true };
+    const go = (v, gear, sec, f, e = env) => { resetCar(S, 0); car.engineOn = true; car.gear = gear; car.vx = Math.sin(car.yaw) * v; car.vz = Math.cos(car.yaw) * v;
+      let peak = 0, sum = 0, yaw = 0, dist = 0, ok = true, n = 0;
+      for (let k = 0; k < sec * 120; k++) { const t = k / 120, fx = Math.sin(car.yaw), fz = Math.cos(car.yaw), vx = car.vx * fx + car.vz * fz, vy = car.vx * Math.cos(car.yaw) - car.vz * Math.sin(car.yaw);
+        const b = Math.abs(Math.atan2(vy, Math.abs(vx) + 0.1)) * 180 / Math.PI, x = car.x, z = car.z;
+        stepCar(1 / 120, { steer: 0, throttle: 0, brake: 0, hand: false, drift: false, ...f(t) }, e);
+        peak = Math.max(peak, b); sum += b; n++; yaw = Math.max(yaw, Math.abs(car.w)); dist += Math.hypot(car.x - x, car.z - z);
+        ok = ok && [car.x, car.z, car.w, car.vx, car.vz, car.yaw, car.drift].every(Number.isFinite); }
+      return { peak, mean: sum / n, yaw, v: carSpeed(), w: Math.abs(car.w), dist, ok }; };
+    const bend = d => go(25, 3, 2, () => ({ steer: 0.3, throttle: 1, drift: d })), no = bend(false), sh = bend(true);
+    check('drift: Shift slides the rear in a bend, no Shift stays gripped (same script)', no.peak < 10 && sh.peak > 25 && sh.yaw > no.yaw * 2,
+      `sideslip peak ${no.peak.toFixed(1)} -> ${sh.peak.toFixed(1)} deg, mean ${no.mean.toFixed(1)} -> ${sh.mean.toFixed(1)}, yaw rate ${no.yaw.toFixed(2)} -> ${sh.yaw.toFixed(2)} rad/s`);
+    const gl = DRIFT.grip; DRIFT.grip = 9; const oldLock = go(25, 3, 3, () => ({ steer: 1, throttle: 1 })); DRIFT.grip = gl; const newLock = go(25, 3, 3, () => ({ steer: 1, throttle: 1 }));
+    check('drift: without Shift a held full lock at 90 km/h grips instead of spinning (v1.2 spun)', oldLock.peak > 60 && newLock.peak < 25 && newLock.v > 15,
+      `full lock sideslip peak ${oldLock.peak.toFixed(0)} deg (v1.2, ends ${oldLock.v.toFixed(1)} m/s) -> ${newLock.peak.toFixed(0)} deg (ends ${newLock.v.toFixed(1)} m/s)`);
+    const ha = go(25, 3, 4, t => ({ steer: t < 1 ? 0.3 : 0, hand: true })), hs = go(25, 3, 3, t => ({ steer: 0.3, hand: t > 0.2 && t < 0.6, drift: true, throttle: 0.6 }));
+    const stopAt = inp => { resetCar(S, 0); car.engineOn = true; car.gear = 3; car.vx = Math.sin(car.yaw) * 25; car.vz = Math.cos(car.yaw) * 25; let d = 0, k = 0; while (carSpeed() > 0.3 && k++ < 2400) { const x = car.x, z = car.z; stepCar(1 / 120, inp, env); d += Math.hypot(car.x - x, car.z - z); } return d; };
+    const dHand = stopAt({ steer: 0, throttle: 0, brake: 0, hand: true }), dBrake = stopAt({ steer: 0, throttle: 0, brake: 1, hand: false });
+    check('drift: Space alone is a hard straight stop; the handbrake slide needs Shift', ha.peak < 8 && hs.peak > 25 && dHand <= dBrake + 0.5,
+      `handbrake sideslip ${ha.peak.toFixed(1)} deg alone, ${hs.peak.toFixed(1)} with Shift; stop from 90 km/h ${dHand.toFixed(1)} m (brake ${dBrake.toFixed(1)} m)`);
+    const rel = go(25, 3, 5, t => t < 1 ? { steer: 0.7, throttle: 1, drift: true } : {}), lock = go(25, 3, 6, t => t < 3 ? { steer: 1, throttle: 1, drift: true } : {});
+    const wet = go(25, 3, 6, t => t < 1 ? { steer: 0.7, throttle: 1, drift: true } : {}, { ...env, mu: 0.7 }), bent = go(25, 3, 5, t => t < 1 ? { steer: 0.7, throttle: 1, drift: true } : {}, { ...env, power: 0.6, pull: 0.004 });
+    const safe = r => r.ok && r.peak < 60 && r.v > 12 && r.w < 0.05;
+    check('drift: releasing Shift mid-slide regains grip, no spin, no NaN (dry, full lock, wet, damaged)', [rel, lock, wet, bent].every(safe),
+      [rel, lock, wet, bent].map((r, i) => `${['release', 'lock 3s', 'wet', 'damaged'][i]} peak ${r.peak.toFixed(0)} deg end ${r.v.toFixed(1)} m/s yaw ${r.w.toFixed(2)}`).join(', '));
+    const rev = go(0, 1, 5, t => ({ steer: 1, brake: 1, drift: true, hand: t > 3 })), revGear = car.gear, revDrift = car.gear === -1 && car.drift === 0;
+    const crawl = go(3, 1, 6, t => ({ steer: t < 3 ? 1 : 0, throttle: t < 3 ? 1 : 0.3, drift: t < 3 }));
+    check('drift: no slide in reverse, a held low-speed donut stops when Shift is let go', revDrift && rev.ok && crawl.ok && crawl.w < 0.05 && car.drift === 0,
+      `reverse gear ${revGear === -1 ? 'R' : revGear} drift ${revDrift ? 0 : 'on'}, donut end yaw ${crawl.w.toFixed(2)} rad/s`);
+    // keys: Shift with W and A down reads as throttle + steer + drift, the browser gets no Shift default; pad LB mirrors Shift
+    _held.clear(); const ev = new KeyboardEvent('keydown', { code: 'ShiftLeft', key: 'Shift', shiftKey: true, cancelable: true });
+    _held.add('KeyW'); _held.add('KeyA'); dispatchEvent(ev); const kin = input(); dispatchEvent(new KeyboardEvent('keyup', { code: 'ShiftLeft' })); const kout = input();
+    const pad = b => ({ buttons: Array.from({ length: 17 }, (_, i) => ({ pressed: b.includes(i), value: b.includes(i) ? 1 : 0 })), axes: [0, 0] }), gpOld = navigator.getGamepads;
+    _held.clear(); navigator.getGamepads = () => [pad([4, 7])]; const pin = input(); navigator.getGamepads = () => [pad([7])]; const pout = input(); navigator.getGamepads = gpOld; _pressed.clear(); _stepPressed.clear();
+    check('drift: Shift + W + A held together all register, Shift default blocked, pad LB mirrors Shift (stub pad)', kin.drift && kin.throttle === 1 && kin.steer === 1 && ev.defaultPrevented && !kout.drift && pin.drift && pin.throttle === 1 && !pout.drift,
+      `keys drift ${kin.drift}/${kout.drift}, prevented ${ev.defaultPrevented}, pad LB ${pin.drift}/${pout.drift}`); }
   G.testing = false;
   clearTraffic(); reset();
   window.__tests = results;
@@ -4430,7 +4517,7 @@ function runTests() {
   return results;
 }
 function impactDamageCalc(vn) { return vn < 1.6 ? 0 : (vn - 1.6) ** 2 * 0.00125; }
-window.ME = { lofi: LOFI, roadFrame, townLevel, scene, renderer, get playerMesh() { return playerMesh; }, people, regionAt, spawnTraffic, startPursuit, teleport(s, u = 0, v = 25) { ensureChunks(s, 600, 200); clearTraffic(); resetCar(s, clamp(u, wallOffsets(s)[0] + 1, WALL_R - 1));   /* past the barriers the wall solver has no answer (NaN): keep debug teleports on our carriageway */ car.engineOn = true; car.gear = 3; car.vx = Math.sin(car.yaw) * v; car.vz = Math.cos(car.yaw) * v; }, view: null, G, car, traffic, road, dmg, settings, runTests, physicsStep, openStation: st => openStation(st ?? road.stations.reduce((b, x) => Math.abs(x.s0 + 180 - car.s) < Math.abs(b.s0 + 180 - car.s) ? x : b)),   // no argument: the nearest station
+window.ME = { lofi: LOFI, roadFrame, townLevel, scene, renderer, get playerMesh() { return playerMesh; }, people, regionAt, spawnTraffic, startPursuit, teleport(s, u = 0, v = 25) { ensureChunks(s, 600, 200); clearTraffic(); resetCar(s, clamp(u, wallOffsets(s)[0] + 1, WALL_R - 1));   /* past the barriers the wall solver has no answer (NaN): keep debug teleports on our carriageway */ car.engineOn = true; car.gear = 3; car.vx = Math.sin(car.yaw) * v; car.vz = Math.cos(car.yaw) * v; }, view: null, G, car, traffic, road, dmg, settings, runTests, physicsStep, stepCar, DRIFT, resetCar, AU, SFX, econSurplus, courierRun(seed, wet) { G.testing = true; resetRoad(seed); for (const ch of [...chunks.values()]) disposeChunk(ch); clearTraffic(); const r = courierBotRun(wet); G.testing = false; return r; }, openStation: st => openStation(st ?? road.stations.reduce((b, x) => Math.abs(x.s0 + 180 - car.s) < Math.abs(b.s0 + 180 - car.s) ? x : b)),   // no argument: the nearest station
   menu, get state() { return state; }, update, menuChoose, stationAt, stationGeo, tollAt, carSpeed, wallOffsets, PRICES, contractOffers, AU, bot: null };
 if (launchParam('test')) setTimeout(runTests, 300);
 
@@ -4499,7 +4586,7 @@ function frame() {
     if (G.P) writeSave();
     show('paused');
   } else {
-    _accumulator += dt;
+    if (!window.ME?.freeze) _accumulator += dt;          // debug: ME.freeze holds the physics still for proof shots, never set in play
     for (let steps = 0; _accumulator >= STEP && steps < 12 && state === 'playing'; steps++) {
       _inStep = true;
       update(STEP);

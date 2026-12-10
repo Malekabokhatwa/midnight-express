@@ -57,4 +57,7 @@ Written to become a skill later. Each line is something learned the hard way on 
   PLAYWRIGHT_MCP_ALLOW_UNRESTRICTED_FILE_ACCESS=1 for driving, `window.ME` for state. `#test=1` runs the suite.
 - A fresh save must carry every field the code reads (a missing `clock` made the clock NaN).
 - Test save/load through a real reload; pagehide autosave will overwrite hand-edited localStorage unless you edit at the title.
+- Before adding a mode Malek asks for ("drift only with Shift"), measure the state without it: the v1.2 car already slid
+  25-42 degrees at keyboard full lock, so the ask was really about the base car too.
+- One-shot sounds must go through the master bus (_sfxBus): the frame's sound()/noise() went straight to the speakers.
 - Never lay a painted quad a few cm over a box face: with PS1 vertex snapping they tear at range. Skip the box face (Builder.box skip).

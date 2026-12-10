@@ -13,12 +13,13 @@ Open `index.html` from Game Vibes. Everything lives in that one file; the textur
 |---|---|
 | W / ↑, S / ↓ | Throttle; brake (hold to reverse) |
 | A D / ← → | Steer (gentler at speed) |
-| Space | Handbrake (also starts a round) |
+| Shift (hold) | Drift mode (pad LB): rear steps out, counter-steer holds it, release to grip |
+| Space | Handbrake: hard straight stop; with Shift a rear flick (also starts a round) |
 | E | Service-area menu; hold for a tow |
 | L · F | Headlights · high beams (flash a rival to race) |
 | V · R · H | Wipers · radio · horn |
 | C · M | Cockpit / chase camera · paper road atlas |
-| Z X | Shift down / up (manual gearbox) |
+| Z X | Gear down / up (manual gearbox) |
 | Esc / P · Q · N | Pause · back to Game Vibes (from pause) · sound |
 | 1 2 3 4 0 (title) | Render scale · reduced motion · relaxed mode · gearbox · erase save |
 
@@ -276,3 +277,97 @@ None needed. The existing embedded set covers everything, so there is no `TEXTUR
   SETTINGS_DEFAULT, persists it, refreshes the panel and title line. Only settings change: save, cash, best and tips stay.
 - Scroll keeps a section header in view when its first row is selected.
 - New tests: section order; reset (two-step, defaults restored and persisted, save string unchanged). Expected 63.
+
+## Round 2 (10 Dec 2026, v1.2.0, staging): what shipped
+Written up after the fact (v1.3 session) from the code, CHANGES and test output; the Round 2 session left no notes.
+- Settings in six sections with Reset to Default (see "Settings redesign" above).
+- Painted tunnel signs: Malek's tunnel_signs.png (256x128, exit + SOS) is embedded as `tunnel_signs` in assets/textures.js
+  and drawn over the left half of the MAT.tsign canvas (index.html ~793); the roadworks board and arrow board quarters stay code-drawn.
+- Distant towers: one row never overlaps (`fit()` in the city tower loop, ~1113), which removed the far streaks.
+- Controller: A on the courier board opens it without taking the first job (test "controller: A opens the courier board").
+- Audio mix: engine about 3 dB under the road, road and rain about 3 dB up (updateAudio, "R2 mix" comments).
+
+### Economy balance (Round 2)
+- PRICES: courier ¥1,300 per km (x rate per cargo), fuel ¥120/L, repair ¥150 per % damage, tow ¥4,000, toll ¥700,
+  dawn payment ¥15,000, missed payment +¥20,000 on the loan. Police fine (2,800 + 2,000 x heat), rounded to ¥100 (scaled x0.68 with pay).
+- Test model (v1.3 fix round): median over 24 FIXED roads, each job board priced on its own road (econSurplus rebuilds the
+  road per seed), three best one-hop jobs, fuel at cruise for the real distance, two tolls, the dawn payment, from ¥8,000.
+  Median surplus ¥16,182 (¥9,572 to ¥21,453); bounds ¥5,000 to ¥25,000; one ¥15,000 wreck leaves ¥1,182.
+  Over 400 roads: median ¥16,412, p5 ¥11,904, p95 ¥21,371, so on the longest ~10% one wreck leaves over ¥5,000.
+- History: before the fix round every board used whatever road the page had loaded (only the cargo used the board seed),
+  so the median moved with the random road (¥14,908 / ¥15,208 / ¥20,408) and the wreck check failed once at ¥5,408.
+- Courier test (fix round): the bot clipped a toll island on some roads and inherited damage and random weather. Now
+  courierBotRun(wet) starts healthy in fixed weather, lines up on the middle toll lane; 12 fixed roads x dry/damp/soaked.
+  Sweep 300 roads x 3 weathers: 0/900 fail, limit/clean min x1.65, median x1.84.
+
+### Performance (Round 2)
+- The README table (RTX 4050 Vulkan and Intel iGPU, 1080p, 360p internal) is the Round 2 session's measurement on Malek's laptop.
+  Not re-measured in v1.3: this session is headless on a software renderer.
+
+## v1.3.0 (10 Dec 2026, Mr. Tux R2 brief, staging): drift only while Shift is held
+Malek's ask: drifting only when Shift is held. Supervisor's call: the handbrake must not be a back door to drifting.
+- Input: ACTIONS.drift = ShiftLeft/ShiftRight (preventDefault, like every bound key), pad LB (button 4) ORed in input().
+  LB was free (A handbrake, B back, X service, Y camera, LT/RT pedals) and sits under the left hand while RT is held.
+- car.drift (0..1) eases in over 0.3 s, out over DRIFT.out = 0.9 s, and only rises above 5 m/s going forward: no drift mode in
+  reverse, at a crawl or on a forecourt.
+- Drift mode: rear lateral capacity x DRIFT.cap 0.8; past DRIFT.lim (0.55 rad, 31 degrees) of sideslip the yaw is pulled back
+  toward the travel direction (gain DRIFT.K 60), so a held drift is a slide, never a spin.
+- Grip mode (no Shift): past DRIFT.grip (0.12 rad, about 7 degrees) of sideslip the yaw rate is pulled toward what the
+  steering asks for, capped at mu*g/v (stability control, gain DRIFT.Kv 15). Below 7 degrees nothing changes, so ordinary
+  driving is the Round 1 car. Why: with keyboard steering (digital full lock) v1.2 slid 25 to 42 degrees and could swap ends at
+  90 km/h without Shift, which is exactly the drifting Malek did not want. Tried and rejected: yaw injection toward travel in
+  grip mode (made lane changes pendulum, mean sideslip 6.0 -> 7.6 deg) and turning the velocity toward the nose (left a
+  steady 11 to 25 degree crab with the wheel straight).
+- Handbrake: Space alone is now a hard straight stop through the ABS (brake = 1); the rear-lock slide (rear capacity x0.42,
+  stiffness 9) only happens in proportion to car.drift, so Shift + Space flicks the rear out. Stopping from 90 km/h:
+  42.9 m with Space, 42.9 m with S.
+- Measured (free body, 90 km/h in 3rd, same input script both states; numbers from the suite):
+
+| Script | No Shift | Shift held |
+|---|---|---|
+| Bend, steer 0.3, full throttle, 2 s: sideslip peak / mean | 5.2 / 3.7 deg | 39.8 / 17.3 deg |
+| Same: peak yaw rate | 0.43 rad/s | 1.26 rad/s |
+| Held full lock + throttle 3 s: sideslip peak | 20 deg, ends 21.5 m/s (v1.2: 80 deg, spun to 3 m/s) | 41 deg, recovers |
+| Handbrake with steer 0.3 | 6.1 deg, hard stop | 42.2 deg (Shift + Space) |
+| Lane change 108 km/h, mean sideslip (road, walls, random road) | 2.7 to 5.4 deg (v1.2 car on the same road: 5.2 to 5.6) | n/a |
+
+- Recovery (all no NaN, end yaw rate under 0.05 rad/s): release Shift after 1 s of drift with no counter-steer: peak 39 deg,
+  ends 17.5 m/s; wet (mu 0.7) 39 deg; damaged (60% power, pull) 39 deg; reverse with Shift held: drift stays 0; low-speed donut
+  with Shift held stops turning once Shift is let go.
+- Gameplay shots (judge fix round 1; the first pair used the chase cam, which turns with the car and hid the slip):
+  camera locked to the road heading 26 m up, same start (s 1500, left lane, 90 km/h) and scripted input (ME.bot: steer 0.35
+  right, full throttle) for 1.2 s of game time, then ME.freeze; white arrow = heading, orange = velocity.
+  shots-round2/drift-noshift.png (sideslip 6.1 deg), drift-shift.png (28.7 deg), drift-pair.png. Repeatable to 0.8 deg.
+- Surfaces: title hint line, Controls help (Shift row, Space row, Z X renamed "Gear down / up" so it doesn't read as the Shift
+  key), Settings > Controls > Drift info row ("Hold Shift · Pad LB"), the engine tip, README, CHANGES 1.3.0.
+- Help overlay at small heights (<= 480 px or <= 560 px wide): compact font, nowrap keys, scrolls; it overflowed at 640x360.
+- Tests 73 (was 66): six drift checks plus "grip limit adds no real slide to a hard lane change (within 10%)"; on most
+  roads it lowers the mean, on one it was 5.2 -> 5.4 deg. The old "rearB 15 vs 14"
+  lane-change check now runs with the grip limit opened up, since the limit would mask the rear-stiffness trim.
+- Controller: stub pad only (no pad connected here). A real controller is UNVERIFIED.
+- Not covered: Windows Sticky Keys (five Shift taps) is an OS feature the page cannot block. In Chromium the Shift keydown
+  default is prevented (suite test); Firefox was not tried.
+
+## Audio pass (v1.3.0): MEASURED, NOT HEARD
+Nobody has listened to this pass: the session is headless. These are analyser readings in headless Chromium (48 kHz),
+with AnalyserNodes tapped onto each bus while driving at 90 km/h in rain on the lofi station. Malek's ear is the final check.
+
+| Bus (RMS dBFS / peak) | Default settings | Change |
+|---|---|---|
+| Engine (cruise) | -42.2 / 0.015 | Engine 50%: -48.3 (-6.1 dB); 0%: silent |
+| Road | -39.4 / 0.037 | Ambience 50%: -44.6; 0%: silent |
+| Rain (highpass) | -37.3 / 0.039 | Ambience 50%: -45.9; 0%: -82 after 3 s (slow 0.5 s glide, still fading) |
+| Wind, wet hiss, ambient bed | -58.7, -46.4, -43.1 | Ambience 0%: wind and hiss silent, bed -66 after 3 s (1 s glide) |
+| Lofi radio | -26.9 / 0.159 | Radio 50% (0.4): -33.0 (-6.1 dB); 0%: -69 (gone) |
+| Master out (after compressor) | -22.0 / 0.297 | Master 0.45: -27.1 (-5.1 dB); 0: silent |
+| All sliders 100%, FM station, rain | out -22.6 / 0.54 | no clipping |
+| Every one-shot at once (crash, thud, horn, cash, near miss, chime, click, shift) | out peak 0.82 | no clipping |
+
+- FIXED: the one-shot sounds that use the frame's sound()/noise() (crash crunch, thud, clicks, ticks, gear shift) were wired
+  straight to the speakers: they skipped the Master Volume slider and the compressor, so Master 0% still played every crash at
+  full level. They now go through AU.master (`_sfxBus`, set in audioInit). Measured after: crash at Master 0 is silent
+  (-116 dBFS); all one-shots together peak 0.82. The before state is from reading the code (connect(_audio.destination)),
+  and a crash did not show on the master bus at all.
+- Mix observation, not changed: at default volumes the lofi radio sits about 12 dB over the road and 15 dB over the engine.
+  LESSONS says road and rain are the soundscape with the radio on; whether the radio is too forward is for Malek's ear.
+

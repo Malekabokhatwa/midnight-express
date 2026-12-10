@@ -7,8 +7,8 @@
 <p align="center"><i>No destination. No witnesses. Just the road.</i></p>
 
 <p align="center">
-  <img alt="version" src="https://img.shields.io/badge/version-1.2.0-ffb347?style=flat-square&labelColor=16120c">
-  <img alt="tests" src="https://img.shields.io/badge/tests-66%2F66-6fbf73?style=flat-square&labelColor=16120c">
+  <img alt="version" src="https://img.shields.io/badge/version-1.3.0-ffb347?style=flat-square&labelColor=16120c">
+  <img alt="tests" src="https://img.shields.io/badge/tests-73%2F73-6fbf73?style=flat-square&labelColor=16120c">
   <img alt="three.js" src="https://img.shields.io/badge/three.js-0.180-e8e2d0?style=flat-square&labelColor=16120c">
   <img alt="single file" src="https://img.shields.io/badge/build-none%2C%20one%20HTML%20file-e8e2d0?style=flat-square&labelColor=16120c">
   <img alt="music" src="https://img.shields.io/badge/radio-CC0-e8e2d0?style=flat-square&labelColor=16120c">
@@ -40,6 +40,8 @@ of the police, and have ¥15,000 in your pocket when the sun comes up at 05:00.
 - **PS1 pipeline.** Low internal resolution, affine texture warp, vertex snapping, ordered dither, CRT vignette.
   Painted textures for shopfronts, towers, cars and signs.
 - **Radio.** Several stations on the dial, a lo-fi one playing CC0 tracks, and something on 79.9 out by the coast.
+- **Drift when you ask for it.** Hold Shift (LB on a pad) and the rear steps out; counter-steer holds the slide, let
+  go and the grip comes back. Without Shift the car grips, even at full lock.
 - **Three paces.** Normal (loan and tolls), Relaxed (no loan, no tolls, half fuel burn) and Cruise (relaxed, and no job timers).
 
 <p align="center">
@@ -59,17 +61,19 @@ of the police, and have ¥15,000 in your pocket when the sun comes up at 05:00.
 |---|---|
 | W / S (or arrows) | Throttle, brake, hold to reverse |
 | A / D | Steer (gentler at speed) |
-| Space | Handbrake |
+| Shift (hold) | Drift: the rear steps out, counter-steer to hold it, let go to grip again |
+| Space | Handbrake: a hard straight stop. With Shift held, it flicks the rear out |
 | E | Service area menu, hold for a tow |
 | L / F | Headlights / high beams (flash back to race) |
 | V / R / H | Wipers / radio / horn |
 | C / M | Cockpit or chase camera / road atlas |
-| Z / X | Shift down / up (manual gearbox) |
+| Z / X | Gear down / up (manual gearbox) |
 | O / I | Settings / credits and changes |
 | Esc or P | Pause |
 
-**Controller** (standard mapping): left stick steers, RT throttle, LT brake, A handbrake and select, B back,
-X service area, Y camera, Start pause, D-pad menus.
+**Controller** (standard mapping): left stick steers, RT throttle, LT brake, LB drift (like Shift), A handbrake
+and select, B back, X service area, Y camera, Start pause, D-pad menus. Only checked with a stub pad so far; no real
+controller has been tried yet.
 
 <p align="center">
   <img src="docs/screenshots/courier-board.png" alt="The courier board at Mikura service area" width="49%">
@@ -88,7 +92,7 @@ xdg-open midnight-express/index.html
 It is made for Omarchy's Game Vibes Studio, which expects `three.min.js` (r180) one folder up. Any recent
 Chromium or Firefox works. Saves live in the browser's local storage; Settings > Data exports and imports them.
 
-**Self-test:** open `index.html#test=1` and read the console: `TESTS 66/66 passed`.
+**Self-test:** open `index.html#test=1` and read the console: `TESTS 73/73 passed`.
 
 ## Performance
 

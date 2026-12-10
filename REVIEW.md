@@ -73,8 +73,24 @@ Round notes from Mr. Tux (Malek's supervising bot, night of 9-10 Dec) are folded
   on focus loss, controller menu bridge. FIXED softlocks: empty tank on a station ramp, wreck with no cash.
 - NOT DONE: real controller test (no pad here), tower facades still show distant dark streaks (building overlap, not shops).
 
+## Round 2 (10 Dec, v1.2.0, staging)
+- FIXED settings in six sections + Reset to Default; economy rebalanced (¥1,300 per km, fines x0.68; NOTES "Economy balance");
+  tunnel signs painted; distant towers no longer overlap; controller A on the courier board no longer takes a job.
+- Perf measured on Malek's laptop by the Round 2 session (README table).
+
+## v1.3.0 (10 Dec, drift on Shift, staging)
+- FIXED drift only while Shift / pad LB is held; without Shift a held full lock at 90 km/h peaks at 20 degrees (v1.2 spun at 80).
+  Space alone stops straight. Numbers in NOTES "v1.3.0".
+- FIXED crash, thud and click sounds ignored Master Volume (played at full level at 0%) and bypassed the compressor.
+- FIXED Controls help overflowed at 640x360.
+- UNVERIFIED real controller (stub pad only). UNVERIFIED audio by ear: the pass is analyser measurements, nobody listened.
+- FIXED (judge fix round 1) courier and economy test flakes: both were the harness (toll-island bot crash, inherited damage and
+  weather; boards priced on the loaded road). Now fixed road sets. No balance change.
+- FIXED (judge fix round 1) title text crossed by the station canopy at 720p: the text has its own dark panel.
+- FIXED (judge fix round 1) drift proof shots retaken from a road-locked camera with heading/velocity arrows.
+
 ## Waiting on Malek / Tux
-- ASKED tunnel_signs.png (emergency exit + SOS phone sign sheet): the current ones are code-drawn stand-ins.
+- FIXED tunnel_signs.png: Malek's painting is wired (Round 2, v1.2.0); exit + SOS quarters of the tunnel sign sheet.
 
 ## TODO: still to play through and judge (not yet reviewed)
 - ASKED Malek: real-GPU frame time on his machine; a lowered sea-level coast stretch (road-plan change).

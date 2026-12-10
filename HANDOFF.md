@@ -18,4 +18,8 @@
   station drive-out test bot needed 20 s instead of 14 with the new rear grip (bot overshoot, not a wall hit).
 - Open questions for Malek: relaxed fuel at half rate (recommended yes); which pace he plays (his save is in Game Vibes'
   storage, not readable from here).
+- IN FLIGHT (settings redesign, NOTES "Settings redesign"): code and 2 new tests are written but NOT RUN, because the
+  session's permission mode blocked playwright-cli and every Bash command. First step next: run /tmp/r1/runtests.sh
+  (expect 63/63, 0 errors). Then save the shots shots-round1/settings-sections-1.png (top) and -2.png (scrolled to Data),
+  and check 480x360. Pre-edit copy: none (cp was blocked); the diff is limited to SET_ROWS, renderPanel, the title quick line, CSS and the test.
 - Scratch: /tmp/r1 (lib.sh free-cam helpers cam/camT, slide.js, runtests.sh).

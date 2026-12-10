@@ -15,13 +15,13 @@ theme palette). NEVER run `omarchy-games-vibes-launch` or open a browser window 
 | TEXTURE-REQUESTS.md | Texture slots and specs | When art arrives |
 
 ## Status
-v1.1.0 (Round 1, 10 Dec): see NOTES.md "Round 1". Tests: `#test=1` → TESTS 60/60 passed, 0 console errors.
+v1.1.0 (Round 1, 10 Dec): see NOTES.md "Round 1". Tests: `#test=1` → TESTS 61/61 passed, 0 console errors.
 Active: reviewer pass (REVIEW.md), waiting on Malek's textures and answers.
 
 ## Next session: start like this
 1. Read LESSONS.md, HANDOFF.md "Current handoff", REVIEW.md.
 2. Check Malek's answers: `mcp__human-in-the-loop__list_tasks` and ~/Downloads for new PNGs.
-3. Baseline: run the test suite (command below), expect 60/60.
+3. Baseline: run the test suite (command below), expect 61/61.
 4. Wire any arrived textures (pattern below), screenshot every side and distance.
 5. Continue REVIEW.md TODO: play each area like a player, fix, screenshot, ask questions with a recommended answer.
 6. Wrap up: update NOTES/REVIEW/HANDOFF, run tests.

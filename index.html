@@ -121,6 +121,8 @@
   #panel { z-index: 20; } #panel > div { text-align: left; min-width: min(600px, 90vw); max-height: 86vh; overflow-y: auto; background: rgba(10, 9, 7, 0.92); border-color: rgba(255,179,71,0.25); color: #e8e2d0; }
   #panel h1 { font-family: "Arial Narrow", "Avenir Next Condensed", "Helvetica Neue", sans-serif; font-style: italic; font-weight: 800; color: #ffb347; font-size: 34px; letter-spacing: 3px; }
   #panel .rs-opt { width: min(600px, 88vw); padding: 4px 12px; margin: 1px 0; font-size: 14px; } #panel h1 { margin-bottom: 8px; } #panel > div { padding: 18px 30px; } #panel kbd, #paused kbd { background: #1c1a16; color: #ffb347; box-shadow: inset 0 0 0 1px rgba(255,179,71,0.55); }
+  #panel .set-sec { font: italic 800 17px "Arial Narrow", "Avenir Next Condensed", "Helvetica Neue", sans-serif; color: #ffd9a0; letter-spacing: 1px; margin: 14px 0 4px; padding: 0 0 3px; border-bottom: 1px solid rgba(255,179,71,0.25); }
+  #panel .set-sec:first-child { margin-top: 2px; } #panel .rs-opt > span:first-child { min-width: 0; }
   #panel .pv { color: #ffd9a0; font-size: 16px; margin-top: 14px; } #panel .pc { font-size: 14px; color: #cfc6b2; margin: 4px 0; } #panel .pc span { color: #ffb347; }
   #panel ul { margin: 2px 0 8px 18px; padding: 0; font-size: 13px; color: #a39c8c; } #panel-ft { font-size: 13px; color: #a39c8c; margin-top: 12px; }
   #panel textarea { width: 100%; box-sizing: border-box; background: #14120e; color: #e8e2d0; border: 1px solid rgba(255,179,71,0.35); font: 12px ui-monospace, monospace; pointer-events: auto; }
@@ -150,8 +152,8 @@
   <p class="tag dim">No destination. No witnesses. Just the road.</p>
   <p class="lede">1998. You owe money on an old Kitsune 86. Take courier jobs between service areas, thread traffic for near-miss cash, stay ahead of the police, and make the loan payment by dawn.</p>
   <p class="keys"><span class="opt"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> drive</span> · <span class="opt"><kbd>Space</kbd> handbrake</span> · <span class="opt"><kbd>E</kbd> service area</span> · <span class="opt"><kbd>C</kbd> camera</span></p>
-  <p class="settings dim"><span class="opt"><kbd>1</kbd> render <span id="set-q"></span></span> · <span class="opt"><kbd>2</kbd> reduced motion <span id="set-r"></span></span> · <span class="opt"><kbd>3</kbd> relaxed <span id="set-x"></span></span> · <span class="opt"><kbd>4</kbd> gearbox <span id="set-m"></span></span><br><span class="opt"><kbd>0</kbd> erase save</span> · <span class="opt"><span id="set-erase"></span></span> · <span class="opt"><kbd>?</kbd> all controls</span></p>
-  <p class="settings dim"><span class="opt"><kbd>O</kbd> settings</span> · <span class="opt"><kbd>I</kbd> credits and changes</span> · <span class="opt" id="ver"></span></p>
+  <p class="settings dim"><span class="opt"><kbd>1</kbd> Render <span id="set-q"></span></span> · <span class="opt"><kbd>2</kbd> Reduced Motion <span id="set-r"></span></span> · <span class="opt"><kbd>3</kbd> Relaxed <span id="set-x"></span></span> · <span class="opt"><kbd>4</kbd> Gearbox <span id="set-m"></span></span><br><span class="opt"><kbd>0</kbd> Erase Save</span> · <span class="opt"><span id="set-erase"></span></span> · <span class="opt"><kbd>?</kbd> All Controls</span></p>
+  <p class="settings dim"><span class="opt"><kbd>O</kbd> Settings</span> · <span class="opt"><kbd>I</kbd> Credits and Changes</span> · <span class="opt" id="ver"></span></p>
   <p id="notice" hidden></p>
   <p class="start"><kbd>Space</kbd> to start the night</p>
   <div id="resume" hidden><p class="rs-h">You left the car out on the road.</p><div id="rs-list"></div><p class="dim rs-ft"><kbd>↑</kbd><kbd>↓</kbd> choose · <kbd>Space</kbd> go · <kbd>Esc</kbd> back</p></div>
@@ -775,7 +777,8 @@ function buildMaterials() {
   MAT.terrain = ps1(new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }));
   MAT.tollSign_side = THREE.DoubleSide;
   // utility textures, drawn: tunnel tile grid, toll fascia lettering, km posts
-  MAT.tsign = ps1(new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, map: canvasTex(256, 64, (g) => {   // stand-in tunnel + roadworks signs until painted ones arrive (quarters: exit, SOS, 工事中, arrow board)
+  MAT.tsign = ps1(new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, map: canvasTex(512, 128, (g) => {   // tunnel + roadworks signs (quarters: exit, SOS, 工事中, arrow board); exit + SOS painted (tunnel_signs.png), drawn ones are the fallback
+    g.scale(2, 2);
     g.fillStyle = '#1f9a4a'; g.fillRect(0, 0, 64, 64); g.fillStyle = '#eafff0'; g.fillRect(4, 4, 56, 36);
     g.fillStyle = '#1f9a4a'; g.fillRect(36, 8, 18, 28); g.fillStyle = '#eafff0'; g.fillRect(40, 12, 10, 24);      // door
     g.fillStyle = '#1f9a4a'; g.beginPath(); g.arc(22, 12, 4, 0, 7); g.fill(); g.fillRect(16, 17, 9, 12); g.fillRect(10, 20, 8, 3); g.fillRect(24, 20, 8, 3); g.fillRect(14, 29, 4, 8); g.fillRect(22, 29, 4, 8);   // running figure
@@ -786,6 +789,8 @@ function buildMaterials() {
     for (let k = 0; k < 4; k++) { g.fillStyle = k % 2 ? '#f2c21a' : '#1a1a1a'; g.fillRect(132 + k * 14, 50, 14, 10); }
     g.fillStyle = '#101010'; g.fillRect(192, 0, 64, 64); g.fillStyle = '#ffb020';                                                     // arrow board: chevron pointing right (merge right)
     for (let k = 0; k < 3; k++) { g.beginPath(); g.moveTo(200 + k * 16, 12); g.lineTo(212 + k * 16, 32); g.lineTo(200 + k * 16, 52); g.lineTo(206 + k * 16, 52); g.lineTo(218 + k * 16, 32); g.lineTo(206 + k * 16, 12); g.fill(); }
+    const art = window.ME_TEX?.tunnel_signs;
+    if (art) { const img = new Image(); img.onload = () => { g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(img, 0, 0, 256, 128); MAT.tsign.map.needsUpdate = true; }; img.src = art; }
   }) }));
   MAT.tunnel = ps1(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, map: canvasTex(64, 64, (g, w, h) => {
     g.fillStyle = '#9a9a92'; g.fillRect(0, 0, w, h); g.fillStyle = '#7c7c76';
@@ -904,10 +909,11 @@ function buildChunk(ci) {
       if (s % 4 === 0) { const r = Math.abs(Math.sin(s * 12.9898) * 43758.5) % 1;                                                                           // road-spray grime on the lower walls, uneven
         if (r < 0.55) for (const [u, du] of [[-8.58, 0], [6.78, 0]]) { const a = P(i, u + du, 0), b = P(i + 1, u + du, 0), hh = 0.5 + r * 1.6; B.detail.quad(a, b, [b[0], b[1] + hh, b[2]], [a[0], a[1] + hh, a[2]], C(0x4a4842).multiplyScalar(0.8 + r * 0.4)); } }
       if (s % 200 === 100) {                                                                                                                                   // emergency bay on the left wall
-        const q = P(i, -8.56, 0), q2 = P(i + 2, -8.56, 0), sg = P(i, -8.5, 2.6), sg2 = P(i + 1, -8.5, 2.6);
+        const q = P(i, -8.56, 0), q2 = P(i + 2, -8.56, 0), lerp3 = (a, b, t) => a.map((v, k) => v + (b[k] - v) * t);
+        const sg = lerp3(P(i, -8.5, 2.6), P(i + 1, -8.5, 2.6), 0.3), sg2 = lerp3(P(i, -8.5, 2.6), P(i + 1, -8.5, 2.6), 0.55);   // square panels: 1 m x 1 m, 0.7 m x 0.7 m
         B.detail.quad(q, q2, [q2[0], q2[1] + 2.4, q2[2]], [q[0], q[1] + 2.4, q[2]], C(0x2a2a28));                                                            // recess
-        B.tsign.quad(sg, sg2, [sg2[0], sg2[1] + 0.9, sg2[2]], [sg[0], sg[1] + 0.9, sg[2]], C(0xffffff), [[0, 0], [0.25, 0], [0.25, 1], [0, 1]]);                 // exit sign, lit
-        const ph = P(i + 1, -8.5, 1.2), ph2 = P(i + 2, -8.5, 1.2);
+        B.tsign.quad(sg, sg2, [sg2[0], sg2[1] + 1.0, sg2[2]], [sg[0], sg[1] + 1.0, sg[2]], C(0xffffff), [[0, 0], [0.25, 0], [0.25, 1], [0, 1]]);                 // exit sign, lit
+        const ph = lerp3(P(i + 1, -8.5, 1.2), P(i + 2, -8.5, 1.2), 0.2), ph2 = lerp3(P(i + 1, -8.5, 1.2), P(i + 2, -8.5, 1.2), 0.375);
         B.tsign.quad(ph, ph2, [ph2[0], ph2[1] + 0.7, ph2[2]], [ph[0], ph[1] + 0.7, ph[2]], C(0xffffff), [[0.25, 0], [0.5, 0], [0.5, 1], [0.25, 1]]);              // SOS phone box
         const fx = P(i + 2, -8.45, 0.6); B.detail.box(fx[0], fx[1], fx[2], 0.2, 0.8, 0.5, C(0xb81a14), { rotY: H });                                          // extinguisher cabinet
         const gl = P(i + 1, -7.8, 0.03); B.glow.fan(gl[0], gl[1], gl[2], 2.4, 2.4, C(0x0a2a14), BLACK, 8, H);
@@ -1094,17 +1100,20 @@ function buildScenery(ci, i0, i1, rng, B, P, PS, inTun, obbs, lamps) {
     townBlock(B, ts, rng);
     if (!(st && ts + 30 > st.s0 - 20 && ts < st.s1 + 20)) townBlock(B, ts, rng, -1);   // the near side too, except where a service area opens
   }
-  let s = s0 + rng() * 10;
+  let s = s0 + rng() * 10; const occ = {};                 // per side and row: where the last tower ends (s)
   while (s < s1) {
     const reg = regionAt(s).type, tun = tunnelAt(s) || tunnelAt(s + 30) || tunnelAt(s - 30);
     if (tun) { s += 20; continue; }
     if (reg === 'city') {
       for (const side of [-1, 1]) {
         if (side < 0 && st && s > st.s0 - 20 && s < st.s1 + 20) continue;
-        const along = 14 + rng() * 18, across = 12 + rng() * 14, h = rng() < 0.25 ? 50 + rng() * 45 : 16 + rng() * 34;
+        let along = 14 + rng() * 18; const across = 12 + rng() * 14, h = rng() < 0.25 ? 50 + rng() * 45 : 16 + rng() * 34;
         const u = side < 0 ? -(34 + across / 2 + rng() * 30) : 58 + across / 2 + rng() * 30;   // both sides: behind the town streets
-        building(B, PS, s, u, along, across, h, Math.floor(rng() * 6), 0.55 + rng() * 0.45, rng, side);
-        if (rng() < 0.6) { const u2 = side < 0 ? u - 45 - rng() * 30 : u + 45 + rng() * 30; building(B, PS, s + rng() * 10, u2, along * 1.2, across, h * (1 + rng()), Math.floor(rng() * 6), 0.4 + rng() * 0.4, rng, side); }
+        // R2: towers in one row never overlap (intersecting boxes shimmered into streaks at range): trim to the gap, or skip
+        const fit = (row, sc, len) => { const end = occ[side + row] ?? -1e9, room = 2 * (sc - end - 2); const l = Math.min(len, room); if (l < 9) return 0; occ[side + row] = sc + l / 2; return l; };
+        const k1 = Math.floor(rng() * 6), t1 = 0.55 + rng() * 0.45;
+        if ((along = fit('f', s, along))) building(B, PS, s, u, along, across, h, k1, t1, rng, side); else rng();   // building() draws one rng: keep the city's sequence
+        if (rng() < 0.6) { const u2 = side < 0 ? u - 45 - rng() * 30 : u + 45 + rng() * 30, s2 = s + rng() * 10, h2 = h * (1 + rng()), k2 = Math.floor(rng() * 6), t2 = 0.4 + rng() * 0.4, a2 = fit('b', s2, (along || 20) * 1.2); if (a2) building(B, PS, s2, u2, a2, across, h2, k2, t2, rng, side); else rng(); }
       }
       s += 22 + rng() * 16;
     } else if (reg === 'works') {
@@ -1181,8 +1190,8 @@ function buildScenery(ci, i0, i1, rng, B, P, PS, inTun, obbs, lamps) {
         // R4: SOS emergency phone at the sea rail every so often: orange box on a post, lit sign above the rail where the driver sees it
         if (rng() < 0.22) { const b0 = PS(s, WALL_L - 0.55, 0); B.detail.box(b0[0], b0[1] + 0.9, b0[2], 0.12, 1.8, 0.12, COL.pole);
           B.detail.box(b0[0], b0[1] + 1.1, b0[2], 0.55, 0.8, 0.4, C(0xd8701a), { rotY: f.h, top: C(0x6a3a10) });
-          const g1 = PS(s - 0.6, WALL_L - 0.3, 1.85), g2 = PS(s + 0.6, WALL_L - 0.3, 1.85);
-          B.tsign.quad(g1, g2, [g2[0], g2[1] + 0.7, g2[2]], [g1[0], g1[1] + 0.7, g1[2]], C(0xffffff), [[0.25, 0], [0.5, 0], [0.5, 1], [0.25, 1]]);
+          const g1 = PS(s - 0.4, WALL_L - 0.3, 1.8), g2 = PS(s + 0.4, WALL_L - 0.3, 1.8);   // square, like the painted panel
+          B.tsign.quad(g1, g2, [g2[0], g2[1] + 0.8, g2[2]], [g1[0], g1[1] + 0.8, g1[2]], C(0xffffff), [[0.25, 0], [0.5, 0], [0.5, 1], [0.25, 1]]);
           B.glow.glowQuad(g1[0] * 0.5 + g2[0] * 0.5, g1[1] + 0.35, g1[2] * 0.5 + g2[2] * 0.5, 1.5, 1.0, C(0x241004), f.h + Math.PI / 2); }
         // surf on the rocks below the road, and the rocks themselves
         const foam = W(-41 - rng() * 3, 0, 0.12); B.glow.fan(foam[0], foam[1], foam[2], 2.2 + rng() * 2, 14 + rng() * 10, C(0x1e2c36), BLACK, 10, f.h);
@@ -2515,7 +2524,7 @@ function audioInit() {
   const ac = _audio; AU.ac = ac;
   AU.master = ac.createGain();
   const comp = ac.createDynamicsCompressor(); comp.threshold.value = -16; comp.knee.value = 12; comp.ratio.value = 4; comp.attack.value = 0.004; comp.release.value = 0.2;
-  AU.master.connect(comp).connect(ac.destination);                                         // glue: crashes and rain never clip over the engine
+  AU.comp = comp; AU.master.connect(comp).connect(ac.destination);                                         // glue: crashes and rain never clip over the engine
   const noiseBuf = (sec, color = 'white') => {
     const b = ac.createBuffer(1, ac.sampleRate * sec, ac.sampleRate), d = b.getChannelData(0); let last = 0;
     for (let i = 0; i < d.length; i++) { const w = Math.random() * 2 - 1; last = color === 'brown' ? (last + 0.02 * w) / 1.02 : w; d[i] = color === 'brown' ? last * 3.5 : w; }
@@ -2671,10 +2680,10 @@ function updateAudio(dt, A) {
   glide(AU.engF.frequency, 380 + load * 1700 + rpm * 0.16 * A.damageRough, 0.06);
   glide(AU.engDrive.gain, 0.45 + load * 0.9, 0.06);                                          // more throttle, more bark
   glide(AU.exhG.gain, A.engineOn ? 0.12 + load * 0.16 : 0, 0.06); glide(AU.pulseDepth.gain, A.engineOn ? 0.35 + load * 0.3 : 0, 0.06); glide(AU.exhF.frequency, 220 + rpm * 0.06, 0.06);
-  glide(AU.eng.gain, A.engineOn ? (0.011 + load * 0.014) * A.engVol : 0, 0.08);
+  glide(AU.eng.gain, A.engineOn ? (0.008 + load * 0.010) * A.engVol : 0, 0.08);   // R2 mix: engine 3 dB under the road
   glide(AU.intake.g.gain, A.engineOn ? load * 0.005 * (rpm / 7000) * A.engVol : 0); glide(AU.intake.f.frequency, 500 + rpm * 0.18);
   const sp = A.speed;
-  const amb = A.ambVol;                                                                     // settings: ambience slider
+  const amb = A.ambVol * 1.4;                                                               // settings: ambience slider (R2 mix: road and rain +3 dB, over the engine)
   glide(AU.wind.g.gain, Math.min(0.03, (sp / 50) ** 2 * 0.025) * (A.cockpit ? 1 : 0.7) * amb); glide(AU.wind.f.frequency, 400 + sp * 22);
   glide(AU.roadN.g.gain, Math.min(0.085, sp / 45 * 0.07) * amb, 0.2); glide(AU.roadN.f.frequency, 120 + sp * 4.5);   // the tyres on the road: the night's one steady sound
   glide(AU.rain.g.gain, A.rain * 0.018 * (A.tunnel ? 0 : 1) * amb, 0.5); glide(AU.rainRoof.g.gain, A.rain * (A.tunnel ? 0 : 1) * (0.05 - Math.min(0.03, sp / 1500)) * amb, 0.5);
@@ -2734,7 +2743,7 @@ const SFX = {
 // RUN STATE, ECONOMY, SAVES
 // =============================================================================
 const NIGHT_START = 23 * 60 + 47, DAWN = 29 * 60, REAL_SEC_PER_MIN = 2.2;
-const PRICES = { fuel: 120, repairPct: 150, tow: 6000, toll: 700, tape: 1500, dawnPayment: 15000, missedPenalty: 20000 };
+const PRICES = { courierPerKm: 1300, fuel: 120, repairPct: 150, tow: 4000, toll: 700, tape: 1500, dawnPayment: 15000, missedPenalty: 20000 };
 const UPGRADES = [
   { id: 'engine', name: 'Exhaust and ECU tune', price: 38000, note: '+14% power' },
   { id: 'tires', name: 'Rain tyres', price: 24000, note: 'more grip, best when wet' },
@@ -2896,7 +2905,7 @@ function contractOffers(stIndex) {
     while (road.stations.length <= dest + 1) planRoad(road.planEnd + 20000);
     const dist = stationGeo(road.stations[dest]).mid - stationGeo(road.stations[stIndex]).mid;
     const time = contractTime(dist, cargo);
-    const pay = Math.round(dist / 1000 * 1900 * cargo.pay * (1 + G.P.rep * 0.06) / 100) * 100;
+    const pay = Math.round(dist / 1000 * PRICES.courierPerKm * cargo.pay * (1 + G.P.rep * 0.06) / 100) * 100;
     offers.push({ cargo, dest, dist, timeMax: time, pay });
   }
   return offers;
@@ -3217,6 +3226,7 @@ function handleImpact(im, dt) {
 // GAME SYSTEMS per step
 // =============================================================================
 function input() {
+  if (window.ME?.bot) return window.ME.bot();   // dev/test autopilot (economy sim), never set in play
   const gp = navigator.getGamepads?.()?.[0];
   let steer = (isHeld('left') ? 1 : 0) - (isHeld('right') ? 1 : 0), throttle = isHeld('up') ? 1 : 0, brake = isHeld('down') ? 1 : 0, analog = false;
   let hand = isHeld('hand');
@@ -3235,7 +3245,7 @@ function update(dt) {
   if (menu.open) {
     if (wasPressed('down')) { menu.sel = Math.min(menu.items.length - 1, menu.sel + 1); SFX.tick(); renderMenu(); }
     if (wasPressed('up')) { menu.sel = Math.max(0, menu.sel - 1); SFX.tick(); renderMenu(); }
-    if (wasPressed('interact') || wasPressed('hand') || wasPressed('select') || gpEdge(0)) menuChoose();
+    if (wasPressed('interact') || wasPressed('hand') || wasPressed('select')) menuChoose();   // pad A arrives as Enter via padBridge (a gpEdge here chose twice)
     if (wasPressed('back')) { if (menu.page !== 'main') { menu.page = 'main'; menu.sel = 0; renderMenu(); } else closeStation(); }
     car.vx *= 0.9; car.vz *= 0.9; car.w = 0;
     return;
@@ -3308,7 +3318,7 @@ function update(dt) {
     const z = stationGeo(st).zone;
     G.heat = Math.max(0, G.heat - dt * (G.pursuer ? 0 : 0.3));
     if (car.s > z.s0 && car.s < z.s1 && car.u > z.u0 && car.u < z.u1) {
-      if (speed < 2.5) { prompt = `E  ${st.name} Service Area: fuel, repairs, courier jobs`; if (wasPressed('interact') || gpEdge(2)) { openStation(st); setPrompt(''); return; } }
+      if (speed < 2.5) { prompt = `E  ${st.name} Service Area: fuel, repairs, courier jobs`; if (wasPressed('interact')) { openStation(st); setPrompt(''); return; } }
       else prompt = 'Stop under the canopy';
     } else if (car.u < -10 && speed < 8 && !G.P.seenTutorial) prompt = 'Pull under the canopy and stop';
   }
@@ -3382,7 +3392,7 @@ function endPursuit(escaped) {
   if (escaped) { G.heat = Math.max(0, G.heat - 1.6); feed('You lost them.', 'good', 2600); G.P.rep += 0.2; }
 }
 function busted() {
-  const fine = Math.round((4000 + 3000 * G.heat) / 100) * 100;
+  const fine = Math.round((2800 + 2000 * G.heat) / 100) * 100;   // R2: scaled with courier pay (x0.68)
   G.money -= fine; G.stats.fines += fine;
   feed(`Pulled over. Fine ${yen(fine)}.`, 'bad', 4000);
   if (G.contract?.cargo.hot) { feed('The unmarked case was confiscated.', 'bad', 4000); G.contract = null; }
@@ -3995,9 +4005,9 @@ function screenInput(code) {
 }
 function renderSettings() {
   $('set-q').textContent = ['270p', '360p', '540p'][settings.quality];
-  $('set-r').textContent = settings.reduced ? 'on' : 'off';
-  $('set-x').textContent = settings.cruise && settings.relaxed ? 'cruise: no timers at all' : settings.relaxed ? 'on' : 'off';
-  $('set-m').textContent = settings.manual ? 'manual (Z/X)' : 'automatic';
+  $('set-r').textContent = settings.reduced ? 'On' : 'Off';
+  $('set-x').textContent = settings.cruise && settings.relaxed ? 'Cruise (No Timers)' : settings.relaxed ? 'On' : 'Off';
+  $('set-m').textContent = settings.manual ? 'Manual (Z/X)' : 'Automatic';
   $('set-erase').textContent = `Night ${G.P.night} · cash ${yen(G.P.money)} · loan ${yen(G.P.debt)}`;
   G.relaxed = settings.relaxed; G.cruise = settings.relaxed && settings.cruise;
   $('ver').textContent = `v${VERSION} · ${VERSION_DATE}`;
@@ -4008,8 +4018,12 @@ function renderSettings() {
 // ROUND 1: settings panel, credits and changes, save export/import, first-night tips, objective line,
 // controller bridge, focus-loss pause
 // =============================================================================
-const VERSION = '1.1.0', VERSION_DATE = '10 Dec 2026';
+const VERSION = '1.2.0', VERSION_DATE = '10 Dec 2026';
 const CHANGES = [
+  ['1.2.0', '10 Dec 2026', ['Settings grouped into Audio, Controls, Display, Accessibility, Gameplay and Data, with Reset to Default',
+    'Courier pay rebalanced (¥1,300 per km): a clean night clears the dawn payment with room to spare, a wreck eats the margin',
+    'Police fines and tows scaled to match', 'Painted tunnel exit and SOS signs', 'Road and rain a little louder, engine a little quieter',
+    'Controller: A on the courier board no longer takes the first job', 'Distant towers no longer overlap and streak']],
   ['1.1.0', '10 Dec 2026', ['Settings panel: volumes, steering, camera shake, CRT dither, render scale, fullscreen, tips',
     'First-night tips and an objective line', 'Fuel now burns in relaxed too (half rate), fuel gauge in chase view, low-fuel warning',
     'Shopfronts no longer tear or flicker at a distance', 'A touch less rear slide', 'Save backup slot, damaged-save recovery, export and import',
@@ -4024,24 +4038,35 @@ const CREDITS = [
 ];
 const PANEL = { open: null, sel: 0, from: null };
 const pct = v => Math.round(v * 100) + '%';
+const onOff = v => v ? 'On' : 'Off';
+// grouped like a real options menu: rows render in this order, with a header wherever `sec` changes
 const SET_ROWS = [
-  { k: 'volume', label: 'Master volume', step: 0.1, min: 0, max: 1, fmt: pct },
-  { k: 'music', label: 'Radio', step: 0.1, min: 0, max: 1, fmt: pct },
-  { k: 'engine', label: 'Engine', step: 0.1, min: 0, max: 1, fmt: pct },
-  { k: 'ambience', label: 'Road, rain and wind', step: 0.1, min: 0, max: 1, fmt: pct },
-  { k: 'sens', label: 'Steering sensitivity', step: 0.1, min: 0.6, max: 1.4, fmt: v => v.toFixed(1) + 'x' },
-  { k: 'shake', label: 'Camera shake', step: 0.25, min: 0, max: 1, fmt: pct },
-  { k: 'crt', label: 'CRT dither and vignette', fmt: v => v ? 'on' : 'off' },
-  { k: 'quality', label: 'Render scale', list: [0, 1, 2], fmt: v => ['270p', '360p', '540p'][v] },
-  { k: 'reduced', label: 'Reduced motion', fmt: v => v ? 'on' : 'off' },
-  { k: 'manual', label: 'Gearbox', fmt: v => v ? 'manual (Z / X)' : 'automatic' },
-  { k: 'pace', label: 'Pace', list: ['normal', 'relaxed', 'cruise'], fmt: v => ({ normal: 'normal', relaxed: 'relaxed: no tolls or loan, half fuel', cruise: 'cruise: relaxed, no job timers' })[v] },
-  { k: 'fullscreen', label: 'Fullscreen', fmt: () => document.fullscreenElement ? 'on' : 'off', act: toggleFullscreen },
-  { k: 'tips', label: 'First-night tips', fmt: () => TEACH.every(t => G.P?.teach?.[t.id]) ? 'done' : 'on', act: () => { G.P.teach = {}; if (state !== 'title') writeSave(); else { const v = readSlot('state').value; if (v) saved.set('state', { ...v, teach: {} }); } renderPanel(); } },
-  { k: 'export', label: 'Export save', fmt: () => 'copy and download', act: exportSave },
-  { k: 'import', label: 'Import save', fmt: () => 'paste or choose a file', act: () => { PANEL.open = 'import'; renderPanel(); } },
-  { k: 'pad', label: 'Controller', fmt: () => { const gp = [...(navigator.getGamepads?.() ?? [])].find(Boolean); return gp ? gp.id.slice(0, 34) : 'none connected'; }, info: true },
+  { sec: 'Audio', k: 'volume', label: 'Master Volume', step: 0.1, min: 0, max: 1, fmt: pct },
+  { sec: 'Audio', k: 'music', label: 'Radio Volume', step: 0.1, min: 0, max: 1, fmt: pct },
+  { sec: 'Audio', k: 'engine', label: 'Engine Volume', step: 0.1, min: 0, max: 1, fmt: pct },
+  { sec: 'Audio', k: 'ambience', label: 'Ambience Volume (Road, Rain, Wind)', step: 0.1, min: 0, max: 1, fmt: pct },
+  { sec: 'Controls', k: 'sens', label: 'Steering Sensitivity', step: 0.1, min: 0.6, max: 1.4, fmt: v => v.toFixed(1) + 'x' },
+  { sec: 'Controls', k: 'manual', label: 'Gearbox', fmt: v => v ? 'Manual (Z / X)' : 'Automatic' },
+  { sec: 'Controls', k: 'pad', label: 'Controller', fmt: () => { const gp = [...(navigator.getGamepads?.() ?? [])].find(Boolean); return gp ? gp.id.slice(0, 34) : 'None Connected'; }, info: true },
+  { sec: 'Display', k: 'quality', label: 'Render Scale', list: [0, 1, 2], fmt: v => ['270p', '360p', '540p'][v] },
+  { sec: 'Display', k: 'crt', label: 'CRT Effect (Dither and Vignette)', fmt: onOff },
+  { sec: 'Display', k: 'fullscreen', label: 'Fullscreen', fmt: () => onOff(document.fullscreenElement), act: toggleFullscreen },
+  { sec: 'Accessibility', k: 'shake', label: 'Camera Shake', step: 0.25, min: 0, max: 1, fmt: pct },
+  { sec: 'Accessibility', k: 'reduced', label: 'Reduced Motion', fmt: onOff },
+  { sec: 'Gameplay', k: 'pace', label: 'Pace', list: ['normal', 'relaxed', 'cruise'], fmt: v => ({ normal: 'Normal', relaxed: 'Relaxed · No Tolls or Loan, Half Fuel', cruise: 'Cruise · Relaxed, No Job Timers' })[v] },
+  { sec: 'Gameplay', k: 'tips', label: 'First-Night Tips', fmt: () => TEACH.every(t => G.P?.teach?.[t.id]) ? 'Done' : 'On', act: () => { G.P.teach = {}; if (state !== 'title') writeSave(); else { const v = readSlot('state').value; if (v) saved.set('state', { ...v, teach: {} }); } renderPanel(); } },
+  { sec: 'Data', k: 'export', label: 'Export Save', fmt: () => 'Copy and Download', act: exportSave },
+  { sec: 'Data', k: 'import', label: 'Import Save', fmt: () => 'Paste or Choose a File', act: () => { PANEL.open = 'import'; renderPanel(); } },
+  { sec: 'Data', k: 'reset', label: 'Reset to Default', fmt: () => resetArmed() ? 'Press Again to Confirm' : 'Settings Only, Keeps Your Save', act: resetSettings },
 ];
+// two presses within 3 s: only the settings return to SETTINGS_DEFAULT; the save, cash and best times are not touched
+const resetArmed = () => PANEL.resetArm > 0 && performance.now() - PANEL.resetArm < 3000;
+function resetSettings() {
+  if (!resetArmed()) { PANEL.resetArm = performance.now(); renderPanel(); setTimeout(() => { if (PANEL.open === 'settings') renderPanel(); }, 3050); return; }
+  PANEL.resetArm = 0;
+  Object.assign(settings, SETTINGS_DEFAULT); saved.set('settings', settings); resized(); renderSettings(); renderPanel();
+  feed('Settings reset to default. Your save is untouched.', 'good');
+}
 // a stored or imported value outside a slider's range (an old build, a hand edit) falls back to the default
 function sanitizeSettings() {
   for (const r of SET_ROWS) {
@@ -4069,21 +4094,23 @@ function closePanel() { PANEL.open = null; $('panel').classList.remove('show'); 
 function renderPanel() {
   const box = $('panel-body');
   if (PANEL.open === 'settings') {
-    $('panel-h').textContent = 'SETTINGS';
-    box.innerHTML = SET_ROWS.map((r, i) => `<button class="rs-opt${i === PANEL.sel ? ' sel' : ''}" data-i="${i}"${r.info ? ' disabled' : ''}><span>${r.label}</span><span class="price">${r.fmt(r.k === 'pace' ? paceOf() : settings[r.k])}</span></button>`).join('');
-    $('panel-ft').innerHTML = '<kbd>↑</kbd><kbd>↓</kbd> choose · <kbd>←</kbd><kbd>→</kbd> change · <kbd>Enter</kbd> toggle · <kbd>Esc</kbd> back';
+    $('panel-h').textContent = 'Settings';
+    box.innerHTML = SET_ROWS.map((r, i) => (r.sec !== SET_ROWS[i - 1]?.sec ? `<h2 class="set-sec">${r.sec}</h2>` : '') + `<button class="rs-opt${i === PANEL.sel ? ' sel' : ''}" data-i="${i}"${r.info ? ' disabled' : ''}><span>${r.label}</span><span class="price">${r.fmt(r.k === 'pace' ? paceOf() : settings[r.k])}</span></button>`).join('');
+    $('panel-ft').innerHTML = '<kbd>↑</kbd><kbd>↓</kbd> Choose · <kbd>←</kbd><kbd>→</kbd> Change · <kbd>Enter</kbd> Select · <kbd>Esc</kbd> Back';
   } else if (PANEL.open === 'info') {
-    $('panel-h').textContent = 'MIDNIGHT EXPRESS';
+    $('panel-h').textContent = 'Midnight Express';
     box.innerHTML = `<p class="pv">Version ${VERSION} · ${VERSION_DATE}</p>` + CREDITS.map(([a, b]) => `<p class="pc"><span>${a}</span> ${b}</p>`).join('')
       + '<p class="pv">Changes</p>' + CHANGES.map(([v, d, l]) => `<p class="pc"><span>${v} · ${d}</span></p><ul>${l.map(x => `<li>${x}</li>`).join('')}</ul>`).join('');
     $('panel-ft').innerHTML = '<kbd>Esc</kbd> back';
   } else if (PANEL.open === 'import') {
-    $('panel-h').textContent = 'IMPORT SAVE';
+    $('panel-h').textContent = 'Import Save';
     if (!$('imp-text')) box.innerHTML = `<p class="pc">Paste a save code below, or choose a .json file. It replaces the current save.</p><textarea id="imp-text" rows="6" spellcheck="false"></textarea>
       <p><button class="menu-btn" id="imp-go">Load pasted code</button> <button class="menu-btn" id="imp-file-btn">Choose file</button><input type="file" id="imp-file" accept=".json,application/json,text/plain" hidden></p><p class="pc" id="imp-msg"></p>`;
     $('panel-ft').innerHTML = '<kbd>Esc</kbd> back';
   }
-  box.querySelector('.sel')?.scrollIntoView?.({ block: 'nearest' });
+  const sel = box.querySelector('.sel'), head = sel?.previousElementSibling;   // first row of a section: keep its header in view
+  sel?.scrollIntoView?.({ block: 'nearest' }); if (head?.classList.contains('set-sec')) head.scrollIntoView?.({ block: 'nearest' });
+  if (PANEL.sel === 0) { let sc = box; while (sc && sc.scrollHeight <= sc.clientHeight) sc = sc.parentElement; if (sc) sc.scrollTop = 0; }   // first row: show the panel title too
 }
 function exportCode() { return JSON.stringify({ game: NAME, v: SAVE_V, exported: new Date().toISOString(), state: (G.P && (state === 'playing' || state === 'paused')) ? (writeSave(), readSlot('state').value) : readSlot('state').value ?? DEFAULT_SAVE(), settings, best }); }
 function exportSave() {
@@ -4363,11 +4390,38 @@ function runTests() {
     Object.assign(settings, s0); saved.set('settings', settings); renderSettings(); resized(); closePanel();
     check('settings: out-of-range stored value falls back to default (sens 1.8 -> 1.0)', sensFix === 1 && SETTINGS_DEFAULT.sens === 1);
     check('settings: pace cycles normal, relaxed, cruise', ['relaxed', 'cruise', 'normal'].includes(p1)); }
+  // settings: Reset to Default needs two presses, restores defaults, persists, and leaves the save alone
+  { const K = k => `omarchy-game:${NAME}:${k}`, s0 = { ...settings }, save0 = localStorage.getItem(K('state')), row = SET_ROWS.find(r => r.k === 'reset');
+    openPanel('settings'); const heads = [...$('panel-body').querySelectorAll('.set-sec')].map(h => h.textContent).join(',');
+    check('settings: sections Audio, Controls, Display, Accessibility, Gameplay, Data', heads === 'Audio,Controls,Display,Accessibility,Gameplay,Data', heads);
+    Object.assign(settings, { volume: 0.3, crt: false, quality: 2, sens: 1.4, manual: true }); saved.set('settings', settings);
+    PANEL.resetArm = 0; adjustSetting(row, 0); const armedOnly = settings.volume === 0.3 && resetArmed();
+    adjustSetting(row, 0); const st = saved.get('settings', {});
+    check('settings: Reset to Default asks first, then restores and persists defaults, save untouched',
+      armedOnly && Object.keys(SETTINGS_DEFAULT).every(k => settings[k] === SETTINGS_DEFAULT[k] && st[k] === SETTINGS_DEFAULT[k]) && localStorage.getItem(K('state')) === save0
+      && /Off|On/.test($('set-r').textContent) && $('panel-body').textContent.includes('100%'));
+    Object.assign(settings, s0); saved.set('settings', settings); renderSettings(); resized(); closePanel(); }
   // controller: Start pauses, D-pad and A/B drive the menus (a stub pad; no real controller here)
   { const pad = b => ({ buttons: Array.from({ length: 17 }, (_, i) => ({ pressed: b.includes(i), value: b.includes(i) ? 1 : 0 })), axes: [0, 0] });
     _pressed.clear(); padBridge(pad([9])); const start = _pressed.has('Escape'); padBridge(pad([])); _pressed.clear();
     const st0 = state; state = 'title'; padBridge(pad([0, 13])); const a = _pressed.has('Enter') && _pressed.has('ArrowDown'); padBridge(pad([])); _pressed.clear(); state = st0;
     check('controller: Start pauses, A and the D-pad work menus', start && a); }
+  // economy (R2 balance, NOTES "Economy balance"): a clean night of three one-hop jobs pays the dawn payment with room to spare
+  // but is no landslide, and one wreck's repair eats the margin. Median over 24 job boards; fuel at cruise for 17 km, two tolls.
+  { const seed0 = G.P.seed, rep0 = G.P.rep, night0 = G.P.night, sur = []; G.P.rep = 0; G.P.night = 1;
+    for (let k = 1; k <= 24; k++) { G.P.seed = k * 7919; let pay = 0;
+      for (let i = 0; i < 3; i++) pay += Math.max(...contractOffers(i).filter(o => o.dest === i + 1).map(o => o.pay));
+      sur.push(8000 + pay - 17000 * (0.0012 + 0.5 * 0.0022) * PRICES.fuel - 2 * PRICES.toll - PRICES.dawnPayment); }
+    G.P.seed = seed0; G.P.rep = rep0; G.P.night = night0; sur.sort((a, b) => a - b); const med = sur[12];
+    check('economy: a clean night pays the loan with room to spare, not a landslide', med > 5000 && med < 25000, `median surplus ${yen(med)}, range ${yen(sur[0])} to ${yen(sur[23])}`);
+    check('economy: one wreck eats the margin', med - 100 * PRICES.repairPct < 5000, `after a full repair ${yen(med - 100 * PRICES.repairPct)}`); }
+  // controller: A on the courier board opens the board; held over the next frames it must not also take a job (gpEdge double-fire)
+  { const pad = b => ({ buttons: Array.from({ length: 17 }, (_, i) => ({ pressed: b.includes(i), value: b.includes(i) ? 1 : 0 })), axes: [0, 0] });
+    const gpOld = navigator.getGamepads, held = pad([0]), c0 = G.contract, st = road.stations[1]; navigator.getGamepads = () => [held];
+    _pressed.clear(); _stepPressed.clear(); placeAtStation(st); G.contract = null; openStation(st); menu.sel = menu.items.findIndex(i => /Courier board/.test(i.label));
+    for (let k = 0; k < 4; k++) { padBridge(held); _inStep = true; update(STEP); _inStep = false; _stepPressed.clear(); _pressed.clear(); }
+    check('controller: A opens the courier board without taking a job', menu.open && menu.page === 'jobs' && !G.contract, `page ${menu.page}, job ${G.contract?.cargo.name ?? 'none'}`);
+    closeStation(); menu.page = 'main'; navigator.getGamepads = gpOld; for (const k in _padPrev) delete _padPrev[k]; G.contract = c0; }
   G.testing = false;
   clearTraffic(); reset();
   window.__tests = results;
@@ -4377,7 +4431,7 @@ function runTests() {
 }
 function impactDamageCalc(vn) { return vn < 1.6 ? 0 : (vn - 1.6) ** 2 * 0.00125; }
 window.ME = { lofi: LOFI, roadFrame, townLevel, scene, renderer, get playerMesh() { return playerMesh; }, people, regionAt, spawnTraffic, startPursuit, teleport(s, u = 0, v = 25) { ensureChunks(s, 600, 200); clearTraffic(); resetCar(s, clamp(u, wallOffsets(s)[0] + 1, WALL_R - 1));   /* past the barriers the wall solver has no answer (NaN): keep debug teleports on our carriageway */ car.engineOn = true; car.gear = 3; car.vx = Math.sin(car.yaw) * v; car.vz = Math.cos(car.yaw) * v; }, view: null, G, car, traffic, road, dmg, settings, runTests, physicsStep, openStation: st => openStation(st ?? road.stations.reduce((b, x) => Math.abs(x.s0 + 180 - car.s) < Math.abs(b.s0 + 180 - car.s) ? x : b)),   // no argument: the nearest station
-  menu, get state() { return state; } };
+  menu, get state() { return state; }, update, menuChoose, stationAt, stationGeo, tollAt, carSpeed, wallOffsets, PRICES, contractOffers, AU, bot: null };
 if (launchParam('test')) setTimeout(runTests, 300);
 
 // =============================================================================

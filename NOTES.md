@@ -265,3 +265,14 @@ None needed. The existing embedded set covers everything, so there is no `TEXTUR
   @media (max-height:480px),(max-width:560px) hides the lede and shrinks logo/text. 720p unchanged.
   Proof: shots-round1/title-small-widths.png.
 - Tests 61/61, 0 console errors.
+
+### Settings redesign (Malek's ask via Mr. Tux, 10 Dec)
+- SET_ROWS rows carry `sec`; renderPanel inserts an `<h2 class="set-sec">` wherever it changes. Order: Audio (Master,
+  Radio, Engine, Ambience Volume) / Controls (Steering Sensitivity, Gearbox, Controller) / Display (Render Scale, CRT
+  Effect, Fullscreen) / Accessibility (Camera Shake, Reduced Motion) / Gameplay (Pace, First-Night Tips) / Data
+  (Export Save, Import Save, Reset to Default). No lone one-item sections, so no Camera section.
+- Title Case for the panel title, headers, labels, values, footer, and the title-screen quick-settings line.
+- Reset to Default (resetSettings): first press shows "Press Again to Confirm" for 3 s; the second press restores
+  SETTINGS_DEFAULT, persists it, refreshes the panel and title line. Only settings change: save, cash, best and tips stay.
+- Scroll keeps a section header in view when its first row is selected.
+- New tests: section order; reset (two-step, defaults restored and persisted, save string unchanged). Expected 63.

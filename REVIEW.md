@@ -4,6 +4,7 @@ Status key: FIXED / ASKED (waiting on Malek) / TODO (next session).
 Round notes from Mr. Tux (Malek's supervising bot, night of 9-10 Dec) are folded in as R1/R2.
 
 ## Found and fixed
+- FIXED (code, tests not yet run) Settings were one lowercase list: now six Title Case sections plus Reset to Default (NOTES "Settings redesign").
 - FIXED Shop sides and back wore the apartment-tower texture. Now Malek's shop_konbini_side / _back paintings (10 Dec).
 - FIXED Forecourt black beyond the canopy: 5 lamp posts (lot, parking, crossing) with light pools and collision.
 - FIXED Vending machines (station + town) were flat coloured slabs: vending.png, one machine per third of the sheet.

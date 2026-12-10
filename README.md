@@ -7,8 +7,8 @@
 <p align="center"><i>No destination. No witnesses. Just the road.</i></p>
 
 <p align="center">
-  <img alt="version" src="https://img.shields.io/badge/version-1.3.0-ffb347?style=flat-square&labelColor=16120c">
-  <img alt="tests" src="https://img.shields.io/badge/tests-73%2F73-6fbf73?style=flat-square&labelColor=16120c">
+  <img alt="version" src="https://img.shields.io/badge/version-1.3.2-ffb347?style=flat-square&labelColor=16120c">
+  <img alt="tests" src="https://img.shields.io/badge/tests-79%2F79-6fbf73?style=flat-square&labelColor=16120c">
   <img alt="three.js" src="https://img.shields.io/badge/three.js-0.180-e8e2d0?style=flat-square&labelColor=16120c">
   <img alt="single file" src="https://img.shields.io/badge/build-none%2C%20one%20HTML%20file-e8e2d0?style=flat-square&labelColor=16120c">
   <img alt="music" src="https://img.shields.io/badge/radio-CC0-e8e2d0?style=flat-square&labelColor=16120c">
@@ -82,7 +82,9 @@ controller has been tried yet.
 
 ## Run it
 
-It is one HTML file. No build, no server.
+**Play online:** https://midnight-express-rho.vercel.app (private: a password gate, ask Malek for the password).
+
+Or locally: it is one HTML file. No build, no server.
 
 ```sh
 # from the folder that holds three.min.js and midnight-express/
@@ -92,7 +94,7 @@ xdg-open midnight-express/index.html
 It is made for Omarchy's Game Vibes Studio, which expects `three.min.js` (r180) one folder up. Any recent
 Chromium or Firefox works. Saves live in the browser's local storage; Settings > Data exports and imports them.
 
-**Self-test:** open `index.html#test=1` and read the console: `TESTS 73/73 passed`.
+**Self-test:** open `index.html#test=1` and read the console: `TESTS 82/82 passed`.
 
 ## Performance
 

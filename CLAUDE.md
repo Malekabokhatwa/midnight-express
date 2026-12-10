@@ -15,7 +15,8 @@ theme palette). NEVER run `omarchy-games-vibes-launch` or open a browser window 
 | TEXTURE-REQUESTS.md | Texture slots and specs | When art arrives |
 
 ## Status
-v1.3.0 (10 Dec, Round 2 + drift on Shift): see NOTES.md "Round 2", "v1.3.0", "Audio pass". Tests: `#test=1` → TESTS 73/73 passed,
+v1.3.2 (11 Dec, black-plane fix: road height bounded 4..30 m): see NOTES.md "v1.3.2"; before that "v1.3.1" (traffic), "Round 2", "v1.3.0",
+"Audio pass". Live (private, password gate): https://midnight-express-rho.vercel.app. Tests: `#test=1` → TESTS 82/82 passed,
 0 console errors, no known flakes (courier/economy run on fixed road sets since judge fix round 1; do not add seed=1, it
 breaks two save tests). Proof-shot hooks: ME.bot, ME.view {pos, at}, ME.freeze.
 Active: waiting on Mr. Tux's judge pass (~/muse-agent/work/midnight-r2-status.md), Malek's ear and a real controller.
@@ -23,7 +24,7 @@ Active: waiting on Mr. Tux's judge pass (~/muse-agent/work/midnight-r2-status.md
 ## Next session: start like this
 1. Read LESSONS.md, HANDOFF.md "Current handoff", REVIEW.md.
 2. Check Malek's answers: `mcp__human-in-the-loop__list_tasks` and ~/Downloads for new PNGs.
-3. Baseline: run the test suite (command below), expect 73/73.
+3. Baseline: run the test suite (command below), expect 82/82.
 4. Wire any arrived textures (pattern below), screenshot every side and distance.
 5. Continue REVIEW.md TODO: play each area like a player, fix, screenshot, ask questions with a recommended answer.
 6. Wrap up: update NOTES/REVIEW/HANDOFF, run tests.

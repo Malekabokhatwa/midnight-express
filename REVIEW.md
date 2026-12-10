@@ -89,6 +89,20 @@ Round notes from Mr. Tux (Malek's supervising bot, night of 9-10 Dec) are folded
 - FIXED (judge fix round 1) title text crossed by the station canopy at 720p: the text has its own dark panel.
 - FIXED (judge fix round 1) drift proof shots retaken from a road-locked camera with heading/velocity arrows.
 
+## v1.3.1 (10 Dec, Malek playtest 21:32: traffic "swallowed by black things", "appear randomly and I clip into them")
+- FIXED cars leaving a service area lagged the narrowing merge and drove up to 8.2 m past the guardrail (over the dark verge,
+  through lamp posts with no collision), then snapped 7.8 m sideways into lane 0. Now they follow the merge, min 1.46 m
+  from the rail, and join at u -6.2 with no jump. Proof: shots-round2/trafficfix-before.png / -after.png / -arrival.png.
+- FIXED arrivals conjured on the entry ramp 115-221 m ahead in view: arrivals are now lane-0 cars that turn in.
+- FIXED every spawn (traffic, toll cop) is >= 420 m ahead / 300 m behind, deep in fog; rival + pursuer wait for a clear lane.
+- CHECKED drawn bodies match collision boxes (<= 12 cm), every live car collides, no tunnelling at 216 km/h. +6 tests.
+- UNVERIFIED by Malek's hand at Tsurumi; traffic ~12% sparser (wider despawn window), judge whether he notices.
+
+## v1.3.2 (11 Dec, Tux root cause: "black things swallow cars, roads, whole gas station")
+- FIXED: road height bounded 4..30 m by a grade braking envelope plus a real pull to each region's height; old range -36..+65.
+  Shinonome (seed 1) was -7.9 m under the ground plane, now 19.9 m. Before/after shots: shots-round2/blackplane-*.png.
+- To check by hand: drive a long works stretch (it rides the 4 m floor often) and a city climb near 27 m.
+
 ## Waiting on Malek / Tux
 - FIXED tunnel_signs.png: Malek's painting is wired (Round 2, v1.2.0); exit + SOS quarters of the tunnel sign sheet.
 

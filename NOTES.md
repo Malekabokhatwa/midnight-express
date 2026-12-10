@@ -371,3 +371,44 @@ with AnalyserNodes tapped onto each bus while driving at 90 km/h in rain on the 
 - Mix observation, not changed: at default volumes the lofi radio sits about 12 dB over the road and 15 dB over the engine.
   LESSONS says road and rain are the soundscape with the radio on; whether the radio is too forward is for Malek's ear.
 
+
+## v1.3.1 (10 Dec 2026, Malek playtest bug 21:32, staging): traffic swallowed by black, then clipping him
+Malek, at Tsurumi SA in rain: "sometimes they get entirely swallowed up in these black things with no collision, and
+sometimes they appear randomly in the street and i clip into them as i drive."
+Root causes (measured with a headless sweep that checked every car every step against walls, static OBBs and spawn distance):
+1. **Leaving visitors drove through the guardrail.** stepVisitor 'out' aimed at `leftWallAt(t.s) + 2.2` with a 1.6 m/s lateral
+   limit, but the lay-by narrows 30 m over 120 m on the way out. The car lagged up to 8.2 m outside the rail, over the
+   unlit verge (the "black things"), through lamp posts (`pole` OBBs, 0.6 m deep) that only the player collides with.
+2. **Then it teleported into lane 0.** At `s1 + 2` the handover made it ordinary traffic; stepTraffic's clamp
+   `u >= WALL_L + hw` snapped it 7.8 m sideways in one step, into the lane next to (or onto) the player.
+3. **Arrivals were conjured in view.** Arriving visitors spawned on the entry ramp (u -6.4, lane-0 edge) when the player
+   was only 80 m away: measured 115-221 m ahead in plain sight.
+4. **Ordinary spawns were inside the visible fog.** Ahead 300-460 m (fog ~80% at 300 m clear), behind 170-290 m (mirror);
+   the toll police car spawned from 100 m out; the rival and the heat pursuer spawned without a lane check.
+Fix (index.html): `outOfSight(s)` (>= 420 m ahead or >= 300 m behind) gates every spawn (traffic, toll cop); despawn and
+draw distance 560 ahead / 440 behind. Leaving visitors aim at the wall 8 m + 1 s ahead, lateral limit max(1.6, 0.3 v), and are
+hard-clamped inside `leftWallAt(t.s) + hw + 0.15` (min clearance measured 1.46 m, peak yaw 17 deg, merge at u -6.2, no snap).
+Arrivals are now existing lane-0 civilians (sedan/taxi/van, 15-70 m before the ramp) converted into visitors; the station
+keeps asking every frame until one passes. Rival and pursuer wait for laneClear.
+Checked and fine: every traffic kind's drawn body matches its collision box within 12 cm (mirrors, rival bumper); every
+car in `traffic` is in the scene and in the player-vs-traffic loop; no tunnelling at 60 m/s (1/120 s steps).
+Tests: +6 (79): in-sight spawns / arrivals from the road, rail+structure overlap sweep (6 seeds, 18-58 m/s, rain/dry,
+service areas + tolls, plus 3 min parked at the pumps), lateral teleport, car-car overlap, footprint match, 216 km/h ram.
+Side effect: the despawn window is 1000 m instead of 880 m with the same car count, so traffic is about 12% sparser.
+
+## v1.3.2 (11 Dec 2026, Tux judge root cause, staging): black plane swallowing cars, road and a whole service area
+- Cause (reproduced in node from the shipped extendRoad, seeds 1-16 to 30 km): road Y drifted unbounded, -36..+65 m; the
+  pull to yWant (0.0000025/m) was negligible against the random grade. Below 0 the city/works ground quad (y 0) and the sea
+  (y -0.4) cut through the deck: seed 1 Shinonome forecourt -7.9 m, seed 8 Tsurumi -1.1, seed 4 Akebono -32.3. Visual only.
+- Fix (extendRoad + ROAD_Y/GRADE_MAX/GRADE_SLEW above it): grade target = random grade + 0.004 x (yWant - y), clamped to
+  +-5%, then to a braking envelope +-sqrt(1.6 x slew x distance to the bound), then slewed at 0.00012/m as before. The road
+  levels out before 4 m or 30 m on its own: no Y clamp, no kink. Stations keep target 0 (flat) as before.
+- Band: floor 4 m because ground/street grid sit at y 0, sea -0.4, pillars run ground to Y-1.3 (drawn when Y>3), coast
+  rocks Y-1.5 to the water. Ceiling 30 m: city designed at ~22 m, town street on a retaining wall up to road level.
+- Result, 40 seeds x 100 km: Y 3.999..27.7. Per region p10/p50/p90: city 18/21.5/25, coast 10.6/15.9/21, works 4/6.6/10.7.
+  Max grade 5.00%, grade change per 4 m sample <= 0.00048 (the slew). Seed 1 Shinonome now 19.9 m, Tsurumi 16.0, Akebono 4.0.
+- Saves store (s, u), so old saves load onto the new heights unchanged. Road layout in plan (X/Z, stations, tunnels) unchanged.
+- Tests (+3, 82 total): height in band 24 seeds x 100 km; every station sample in band; grade bounded and smooth.
+- Proof: shots-round2/blackplane-*.png (old|new pairs at Shinonome cockpit and chase in rain and at seed 1's former
+  min-Y spot; Tsurumi; Akebono and works at the 4 m floor; coast; city at 27.7 m). Note: `#seed=N` pins the RNG but the
+  road is always seed 1; use ME.setRoad(n) to visit another road.

@@ -15,6 +15,19 @@
   econSurplus(n) which rebuilds each board's own road. Both restore the player's road. ME.courierRun(seed, wet) and
   ME.econSurplus(n, seedOf) are debug entries for sweeps. No balance change.
 
+## v1.3.2 black-plane fix (11 Dec 2026, Tux judge root cause): DONE, waiting for Tux's re-judge
+- Report: ~/muse-agent/work/midnight-blackplane-status.md. Details: NOTES "v1.3.2", REVIEW "v1.3.2".
+- extendRoad grade controller bounds road Y to ROAD_Y [4, 30] (braking envelope, no Y clamp); +3 tests; 82/82 twice, 0 errors.
+- First step next: Tux's judge pass; Malek drives Shinonome in rain on the default road.
+
+## v1.3.1 traffic fix (10 Dec 2026 ~22:30 local, Malek playtest bug 21:32): DONE, waiting for Tux's judge pass
+- Report: ~/muse-agent/work/midnight-trafficfix-status.md. Details: NOTES "v1.3.1", REVIEW "v1.3.1".
+- Fixed: leaving service-area visitors drove through the guardrail (up to 8.2 m) then snapped 7.8 m into lane 0; arrivals
+  conjured on the ramp in view; every spawn now out of sight (`outOfSight`, 420 m ahead / 300 m behind); rival + pursuer lane check.
+- Tests 79/79 (+6 traffic tests), fresh playwright sessions. Do not run the suite in a session whose localStorage you
+  dirtied by playing (one such run failed two handling tests; fresh sessions pass).
+- First step next: Tux's judge pass, then Malek's hand at Tsurumi in rain.
+
 ## Current handoff (10 Dec 2026 evening, after Round 2 + v1.3.0 drift, staging copy)
 - Worked ONLY in ~/muse-agent/work/midnight-round1-staging. Live copy (~/Games/vibes/midnight-express) untouched; Mr. Tux judges,
   then swaps. The repo (~/muse-agent/work/midnight-express-repo, v1.2.0) was not touched or pushed.

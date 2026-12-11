@@ -412,3 +412,52 @@ Side effect: the despawn window is 1000 m instead of 880 m with the same car cou
 - Proof: shots-round2/blackplane-*.png (old|new pairs at Shinonome cockpit and chase in rain and at seed 1's former
   min-Y spot; Tsurumi; Akebono and works at the 4 m floor; coast; city at 27.7 m). Note: `#seed=N` pins the RNG but the
   road is always seed 1; use ME.setRoad(n) to visit another road.
+
+## v1.4.0 MWAH visual round (11 Dec 2026, staging, from Mr. Tux's visual audit REPORT.md)
+- Lighting floor: REGIONS gained `amb` (hemisphere tint/intensity) and `lift` (post-pass sRGB black floor); fog colours
+  lifted so far shapes separate from the sky. Post: `c = lift + c * (1 - lift)` after toSRGB; vignette 0.55 -> 0.22;
+  storm flash 0.04 -> 0.10. Tunnel scales lift 0.6, fog raises it. Dawn lerps hemi, lift and fog toward first light.
+- Contact shadows: MAT.shadow (radial canvas texture) + Builder.blob(); lamp poles and pump islands (cars already had CAR_SHADOW).
+- Markings: colour 0xb8b8b8, emissive 0x0a0a0b, headWash gain 2.6 -> 1.6. Painted fronts (MeshBasic) dim with fog/rain via MAT[k].color.
+- Cockpit: ambient 0x5c5e70 x3 (lit Lambert; vinyl grain was multiplying to black), pillar 0.016, mirror 0.255x0.07
+  on a 288x80 RT lifted x1.6, wheel rim 0x5a5048 + worn grip arc, radio pod a group parallel to the screen at x -0.5.
+- HUD/panels: `--ui` = clamp(min(h/720, w/1280), 0.75, 2) set in resized(); `zoom: var(--ui)` on #hud2, #station,
+  #map .sheet, .screen > div. #teach moved to bottom 40% (above the dash).
+- Player tail: two ribbed red clusters + amber + clear reverse (popup lamps). Tyres 0x1e1e20.
+- Coast lattice slope: per-cell scrub greens (linear colour), weathered ribs, ~1/3 hidden. Sea 0x12263c, moon path wider/brighter.
+- Works: pipe rack along the left verge at road height, sodium floods, tanks past the far carriageway (own hash, rng stream untouched).
+- Rain splashes: 200 additive points re-scattered ahead each frame. Traffic/oncoming lamp halos larger, oncoming lane pools.
+- UI: opaque #panel/#help (rgb 10,9,7), amber help card, sticky scroll fade + amber scrollbar, map brightness 0.8 and
+  HUD hidden while open, Esc closes station menu / map (no PAUSED stack), prompt 15 px at bottom 34%, readable disabled rows.
+  Title camera: ME.titleCam default [-30, -8, 1.6, -9, -35, 1.4] (station lit on the right, clear of the text).
+- Debug: ME.COCK, ME.postMat(), ME.titleCam. Tests +5 (87): luminance floor per district through the real post pass,
+  settings panel opaque + fits + scrolls, help opaque.
+- Shop textures: TEXTURE-REQUESTS.md "MWAH round" lists 7 slots at exact sizes (town_shops_3 is a new optional slot, not yet wired).
+
+## v1.4.1 MWAH round 2 (11 Dec 2026, staging, Tux judge-2 list + Malek's afternoon gates)
+- Rules: `dawnDue()` / `payLoan()` near spend(); `G.paidNight` (save field `paid`, SAVE_V stays 3, old saves read 0). Station menu "Pay tonight's
+  loan now (counts at dawn)". nightEnd settles `left = min(debt+paid, 15k) - paid` from the wallet. `dawnCheck()` (called from update) keeps the
+  night open while a job is on board (`G.overtime`, cap OVERTIME_MAX = 180 game min); load clamps clock to DAWN + OVERTIME_MAX - 1.
+- Cockpit: wheel.glb (spokes swept 0.45 rad, no stitch teeth) at (0, -0.3, -0.46) x1.26, tilt -0.34; cluster 0.52 x 0.147; fuel/temp dials at
+  the cluster's lower corners (212 px) so the rim does not cut them; cowl 0.31. Bobble: stepBobble spring (K 190, D 3.2, 120 Hz substeps).
+- World: toll booths/arms/ETC (MAT.etcSign, B.etc), thin island paint; pumps 1.8 m with nozzles, worn/clean livery; attendant person
+  (where 'attendant', static, island y +0.24); town kerb face, parked cars and front tint hashed from s (rng stream untouched); tunnel name
+  plate (MAT.tunName, B.tname) and hanging exit signs every 200 m; canvas SA gantry plate replaces TEX.sign_c1_mikura (file kept); works
+  blocks get a sign strip, loading door + lamp, roof tank, plant room; #copwash edge wash for a pursuer within 90 m behind; smaller tail streaks;
+  rear-glass trim + reflection + plate lamp on the player car; splashes 120 at 0.24; star layer of 60 bright; moon disc.
+- Tests +20 (loan 8, dawn 5, bobble 7) -> 107. Shots: shots-mwah2/. Status + self-review: ~/muse-agent/work/midnight-mwah-status.md.
+
+## v1.4.2 MWAH judge 3 + Malek 20:30 must-fix (12 Dec 2026, staging only)
+- Bobble mount: model's 11 mm METAL neck spring dropped (hidden under the chin). JS TubeGeometry helix (5.5 turns, wire 1.7 mm, coil r 6.2 mm,
+  height 21 mm) at the collar; head pivot rides on its top. stepBobble splits the angle: coil rotates half, head the other half (total = px/pz).
+  Rubber pedestal (cyl 26 mm) + suction cup under the base, cup world y ~ -0.326 (dash top). BOB.spring added.
+- Radio: pod at (-0.6, -0.262, -0.86) lookAt the driver, above the vinyl and left of the rim; bezel, console stem, face 3.5 mm proud. COCK.radio.
+- Cluster: lowResTex div 3 -> 2, plane 0.52 -> 0.54 m, dial R 132 -> 136, cream numerals R*0.27, thicker ticks/needle, warmer backlight,
+  lights-off dim 0.7 -> 0.85. Big digital km/h (50 px) in the speedo's unswept bottom; odometer + trip moved to the tach's bottom.
+- Cockpit fov: narrower than 16:9 keeps the 16:9 horizontal fov (vert-), so radio and bobble stay on screen at 4:3/tiled windows.
+- Judge 3 partial (earlier tonight, now tested): title bottom-left, menus hide title text, map dimmer, station sign-board header, fog-carrying
+  lane paint (MAT.mark fog 0.6x), MAT.wet puddles + lamp streaks scaled by w.wet, bobble full-lock 0.42, darker spokes, rim 17.5 mm, mirror
+  exposure 4.0 + slim bezel + lighter stalk.
+- Works pipe rack: overhead bent, posts 5.6 m above road, two crossbeams, three pipes in 30 m runs with gaps, a riser + valve box.
+- Test fix: visual district test plans the road until city/coast/works each have a 1.2 km run (random road could miss works in 60 km).
+- Tests 111/111 (+4: bobble mount x2, radio unblocked/on screen, speedo readout + 30% width). Proof: shots-mwah3/.

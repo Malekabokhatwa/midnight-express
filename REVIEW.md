@@ -109,3 +109,27 @@ Round notes from Mr. Tux (Malek's supervising bot, night of 9-10 Dec) are folded
 ## TODO: still to play through and judge (not yet reviewed)
 - ASKED Malek: real-GPU frame time on his machine; a lowered sea-level coast stretch (road-plan change).
 - Nothing else open from the reviewer list. Next pass: replay start to dawn in one sitting at real speed.
+
+## v1.4.0 MWAH visual round (11 Dec): Tux audit items
+- FIXED: S1-1 crushed blacks (the 16 audit frames now 28-41 mean luminance; before 12-31, toll chase 62), S1-2 cockpit (pillar, mirror, wheel, radio, tip), S1-3 title
+  framing + panel ghosting + 640x360 settings scroll, S1-4 chase tail bar, S1-6 solar-panel slope, S1-9 toll sign clip (reads now),
+  S2-11 markings, S2-13 dawn, S2-15 map, S2-16/17 station menu + Esc stack, S2-18 help palette, S2-23 shop weather falloff, S2-24 contact shadows
+  (poles, pumps), S2-25 prompt size, S3-34 settings row/value spacing.
+- PARTIAL: S1-5 city depth (lift only; no parked layer/curbs), S1-7 tunnel (lift; no new fixtures/signage), S1-8 stations (no forecourt work),
+  S1-10 weather (splashes + flash; no road reflection change, wipers unverified), S2-14 traffic lamps (halos), S1-1 works props (pipe rack, tanks).
+- OPEN: S2-12 gantry legibility at 360p, S2-19 credits wall, S2-20 sky stars/moon, S2-21 roadworks site props, S2-22 PS1 dosage on text,
+  S3-29/30/31 canopy stripe, shop repeats (waiting textures), guardrail ends, S1-9 booths/arms, shop textures (TEXTURE-REQUESTS).
+
+## v1.4.1 MWAH round 2 (11 Dec): judge-2 list
+- FIXED cockpit (side-by-side vs live in shots-mwah2/cockpit-live-vs-staging), bobblehead with spring physics, loan advance-payment rule,
+  finish-the-job-at-dawn rule, toll booths, station pumps + attendant, chase-car rear, police edge wash, tunnel signs, gantry plate, city kerb +
+  parked cars + front tints, works block details, splashes/stars/moon.
+- TODO: UI items (title bottom void, settings title ghost, map brightness, station menu depth); wet sheen + wiper check; fog markings;
+  oncoming read; city building depth; works pipe rack; gauges ~15% smaller than live (judge by eye at 360p).
+- ASK Malek: early "paid" = cash handed over at a service area (recommended) vs counting earnings; generic SA gantry plate vs his painted
+  Mikura plate (recommended: generic, or one painting per station).
+
+## v1.4.2 judge 3 + Malek 20:30 (12 Dec): fixed in staging, waiting on Tux
+- Fixed: bobble spring + mount, radio whole/unblocked, cluster readable at 360p, mirror, wheel, UI item 10, wet sheen, fog paint, wipers
+  checked, works rack, narrow-window cockpit. Status: ~/muse-agent/work/midnight-mwah-status.md top.
+- TODO/ask: gantry plate question still open; overtime sky; city depth.

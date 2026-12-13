@@ -196,7 +196,7 @@
   #job-time { float: none; margin: 3px 0 0; font-size: 17px; }
   #job .k:last-child { position: absolute; right: 10px; bottom: 17px; }
   #job .bar { margin-top: 4px; }
-  #cash, #goal, #combo, #race { background: rgba(8,8,10,0.9); padding: 3px 7px; }
+  #cash, #goal, #combo, #race { padding: 3px 7px; }
   #cash { top: 8px; right: 10px; }
   #goal { top: 8px; left: 10px; width: 235px; transform: none; white-space: normal; }
   #job.show ~ #goal { top: 157px; }
@@ -209,7 +209,7 @@
   #notices:has(#race.show) #combo-v { margin-left: 1ch; }
   #notices > div { position: static; transform: none; width: auto; min-width: 0; }
   #feed { gap: 3px; }
-  .feed { white-space: normal; padding: 3px 6px; font-size: 13px; background: #0b0a09; }
+  .feed { white-space: normal; padding: 3px 6px; font-size: 13px; }
   #combo-n { font-size: 18px; }
   #combo-v { font-size: 15px; }
   #combo .bar { max-width: 95%; }
@@ -4558,9 +4558,10 @@ function renderSettings() {
 // ROUND 1: settings panel, credits and changes, save export/import, first-night tips, objective line,
 // controller bridge, focus-loss pause
 // =============================================================================
-const VERSION = '1.4.3', VERSION_DATE = '12 Dec 2026';
+const VERSION = '1.4.4', VERSION_DATE = '13 Dec 2026';
 const CHANGES = [
-  [VERSION, VERSION_DATE, ['Dimmer cockpit lighting at night', 'UI Size in Display settings: Classic (default), Revamped or Custom (50% to 200%)',
+  [VERSION, VERSION_DATE, ['Near-miss and race banners are transparent again', 'Restored the original cash, goal and notification backgrounds']],
+  ['1.4.3', '12 Dec 2026', ['Dimmer cockpit lighting at night', 'UI Size in Display settings: Classic (default), Revamped or Custom (50% to 200%)',
     'Restored cockpit trim, steering wheel and full windshield glass', 'Smaller courier slip keeps the rear-view mirror clear']],
   ['1.4.2', '12 Dec 2026', ['The dash bobblehead stands on a suction-cup mount and its head rides on a visible spring that bends as it bobs',
     'The radio sits whole on a console left of the wheel, facing you; nothing covers it',
@@ -5286,9 +5287,32 @@ function runTests() {
       check(`visual: ${type} at night keeps a light floor (mean luminance >= 18, under 85% of pixels near-black; v1.3.2 screenshots were 13-25 mean, 83-96% near-black)`, mean >= 18 && dk < 85, `mean ${mean.toFixed(1)}, ${dk.toFixed(0)}% < 32`); }
     state = st0; G.cam = cam0; Object.assign(w, w0); rt.dispose();
     if (out.length) check('visual: every district was measured', false, out.join(', '));
+    const alpha = c => { const m = c.match(/rgba?\(([^)]+)\)/); const v = m ? m[1].split(',').map(Number) : [0, 0, 0, 0]; return v.length > 3 ? v[3] : 1; };
+    // Test the visible HUD in its real notice grid, including the police toast.
+    const banners = [$('hud2'), $('combo'), $('race')], screens = [...document.querySelectorAll('.screen.show')];
+    const shown = banners.filter(el => el.classList.contains('show'));
+    const toast = document.createElement('div'); toast.className = 'feed warn'; toast.textContent = 'Police attention';
+    try {
+      screens.forEach(el => el.classList.remove('show'));
+      banners.forEach(el => el.classList.add('show'));
+      $('feed').prepend(toast);
+      const expected = new Map([[$('notices'), 0], [$('combo'), 0], [$('race'), 0], [$('cash'), 0], [toast, 0.72], [$('goal'), 0.45]]);
+      const colors = [];
+      let ok = true;
+      for (const [el, opacity] of expected) {
+        const css = getComputedStyle(el), bg = css.backgroundColor;
+        colors.push((el.id || '.feed') + ' ' + bg);
+        if (!el.offsetWidth || css.visibility !== 'visible' || css.backgroundImage !== 'none' ||
+            (opacity ? Math.abs(alpha(bg) - opacity) > 0.005 : alpha(bg) !== 0)) ok = false;
+      }
+      check('banner-transparency', ok, colors.join(', '));
+    } finally {
+      toast.remove();
+      banners.forEach(el => el.classList.toggle('show', shown.includes(el)));
+      screens.forEach(el => el.classList.add('show'));
+    }
     // panels are opaque (no title ghosting) and the settings panel fits the window, scrolling inside itself
     openPanel('settings'); const pd = document.querySelector('#panel > div'), cs = getComputedStyle(pd), rc = pd.getBoundingClientRect();
-    const alpha = c => { const m = c.match(/rgba?\(([^)]+)\)/); const v = m ? m[1].split(',').map(Number) : [0, 0, 0, 0]; return v.length > 3 ? v[3] : 1; };
     check('visual: settings panel is opaque and fits the window (scrolls inside)', alpha(cs.backgroundColor) === 1 && rc.top >= 0 && rc.bottom <= innerHeight + 1 && cs.overflowY === 'auto', `bg ${cs.backgroundColor}, ${rc.top | 0}..${rc.bottom | 0} of ${innerHeight}, overflow ${cs.overflowY}`);
     closePanel();
     const hd = getComputedStyle(document.querySelector('#help > div')).backgroundColor;

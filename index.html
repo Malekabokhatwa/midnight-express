@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Midnight Express</title>
+<link rel="icon" href="icon.svg">
 <meta name="description" content="1998 night courier runs on an endless PS1 expressway">
 <style>
   html, body { margin: 0; height: 100%; overflow: hidden; background: var(--background); color: var(--foreground); font-family: ui-monospace, "JetBrainsMono Nerd Font", monospace; }
@@ -157,6 +158,64 @@
   #over-detail { white-space: pre-line; }
   .screen.show { z-index: 10; }   /* pause, help and debrief sit above the HUD */
   body:has(.screen.show) #prompt, body:has(.screen.show) #feed { display: none !important; }
+  /* Scale the menus with UI Size, keeping their scrollport inside the window. */
+  .screen > div, #help > div, #panel > div, #station {
+    box-sizing: border-box; max-width: calc(94vw / var(--ui)); max-height: calc(94vh / var(--ui));
+    overflow: auto; pointer-events: auto; scrollbar-color: #926939 #100f0d;
+  }
+  #panel > div { min-width: min(600px, calc(94vw / var(--ui))); }
+  #panel .rs-opt, #resume .rs-opt { width: 100%; gap: 10px; }
+  #panel .set-sec { position: sticky; top: -1px; background: #0a0907; z-index: 1; }
+  #panel .rs-opt { scroll-margin-top: 30px; }
+  .compact #panel > div { padding: 6px 10px; }
+  .compact #panel > div::after { margin: 0 -10px -6px; bottom: -6px; height: 6px; }
+  .compact #panel .rs-opt { font-size: 13px; padding: 4px; }
+  .compact .rs-opt .price { white-space: normal; text-align: right; max-width: 48%; }
+  .compact #panel h1 { font-size: 21px; }
+  #title > div, #paused > div, #over > div, #help > div, #station, #map .sheet { zoom: var(--sheet); }
+  .compact #title > div { padding: 8px 12px; margin: 0; max-height: 86vh; }
+  .compact #title .lede, .compact #title:has(#resume:not([hidden])) > div > :is(h1, p) { display: none; }
+  .compact #resume { margin-top: 0; }
+  .compact #resume .rs-opt { padding: 5px 8px; font-size: 14px; }
+  .compact #title h1.logo { font-size: 30px; }
+  #paused > div, #help > div, #over > div, #station {
+    max-width: calc(92vw / var(--sheet)); max-height: calc(92vh / var(--sheet));
+  }
+  #map .sheet { width: min(1100px, calc(94vw / var(--sheet)), calc(137vh / var(--sheet))); }
+  .compact #paused > div, .compact #over > div { padding: 10px 16px; }
+  .compact #paused h1, .compact #over h1 { font-size: 32px; }
+  .compact #st-list .row { font-size: 14px; padding: 5px 12px; }
+  .compact #help table { font-size: 12px; border-spacing: 8px 2px; }
+  .compact #help > div { padding: 8px; }
+  #st-list .row { white-space: normal; }
+  #st-list .row span:first-child { overflow: visible; }
+  body:has(#station.show, .screen.show) #hud2 { visibility: hidden; }
+  #hud2 > div { zoom: var(--hud-fit); }
+  #hud2 #job, #hud2 #goal { zoom: var(--slip-fit); }
+  #job { top: 8px; left: 10px; width: 230px; transform: none; padding: 6px 9px; font-size: 14px; }
+  #job-time { float: none; margin: 3px 0 0; font-size: 17px; }
+  #job .k:last-child { position: absolute; right: 10px; bottom: 17px; }
+  #job .bar { margin-top: 4px; }
+  #cash, #goal, #combo, #race { background: rgba(8,8,10,0.9); padding: 3px 7px; }
+  #cash { top: 8px; right: 10px; }
+  #goal { top: 8px; left: 10px; width: 235px; transform: none; white-space: normal; }
+  #job.show ~ #goal { top: 157px; }
+  #job-cargo { font-size: 15px; }
+  #teach { top: 21%; right: 10px; width: 31%; padding: 5px 8px; line-height: 1.16; font-size: 13px; }
+  #prompt { bottom: 45.5%; padding-block: 3px; }
+  /* Transient notices share the strip between mirror and station prompt. */
+  #notices { position: absolute; left: 34%; width: 31%; top: 26%; display: grid; gap: 3px; }
+  #hud2:has(#prompt.show) #notices { zoom: var(--notice-fit); }
+  #notices:has(#race.show) #combo-v { margin-left: 1ch; }
+  #notices > div { position: static; transform: none; width: auto; min-width: 0; }
+  #feed { gap: 3px; }
+  .feed { white-space: normal; padding: 3px 6px; font-size: 13px; background: #0b0a09; }
+  #combo-n { font-size: 18px; }
+  #combo-v { font-size: 15px; }
+  #combo .bar { max-width: 95%; }
+  #notices:has(.show) .feed:not(:first-child) { display: none; }
+  #notices:has(#race.show) #combo-n, #notices:has(#race.show) #combo-v { display: inline; font-size: 13px; }
+  body.chase #teach { top: max(22%, 108px); }
 </style>
 <!-- three.js 0.180 and its bloom passes, as one global THREE. Game Vibes keeps
      three.min.js beside the games, since a page opened from a file can load a
@@ -185,9 +244,11 @@
 <div id="hud2">
   <div id="cash"><div id="cash-money">¥0</div><div id="cash-debt"></div><div id="fuel-hud">FUEL <span class="bar"><i id="fuel-bar"></i></span> <span id="fuel-l"></span></div><div id="heat" class="heat"><i></i><i></i><i></i><i></i><i></i></div></div>
   <div id="job"><div class="k">COURIER SLIP</div><div id="job-cargo"></div><div id="job-who"></div><div id="job-dest"></div><div id="job-time"></div><div class="bar"><div id="job-int"></div></div><div class="k" style="margin-top:6px">PAYS <span id="job-pay"></span></div></div>
+  <div id="notices">
   <div id="combo"><div id="combo-n"></div><div id="combo-v"></div><div class="bar"><div id="combo-bar"></div></div></div>
   <div id="race"><div id="race-label"></div><div class="track"><div id="race-them"></div><div id="race-me"></div></div></div>
   <div id="feed"></div>
+  </div>
   <div id="prompt"></div>
   <div id="goal"></div>
   <div id="teach"><div id="teach-t"></div><div class="tk"><kbd>B</kbd> hide tips</div></div>
@@ -858,7 +919,7 @@ function buildMaterials() {
   }), side: THREE.DoubleSide });
   MAT.tunName = new THREE.MeshBasicMaterial({ map: canvasTex(512, 64, (g, w, h) => {   // judge 2: the name plate over a tunnel mouth
     g.fillStyle = '#e8e6dc'; g.fillRect(0, 0, w, h); g.strokeStyle = '#2a2a2a'; g.lineWidth = 4; g.strokeRect(4, 4, w - 8, h - 8);
-    g.fillStyle = '#1a1a1a'; g.font = 'bold 34px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('霧ヶ崎トンネル  KIRIGASAKI TUNNEL', w / 2, h / 2 + 2);
+    g.fillStyle = '#1a1a1a'; g.font = 'bold 34px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('霧ヶ崎トンネル  KIRIGASAKI TUNNEL', w / 2, h / 2 + 2, w - 32);
   }) });
   MAT.etcSign = new THREE.MeshBasicMaterial({ map: canvasTex(128, 64, (g, w, h) => {   // the purple lane panel every Japanese ETC lane wears
     g.fillStyle = '#5a2c8c'; g.fillRect(0, 0, w, h); g.strokeStyle = '#f2ecff'; g.lineWidth = 3; g.strokeRect(4, 4, w - 8, h - 8);
@@ -1279,10 +1340,11 @@ function buildScenery(ci, i0, i1, rng, B, P, PS, inTun, obbs, lamps) {
               B.lamp.box(ln[0], ln[1], ln[2], 0.42, 0.6, 0.42, C(0xe03018)); B.glow.glowQuad(ln[0], ln[1], ln[2], 1.4, 1.4, C(0x401008), f.h); }
             const pool = W(u - dep / 2 - 2, a + w / 2, ry0 + 0.05); B.glow.fan(pool[0], pool[1], pool[2], 2.2, 2.6, C(0x2a1a08), BLACK, 8, f.h);
             a += w; }
-          for (const a of [-14, -2, 10]) { const q = W(20.4, a, 0);   // R4: quay lamps along the terrace edge, beside the far lanes B.detail.box(q[0], ry0 + 2.5, q[2], 0.16, 5, 0.16, COL.pole); B.lamp.box(q[0], ry0 + 5.05, q[2], 0.6, 0.18, 0.5, COL.sodium, { rotY: f.h });
+          for (const a of [-14, -2, 10]) { const q = W(20.4, a, 0);   // R4: quay lamps along the terrace edge, beside the far lanes
+            B.detail.box(q[0], ry0 + 2.5, q[2], 0.16, 5, 0.16, COL.pole); B.lamp.box(q[0], ry0 + 5.05, q[2], 0.6, 0.18, 0.5, COL.sodium, { rotY: f.h });
             B.glow.fan(q[0], ry0 + 0.05, q[2], 5, 5, C(0x3a2208), BLACK, 10, f.h); }
           if (rng() < 0.8) { const q = W(21.3, -4, 0), q0 = [q[0] - f.fx * 0.5, ry0, q[2] - f.fz * 0.5], q1 = [q[0] + f.fx * 0.5, ry0, q[2] + f.fz * 0.5], m = Math.floor(rng() * 3) / 3;
-            B.detail.box(q[0] + f.rx * 0.45, ry0 + 0.95, q[2] + f.rz * 0.45, 0.8, 1.9, 1.0, C(0x2a2c30), { rotY: f.h });
+            B.detail.box(q[0] + f.rx * 0.4, ry0 + 0.95, q[2] + f.rz * 0.4, 0.8, 1.9, 1.0, C(0x2a2c30), { rotY: f.h, skip: '+x' });
             B.vending.quad(q1, q0, [q0[0], ry0 + 1.9, q0[2]], [q1[0], ry0 + 1.9, q1[2]], C(0xffffff), [[m + 0.004, 0], [m + 1 / 3 - 0.004, 0], [m + 1 / 3 - 0.004, 1], [m + 0.004, 1]]);
             B.glow.fan(q[0] - f.rx * 1.2, ry0 + 0.05, q[2] - f.rz * 1.2, 1.6, 1.4, C(0x1a2230), BLACK, 8, f.h); }
           for (let k = 0; k < 2; k++) { const c = W(24.5 + rng() * 2, 8 + k * 6, 0), hc = C([0xd8d4c8, 0x3a6a8a, 0x8a2a22][Math.floor(rng() * 3)]);   // boats up on trailers
@@ -1415,20 +1477,40 @@ function townBlock(B0, s, rng, side = 1) {
   }
   for (let k = 0; k < 3; k++) { const fr = roadFrame(s + rng() * 30, {}), q = at(fr, 30.6 + rng() * 6, 0.05);     // puddles on the town street, catching the shop light
     B.glow.fan(q[0], 0.05, q[2], 0.6 + rng() * 1.4, 1.5 + rng() * 3, rng() < 0.5 ? C(0x2e1c0a) : C(0x121820), BLACK, 10, fr.h); }
-  // shops: each a box with a pitched roof, a lit shopfront, an awning and a sign board
-  for (let a = 0; a < 30; ) {
-    const w = 6 + rng() * 5, fr = roadFrame(s + a + w / 2, {}), depth = 7; let h = 5.5 + rng() * 2.5, u = 40.8 + depth / 2;
-    const p = at(fr, u, 0), tint = [0x6a645a, 0x5a5e62, 0x7a6e5e, 0x4e5450, 0x7a7068][Math.floor(rng() * 5)];
-    const k8 = Math.floor(rng() * 8), sheet2 = k8 >= 4;                               // one of eight painted fronts (two sheets of four)
+  // Sample in the original order, then fit the whole row inside its 30 m block.
+  // The final random width used to run through the next block's painted front.
+  const shops = [];
+  let total = 0;
+  while (total < 30) {
+    const span = 6 + rng() * 5, height = 5.5 + rng() * 2.5;
+    const tint = [0x6a645a, 0x5a5e62, 0x7a6e5e, 0x4e5450, 0x7a7068][Math.floor(rng() * 5)];
+    const k8 = Math.floor(rng() * 8), roof = rng() < 0.5 ? 0x3a3230 : 0x2c3238;
+    const warm = [0xd8b070, 0xc8d8e0, 0xe0a060, 0xa8c8a0][Math.floor(rng() * 4)];
+    rng();  // retired front pick
+    const upstairs = height > (span - 0.3) * (k8 >= 4 ? 1 : 0.75) + 1.6 && rng() < 0.6;
+    rng();  // retired vertical sign
+    shops.push({ span, height, tint, k8, roof, warm, upstairs });
+    total += span;
+  }
+  let a = 0;
+  for (const shop of shops) {
+    const { tint, k8, warm } = shop, sheet2 = k8 >= 4, slot = 30 * shop.span / total;
+    const fr = roadFrame(s + a + slot / 2, {}), depth = 7, u = 40.8 + depth / 2, p = at(fr, u, 0);
+    // On the inside of a bend the shop line is shorter than the centreline.
+    const clearance = (edge, sign) => {
+      const dx = p[0] - edge.x, dz = p[2] - edge.z;
+      return sign * (dx * edge.fx + dz * edge.fz) - (depth / 2 + 0.3) * Math.abs(fr.rx * edge.fx + fr.rz * edge.fz);
+    };
+    const w = 2 * Math.min(slot / 2, clearance(roadFrame(s + a, {}), 1), clearance(roadFrame(s + a + slot, {}), -1));
+    let h = shop.height;
     const hq = (w - 0.3) * (sheet2 ? 1.0 : 0.75);                                     // the front keeps its panel's proportions (4:3 or square)
     if (h < hq + 0.4) h = hq + 0.4;
     B.detail.box(p[0], h / 2, p[2], depth, h, w - 0.3, C(tint).multiplyScalar(1.5), { rotY: fr.h, skip: `+z -z ${side > 0 ? '+x' : '-x'} +y -y` });   // only the back: painted front and sides are the other walls
     const r0 = at(fr, u - depth / 2 - 0.3, h), r1 = at(fr, u + depth / 2 + 0.3, h), ridge = at(fr, u, h + 1.6);   // gable roof: two slopes
-    const al = (q, d) => [q[0] + fr.fx * d * side, q[1], q[2] + fr.fz * d * side], hw = (w - 0.1) / 2, roof = C(rng() < 0.5 ? 0x3a3230 : 0x2c3238);
+    const al = (q, d) => [q[0] + fr.fx * d * side, q[1], q[2] + fr.fz * d * side], hw = (w - 0.1) / 2, roof = C(shop.roof);
     B.detail.quad(al(r0, -hw), al(r0, hw), al(ridge, hw), al(ridge, -hw), roof); B.detail.quad(al(ridge, -hw), al(ridge, hw), al(r1, hw), al(r1, -hw), roof.clone().multiplyScalar(0.7));
     B.detail.tri(al(r0, hw), al(r1, hw), al(ridge, hw), C(tint)); B.detail.tri(al(r1, -hw), al(r0, -hw), al(ridge, -hw), C(tint));
-    const front = at(fr, 40.75, 0), warm = [0xd8b070, 0xc8d8e0, 0xe0a060, 0xa8c8a0][Math.floor(rng() * 4)];
-    { rng(); const k = k8 % 4, hw2 = (w - 0.3) / 2, q0 = al(at(fr, 40.8, 0), -hw2), q1 = al(at(fr, 40.8, 0), hw2);   // (rng kept: the old front pick)
+    { const k = k8 % 4, hw2 = (w - 0.3) / 2, q0 = al(at(fr, 40.8, 0), -hw2), q1 = al(at(fr, 40.8, 0), hw2);
       const tv = Math.sin((s + a) * 91.7) * 0.5 + 0.5, tw = 0.8 + tv * 0.2;   // judge 2: each repeat of a painted front a shade apart, warm or cool, so the rhythm breaks
       B[sheet2 ? 'shops2' : 'shops'].quad(q0, q1, [q1[0], hq, q1[2]], [q0[0], hq, q0[2]], new THREE.Color(tw * (tv > 0.5 ? 1 : 0.92), tw * 0.97, tw * (tv > 0.5 ? 0.9 : 1)), [[(k + 1) / 4 - 0.002, 0], [k / 4 + 0.002, 0], [k / 4 + 0.002, 1], [(k + 1) / 4 - 0.002, 1]]);
       B.detail.quad([q0[0], hq, q0[2]], [q1[0], hq, q1[2]], [q1[0], h, q1[2]], [q0[0], h, q0[2]], C(tint).multiplyScalar(1.5)); }   // plain wall above the painted front
@@ -1437,14 +1519,13 @@ function townBlock(B0, s, rng, side = 1) {
       B.townSide.quad(e0, e1, [e1[0], sh, e1[2]], [e0[0], sh, e0[2]], C(0xffffff).multiplyScalar(0.85), sd < 0 ? [[0, 0], [1, 0], [1, 1], [0, 1]] : [[1, 0], [0, 0], [0, 1], [1, 1]]);
       if (h > sh + 0.05) B.detail.quad([e0[0], sh, e0[2]], [e1[0], sh, e1[2]], [e1[0], h, e1[2]], [e0[0], h, e0[2]], C(tint).multiplyScalar(1.2)); }
     const pool = at(fr, 39.2, 0.2); B.glow.fan(pool[0], 0.2, pool[2], 3.2, 3.2, C(warm).multiplyScalar(0.22), BLACK, 10);   // its light on the wet sidewalk
-    if (h > hq + 1.6 && rng() < 0.6) {                                                // upstairs window: dark frame, mullion, two warm panes with the blind half down
+    if (shop.upstairs && h > hq + 1.6) {                                                // upstairs window: dark frame, mullion, two warm panes with the blind half down
       const ww = w * 0.35, y = hq + 0.9, fw = at(fr, 40.74, 0), pw = (ww - 0.22) / 2, lit = C(k8 % 3 ? 0xd8a060 : 0xc88848).multiplyScalar(0.4);
       B.detail.box(fw[0], y, fw[2], 0.05, 0.9, ww, C(0x1a1816), { rotY: fr.h });
       for (const sd of [-1, 1]) { const pc = al(at(fr, 40.7, 0), sd * (pw / 2 + 0.03));
         B.lamp.box(pc[0], y - 0.12, pc[2], 0.03, 0.42, pw, lit, { rotY: fr.h });
         B.detail.box(pc[0], y + 0.2, pc[2], 0.03, 0.26, pw, C(0x4a3a2a), { rotY: fr.h }); } }   // blind
-    rng();                                                                            // (was the vertical sign: the paintings carry their own signs; keep the random stream)
-    a += w;
+    a += slot;
   }
   // utility pole, crossarm and the wire to the next pole; a vending machine now and then
   const pole = at(f, 37.4, 0), next = at(f2, 37.4, 0);
@@ -1664,6 +1745,33 @@ function loftBody(t, paint, extras = {}) {
       let col = pc;
       if (extras.skin) { body.quad(A[e], Bb[e], Bb[e + 1], A[e + 1], col); continue; }
       if (e === 0 || e === 6) col = lower;
+      // Player door windows replace the side face, sharing the roof and belt
+      // vertices. Split the glass itself for the sky reflection to avoid snap tears.
+      if (extras.doors && (e === 2 || e === 4) && inZone(z0, z1, t.glassSide)) {
+        const pane = extras.doors, front = z0 === t.glassSide[0], back = z1 === t.glassSide[1];
+        const a = e === 2 ? 2 : 5, b = e === 2 ? 3 : 4;
+        const lerp3 = (a, b, t) => a.map((v, k) => v + (b[k] - v) * t);
+        const point = (u, v) => lerp3(lerp3(A[a], Bb[a], u), lerp3(A[b], Bb[b], u), v);
+        const band = (u0, u1, v0, v1, col) => pane.quad(point(u0, v0), point(u1, v0), point(u1, v1), point(u0, v1), C(col));
+        const l = front ? 0.09 : 0, r = back ? 0.87 : 1;
+        // Fan each end post into the pane subdivisions. The outer edge must
+        // stay unbroken against the adjacent body face after vertex snapping.
+        const post = (outer, inner) => {
+          const c = C(0x191b23), mid = point(inner, 0.61);
+          pane.tri(point(outer, 0), point(outer, 1), mid, c);
+          for (const [v, w] of [[0, 0.05], [0.05, 0.61], [0.61, 0.77], [0.77, 0.92], [0.92, 1]]) {
+            pane.tri(point(outer, v < 0.61 ? 0 : 1), point(inner, v), point(inner, w), c);
+          }
+        };
+        if (front) post(0, l);
+        if (back) post(1, r);
+        band(l, r, 0, 0.05, 0x737179);
+        band(l, r, 0.05, 0.61, 0x202837);
+        band(l, r, 0.61, 0.77, 0x384354);
+        band(l, r, 0.77, 0.92, 0x2c3443);
+        band(l, r, 0.92, 1, 0x171920);
+        continue;
+      }
       if (e === 2 || e === 4) col = inZone(z0, z1, [t.glassSide[0], t.glassSide[1]]) ? glass : pc;
       if (e === 3) col = t.glassTop.some(zn => inZone(z0, z1, zn)) ? glass : (extras.roofCol && inZone(z0, z1, t.roof) ? C(extras.roofCol) : pc);
       body.quad(A[e], Bb[e], Bb[e + 1], A[e + 1], col);
@@ -1838,7 +1946,7 @@ function readGLB(name) {
   const prims = [];
   for (const mesh of json.meshes) for (const pr of mesh.primitives) {
     const mat = json.materials?.[pr.material] ?? {}, f = mat.pbrMetallicRoughness?.baseColorFactor ?? [1, 1, 1, 1];
-    prims.push({ role: mat.name ?? '', color: new THREE.Color().setRGB(f[0], f[1], f[2]), pos: read(pr.attributes.POSITION), idx: pr.indices !== undefined ? read(pr.indices) : null });
+    prims.push({ role: mat.name ?? '', color: new THREE.Color().setRGB(f[0], f[1], f[2]), pos: read(pr.attributes.POSITION), normal: pr.attributes.NORMAL === undefined ? null : read(pr.attributes.NORMAL), idx: pr.indices !== undefined ? read(pr.indices) : null });
   }
   _glbCache.set(name, prims);
   return prims;
@@ -1917,7 +2025,8 @@ function makeCarMesh(kind, paint) {
 
 // The player's Kitsune 86 for the chase camera: body + spinning, steering wheels with rims.
 function makePlayerCar() {
-  const t = CAR_TYPES.kitsune, g = loftBody(t, PAINTS.kitsune, { noWheels: true, lower: 0x3a3c40 });
+  const doors = new Builder();
+  const t = CAR_TYPES.kitsune, g = loftBody(t, PAINTS.kitsune, { doors, noWheels: true, lower: 0x3a3c40 });
   // pinstripe and badge details
   const d = new Builder();
   d.box(0, 0.64, -2.125, 0.34, 0.12, 0.02, C(0xe8e4d8)); d.box(0, 0.64, -2.12, 0.4, 0.17, 0.015, C(0x141416));
@@ -1933,6 +2042,9 @@ function makePlayerCar() {
   d.box(0, 0.73, -2.13, 0.3, 0.025, 0.02, C(0xfff2c8));   // plate lamp
   const root = new THREE.Group(), body = new THREE.Group();
   const tailMat = glowMaterial(); tailMat.color.setScalar(0.5);
+  // The Kitsune skin already carries the handles and rubbing strip. A second
+  // set of boxes cuts through the curved flank and duplicates the painted pull.
+  body.add(new THREE.Mesh(doors.geometry(), ps1(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }))));
   body.add(new THREE.Mesh(g.body, carMats.player), new THREE.Mesh(d.geometry(), carMats.body), new THREE.Mesh(g.lamps, carMats.lamps), new THREE.Mesh(g.tail, tailMat));
   const front = new THREE.Mesh(g.front, carMats.front); front.renderOrder = 2; front.visible = false; body.add(front);
   root.add(body, CAR_SHADOW(t.wid, t.len));
@@ -2467,23 +2579,26 @@ function placeTrafficMeshes(time) {
 // Camera space: eye at the origin looking down -z; the car's centre is to the left (right-hand drive).
 // =============================================================================
 const COCK = { scene: new THREE.Scene(), camera: new THREE.PerspectiveCamera(55, 16 / 9, 0.05, 10) };
-const WS = { x0: -1.15, x1: 0.45, yb: -0.34, zb: -1.0, yt: 0.28, zt: -0.53 };       // windshield corners
+const WS = { x0: -0.86, x1: 0.86, top: 0.48, yb: -0.329, zb: -1.14, yt: 0.30, zt: -0.655 };       // windshield corners
 const WS_W = WS.x1 - WS.x0, WS_H = Math.hypot(WS.yt - WS.yb, WS.zt - WS.zb);
 const drops = [];                                   // droplets in windshield metres { x, y, r, a }
-const wipers = [{ px: 0.36, py: -0.05, len: 0.6, ang: 0, prev: 0, mesh: null }, { px: 0.98, py: -0.05, len: 0.64, ang: 0, prev: 0, mesh: null }];
+const wipers = [{ px: 0.56, py: 0.045, len: 0.525, ang: 0, prev: 0, mesh: null }, { px: 1.075, py: 0.045, len: 0.525, ang: 0, prev: 0, mesh: null }];
 let cluster, clusterTex, radioTex, dropTex, mirrorRT, mirrorCam, cockLight, cockAmbient, cockGlow, wheelGroup, radarLeds = [];
 
-// A Blender GLB as one lit cockpit mesh (flat facets, vertex colour per role). keep(role) filters parts, dy shifts it so a pivot sits at the origin.
+// A Blender GLB as one lit cockpit mesh (authored normals or flat facets, vertex colour per role). keep(role) filters parts, dy shifts it so a pivot sits at the origin.
 function cockModel(name, colorOf, keep = () => true, dy = 0, scale = 1) {
   const prims = readGLB(name); if (!prims) return null;
-  const b = new Builder();
+  const b = new Builder(), normals = [];
   for (const pr of prims) {
     if (!keep(pr.role)) continue;
     const hex = colorOf(pr.role), col = hex === undefined ? pr.color : C(hex), P = pr.pos, I = pr.idx ?? Array.from({ length: P.length / 3 }, (_, i) => i);
     const v = i => [P[i * 3] * scale, (P[i * 3 + 1] - dy) * scale, P[i * 3 + 2] * scale];
     for (let k = 0; k < I.length; k += 3) b.tri(v(I[k]), v(I[k + 1]), v(I[k + 2]), col);
+    if (pr.normal) for (const i of I) normals.push(pr.normal[i * 3], pr.normal[i * 3 + 1], pr.normal[i * 3 + 2]);
   }
-  return new THREE.Mesh(b.geometry(), new THREE.MeshLambertMaterial({ vertexColors: true }));
+  const geometry = b.geometry();
+  if (normals.length === b.p.length) geometry.attributes.normal.array.set(normals);
+  return new THREE.Mesh(geometry, new THREE.MeshLambertMaterial({ vertexColors: true }));
 }
 // Dash bobblehead (Malek's request, private fan tribute): body fixed on the dash, head on a damped spring at the neck.
 const BOB = { group: null, head: null, spring: null, px: 0, pz: 0, vx: 0, vz: 0, heaveV: 0 }, BOB_NECK = 0.100, BOB_SCALE = 0.8;
@@ -2512,15 +2627,33 @@ function buildBobble(sc) {
   // long bright coil, raised SPRING_H, with a suction-cup stand under the base so the doll visibly sits on the dash.
   const body = cockModel('bobble', col, r => !r.startsWith('H_') && r !== 'METAL', 0, BOB_SCALE), head = cockModel('bobble', col, r => r.startsWith('H_'), BOB_NECK, BOB_SCALE);
   if (!body || !head) return;
-  BOB.group = new THREE.Group(); BOB.group.position.set(0.43, -0.3, -0.84); BOB.group.rotation.set(-0.04, -0.38, 0);   // on the dash right of the gauges, turned to face the driver
+  BOB.group = new THREE.Group(); BOB.group.position.set(0.43, -0.3, -0.84); BOB.group.rotation.set(0, -0.38, 0);   // on the dash right of the gauges, turned to face the driver
   const S = BOB_SCALE, SPRING_H = 0.026 * S, steel = new THREE.MeshLambertMaterial({ color: 0xc8ccd4, emissive: 0x2a2c30 });
-  const helix = new THREE.Curve(); helix.getPoint = (t, v = new THREE.Vector3()) => v.set(Math.cos(t * 5.5 * 2 * Math.PI) * 0.0078 * S, (t * 1.0 - 0.06) * (SPRING_H + 0.008 * S), Math.sin(t * 5.5 * 2 * Math.PI) * 0.0078 * S);
-  const lower = new THREE.Group(); lower.position.y = (BOB_NECK - 0.003) * S;          // spring seat on the collar
-  lower.add(new THREE.Mesh(new THREE.TubeGeometry(helix, 66, 0.0021 * S, 5), steel));
+  // Seat the coil on the collar and neck centres. Taper its ends so the
+  // outside turns clear the torso even when the spring leans at full travel.
+  const helix = new THREE.Curve(), turns = 5.5, steps = 66, sides = 5;
+  helix.getPoint = (t, v = new THREE.Vector3()) => {
+    const r = Math.min(1, t * 5, (1 - t) * 5) * 0.0078 * S, a = turns * 2 * Math.PI * t;
+    return v.set(Math.cos(a) * r, t * (SPRING_H + 0.006 * S), Math.sin(a) * r);
+  };
+  const lower = new THREE.Group(); lower.position.y = (BOB_NECK - 0.00225) * S;
+  const coil = new THREE.TubeGeometry(helix, steps, 0.0021 * S, sides);
+  const wire = coil.attributes.position;
+  for (let i = 0; i <= steps; i++) {
+    const taper = Math.min(1, i / 8, (steps - i) / 8);
+    if (taper === 1) continue;
+    const centre = helix.getPoint(i / steps);
+    for (let j = 0; j <= sides; j++) {
+      const k = i * (sides + 1) + j;
+      const v = new THREE.Vector3().fromBufferAttribute(wire, k).lerp(centre, 1 - taper);
+      wire.setXYZ(k, v.x, v.y, v.z);
+    }
+  }
+  lower.add(new THREE.Mesh(coil, steel));
   const pivot = new THREE.Group(); pivot.position.y = SPRING_H; pivot.add(head);       // the head rides on the top of the coil
   head.position.y = 0.003 * S; lower.add(pivot);
   const rubber = new THREE.MeshLambertMaterial({ color: 0x2a2b30, emissive: 0x0a0a0c });
-  const stand = new THREE.Mesh(new THREE.CylinderGeometry(0.026 * S, 0.034 * S, 0.026, 14), rubber); stand.position.y = -0.013;            // pedestal into the dash
+  const stand = new THREE.Mesh(new THREE.CylinderGeometry(0.026 * S, 0.034 * S, 0.023, 14), rubber); stand.position.y = -0.0115;            // pedestal into the dash
   const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.046 * S, 0.05 * S, 0.006, 16), rubber); cup.position.y = -0.026;                 // suction cup on the vinyl
   BOB.group.add(body, lower, stand, cup); BOB.spring = lower; BOB.head = pivot; sc.add(BOB.group);
 }
@@ -2528,24 +2661,35 @@ function buildCockpit() {
   const sc = COCK.scene;
   cockAmbient = new THREE.AmbientLight(0x5c5e70, 3); sc.add(cockAmbient);
   cockLight = new THREE.DirectionalLight(0xffa050, 0); cockLight.position.set(0.3, 1, -0.6); sc.add(cockLight);
-  cockGlow = new THREE.PointLight(0xffb347, 0.5, 0.9, 1.2); cockGlow.position.set(0, -0.2, -0.62); sc.add(cockGlow);
+  cockGlow = new THREE.PointLight(0xffb347, 0.18, 0.9, 1.2); cockGlow.position.set(0, -0.2, -0.62); sc.add(cockGlow);
   const grain = canvasTex(128, 128, (g, w, h) => {
     g.fillStyle = '#5a5b60'; g.fillRect(0, 0, w, h);   // MWAH: lighter vinyl grain; the dash was multiplying down to pure black
     const r = mulberry(3); for (let i = 0; i < 2200; i++) { const v = 74 + r() * 30; g.fillStyle = `rgb(${v},${v},${v + 3})`; g.fillRect(r() * w, r() * h, 1, 1); }
   }, { repeat: true });
   grain.repeat.set(6, 3);
-  const vinyl = new THREE.MeshLambertMaterial({ color: 0xa8a8b0, map: grain });
+  const vinyl = new THREE.MeshLambertMaterial({ color: 0x9898a2, map: grain });
   const plastic = new THREE.MeshLambertMaterial({ color: 0x2c2d32 });
   const dark = new THREE.MeshLambertMaterial({ color: 0x1c1d21 });   // MWAH: near-black reads as a hole in the frame; dark grey reads as trim
   const box = (w, h, d, mat, x, y, z, rx = 0, ry = 0, rz = 0) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); sc.add(m); return m; };
-  // dash: a long slab sloping gently up toward the glass, with a lower face toward the driver
-  box(2.6, 0.08, 0.62, vinyl, -0.3, -0.36, -0.76, -0.05);
-  box(2.6, 0.5, 0.06, plastic, -0.3, -0.6, -0.47, 0.25);
+  // Keep the dash behind the rotating rim. The top meets the cup and the base of the glass.
+  const dashHalf = 0.75, dashFront = -0.59;
+  box(2 * dashHalf, 0.065, dashFront - WS.zb, vinyl, 0, WS.yb - 0.0325, (WS.zb + dashFront) / 2);
+  box(2 * dashHalf, 0.48, 0.06, plastic, 0, WS.yb - 0.305, dashFront - 0.03);
   // instrument binnacle: hood and cheeks around the cluster
   // judge 2: a rounded cowl arching over the cluster, not a box lid on two cheeks
   const hood = new THREE.Group(); hood.position.set(0, -0.238, -0.77); hood.lookAt(0, 0.02, 0); sc.add(hood);
-  const cowl = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 0.13, 14, 1, true, Math.PI / 2 - 0.32, Math.PI + 0.64), new THREE.MeshLambertMaterial({ color: 0x8c8c94, map: grain, side: THREE.DoubleSide }));
+  const cowl = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 0.10, 14, 1, true, Math.PI / 2, Math.PI), new THREE.MeshLambertMaterial({ color: 0x8c8c94, map: grain, side: THREE.DoubleSide }));
   cowl.scale.set(0.31, 1, 0.12); cowl.rotation.x = Math.PI / 2; cowl.position.set(0, -0.06, 0.06); hood.add(cowl);
+
+  // Cut only the skirt of the arch to the vinyl plane in hood coordinates.
+  // Its rear edge stops 10 mm in front of the instrument face.
+  const rim = cowl.geometry.attributes.position, pitch = hood.rotation.x;
+  for (let i = 0; i < rim.count; i++) {
+    if (Math.abs(rim.getZ(i)) > 0.001) continue;
+    const z = cowl.position.z + rim.getY(i);
+    const y = (WS.yb - hood.position.y + z * Math.sin(pitch)) / Math.cos(pitch);
+    rim.setZ(i, (cowl.position.y - y) / cowl.scale.z);
+  }
 
   // gauge face
   const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 288;
@@ -2554,42 +2698,81 @@ function buildCockpit() {
   cluster.position.set(0, -0.238, -0.77); cluster.lookAt(0, 0.02, 0); sc.add(cluster);
   // radio + clock pod on the dash centre
   const rc = document.createElement('canvas'); rc.width = 512; rc.height = 112;
-  radioTex = lowResTex(rc, 3);
-  // Malek 20:30: the pod sat in the dash slab (bottom of the face buried) and the wheel rim cut its right end. Now it stands on a console
-  // block above the vinyl, left of the rim, facing the driver; the face sits 3 mm proud of a bezel so nothing can z-fight over it.
-  const pod = new THREE.Group(); pod.position.set(-0.6, -0.262, -0.86); pod.lookAt(-0.06, 0.02, 0); sc.add(pod);
-  const podBox = new THREE.Mesh(new THREE.BoxGeometry(0.262, 0.074, 0.1), plastic); podBox.position.z = -0.051; pod.add(podBox);
-  const bezel = new THREE.Mesh(new THREE.BoxGeometry(0.244, 0.062, 0.004), dark); bezel.position.z = 0.001; pod.add(bezel);
-  const stem = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.08, 0.09), plastic); stem.position.set(0, -0.07, -0.06); pod.add(stem);   // console under it, down into the dash
-  const radio = new THREE.Mesh(new THREE.PlaneGeometry(0.228, 0.05), new THREE.MeshBasicMaterial({ map: radioTex })); radio.position.z = 0.0035; pod.add(radio); COCK.radio = radio;
-  // radar detector (police heat) on the dash top
-  box(0.11, 0.03, 0.07, dark, -0.17, -0.31, -0.82, -0.1);
-  for (let k = 0; k < 5; k++) { const led = box(0.012, 0.008, 0.006, new THREE.MeshBasicMaterial({ color: 0x220806 }), -0.205 + k * 0.018, -0.297, -0.786); radarLeds.push(led); }
-  // steering wheel
+  radioTex = lowResTex(rc, 2);
+  // The radio faces the driver but stays level on its foot. The shell, bezel
+  // and display have separate depths, including at maximum lateral head travel.
+  const pod = new THREE.Group(); pod.position.set(-0.563, -0.258, -0.86); pod.rotation.y = 0.54; sc.add(pod);
+  const podBox = new THREE.Mesh(new THREE.BoxGeometry(0.254, 0.074, 0.074), plastic); podBox.position.z = -0.037; pod.add(podBox);
+  const bezel = new THREE.Mesh(new THREE.BoxGeometry(0.244, 0.062, 0.008), dark); bezel.position.z = 0.004; pod.add(bezel);
+  const stem = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.034, 0.056), plastic); stem.position.set(0, -0.054, -0.037); pod.add(stem);
+  const radio = new THREE.Mesh(new THREE.PlaneGeometry(0.228, 0.05), new THREE.MeshBasicMaterial({ map: radioTex })); radio.position.z = 0.012; pod.add(radio); COCK.radio = radio;
+  // The detector sits beside the cowl, with the lamps on its driver-facing edge.
+  box(0.11, 0.03, 0.07, dark, -0.437, -0.314, -0.735);
+  for (let k = 0; k < 5; k++) { const led = box(0.012, 0.008, 0.006, new THREE.MeshBasicMaterial({ color: 0x220806 }), -0.473 + k * 0.018, -0.308, -0.697); radarLeds.push(led); }
   // steering wheel: the Blender three-spoke (assets/models/src/wheel.py); hub on the bottom edge, the whole cluster framed inside the rim
   wheelGroup = new THREE.Group(); wheelGroup.position.set(0, -0.3, -0.46); wheelGroup.rotation.x = -0.34; wheelGroup.scale.setScalar(1.26); sc.add(wheelGroup);
   const wheelMesh = cockModel('wheel', role => ({ RIM: 0x564c44, RIM_TOP: 0x7a6a5a, SPOKE: 0x2a2b30, INSERT: 0x5e6068, HUB: 0x2a2a30, BADGE: 0xd8b060, HORN: 0x3a3a42 })[role]);
   if (wheelMesh) wheelGroup.add(wheelMesh);
-  // A-pillars (slim) and the header rail at the top of the glass
-  const pillar = (a, b, w, mat = dark) => { const d = new THREE.Vector3().subVectors(b, a); const m = new THREE.Mesh(new THREE.BoxGeometry(w, d.length(), w * 0.8), mat); m.position.copy(a).addScaledVector(d, 0.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); sc.add(m); };
-  const trim = new THREE.MeshLambertMaterial({ color: 0x3c3d44, emissive: 0x0c0c0f });   // judge 2: headliner-grey trim, not a black slash
-  pillar(new THREE.Vector3(0.9, -0.34, -1.02), new THREE.Vector3(0.6, 0.34, -0.56), 0.035, trim);   // judge 2: the right pillar sits out at the glass edge, a corner wedge
-  pillar(new THREE.Vector3(-1.18, -0.32, -0.98), new THREE.Vector3(-1.0, 0.3, -0.5), 0.05);
-  box(1.6, 0.05, 0.1, dark, -0.33, 0.29, -0.52, 0.3);
+  // Front glass, post, side light and door card share boundaries. The water
+  // plane ends at the inner edge of the post, never across a handle or mirror.
+  const trim = new THREE.MeshLambertMaterial({ color: 0x3c3d44, emissive: 0x0c0c0f });
+  const tint = new THREE.MeshBasicMaterial({ color: 0x2a414d, transparent: true, opacity: 0.29, depthWrite: false, side: THREE.DoubleSide });
+  const postAt = y => {
+    const t = (y - WS.yb) / (WS.yt - WS.yb);
+    return [WS.x1 + (WS.top - WS.x1) * t, y, WS.zb + (WS.zt - WS.zb) * t];
+  };
+  for (const side of [-1, 1]) {
+    const card = new Builder(), pane = new Builder();
+    const edge = (y, offset = 0.052) => {
+      const [x, , z] = postAt(y);
+      return [side * (x + offset), y, z];
+    };
+    const rear = ([x, y]) => [x, y, -0.04];
+    const strip = (a, b, color, builder = card) => builder.quad(a, b, rear(b), rear(a), C(color));
+    for (const [a, b, color] of [[0, 0.036, 0x363842], [0.036, 0.052, 0x15161d]]) {
+      card.quad(edge(WS.yb, a), edge(WS.yt, a), edge(WS.yt, b), edge(WS.yb, b), C(color));
+    }
+    strip(edge(WS.yt), edge(0.27), 0x383842);
+    strip(edge(0.27), edge(0.257), 0x18191f);
+    strip(edge(0.257), edge(-0.13), 0xffffff, pane);
+    strip(edge(-0.13), edge(-0.144), 0x14151b);
+    // Return the leading edge of each trim strip into the post. The panel
+    // stays vertical under the pull and meets the side of the dash at its base.
+    let last = edge(-0.144);
+    for (const [y, x, color] of [[-0.16, 0.763, 0x565360], [-0.174, dashHalf, 0x78717a],
+      [-0.247, dashHalf, 0x393540], [-0.255, dashHalf, 0x896144], [WS.yb, dashHalf, 0x24232c]]) {
+      const front = [side * x, y, postAt(y)[2] + 0.054];
+      strip(last, front, color);
+      if (last[1] === -0.144) card.tri(last, front, edge(y), C(0x24232c));
+      else card.quad(edge(last[1]), last, front, edge(y), C(0x24232c));
+      last = front;
+    }
+    card.tri(last, edge(WS.yb), [side * dashHalf, WS.yb, WS.zb], C(0x24232c));
+    strip(last, [side * dashHalf, -0.76, last[2]], 0x24232c);
+    const back = side > 0 ? '+x' : '-x';
+    card.box(side * 0.74, -0.207, -0.881, 0.02, 0.052, 0.136, C(0x121217), { skip: back });
+    card.box(side * 0.722, -0.202, -0.881, 0.016, 0.017, 0.11, C(0x8e8990), { top: C(0xc4b6a1), skip: back });
+    card.box(side * 0.71, -0.38, -0.315, 0.08, 0.064, 0.54, C(0x303038), { top: C(0x525058), skip: back });
+    const door = new THREE.Mesh(card.geometry(), new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, emissive: 0x0e0d11 }));
+    door.name = side < 0 ? 'Left door' : 'Right door';
+    sc.add(door, new THREE.Mesh(pane.geometry(), tint));
+  }
+  box(2 * (WS.top + 0.052), 0.34, -0.04 - WS.zt, dark, 0, WS.yt + 0.17, (WS.zt - 0.04) / 2);
+  box(2 * WS.top, 0.022, 0.04, trim, 0, WS.yt - 0.011, WS.zt + 0.02);
+  box(1.84, 0.045, 0.6, vinyl, 0, WS.yb - 0.035, WS.zb - 0.32, 0.045);
   // rear-view mirror showing a low-res render of the road behind
   mirrorRT = new THREE.WebGLRenderTarget(288, 80, { magFilter: THREE.NearestFilter, minFilter: THREE.NearestFilter });
     mirrorCam = new THREE.PerspectiveCamera(30, 288 / 80, 0.5, 600);
-  // judge 2: a real mount: roof pad, angled stalk, ball joint, then a framed housing (it floated)
-  // judge 3: lighter stalk thick enough to read, a slim bezel (6 mm a side) and an exposure-lifted image so the night behind reads
+  // Attach the mirror to the inside header. Both the stalk and the whole
+  // housing are on the cabin side of the raked screen, including the top lip.
   const stalkMat = new THREE.MeshLambertMaterial({ color: 0x5a5c64, emissive: 0x16161a });
-  box(0.07, 0.02, 0.06, stalkMat, -0.25, 0.345, -0.6);
-  pillar(new THREE.Vector3(-0.25, 0.34, -0.6), new THREE.Vector3(-0.25, 0.245, -0.625), 0.024, stalkMat);
-  const ball = new THREE.Mesh(new THREE.SphereGeometry(0.018, 8, 6), stalkMat); ball.position.set(-0.25, 0.24, -0.625); sc.add(ball);
-  box(0.267, 0.082, 0.02, trim, -0.25, 0.2, -0.614, 0.12);
+  box(0.064, 0.014, 0.036, stalkMat, 0, 0.271, -0.635);
+  box(0.02, 0.043, 0.016, stalkMat, 0, 0.2425, -0.641);
+  box(0.267, 0.082, 0.024, trim, 0, 0.18, -0.641);
   const mirMat = new THREE.MeshBasicMaterial({ map: mirrorRT.texture, side: THREE.DoubleSide });
   mirMat.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n diffuseColor.rgb = 1.0 - exp(-diffuseColor.rgb * MIRROR_EXPOSURE); diffuseColor.rgb = max(diffuseColor.rgb, vec3(0.016, 0.018, 0.026));'); sh.fragmentShader = '#define MIRROR_EXPOSURE 4.0\n' + sh.fragmentShader; };
   const mirror = new THREE.Mesh(new THREE.PlaneGeometry(0.255, 0.07), mirMat);
-  mirror.position.set(-0.25, 0.2, -0.599); mirror.rotation.x = 0.12; mirror.scale.x = -1; sc.add(mirror);
+  mirror.position.set(0, 0.18, -0.625); mirror.scale.x = -1; sc.add(mirror);
   // windshield water: droplets drawn on a transparent plane, wipers in front of it
   const dc = document.createElement('canvas'); dc.width = 768; dc.height = 384;
   dropTex = new THREE.CanvasTexture(dc); dropTex.colorSpace = THREE.SRGBColorSpace;
@@ -2599,14 +2782,20 @@ function buildCockpit() {
   glassGroup.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), up);
   sc.add(glassGroup);
   const glass = new THREE.Mesh(new THREE.PlaneGeometry(WS_W, WS_H), new THREE.MeshBasicMaterial({ map: dropTex, transparent: true, depthWrite: false }));
+  // Trim the upper corners to the pillars. Keep UVs in wiper coordinates.
+  const pane = glass.geometry, inset = WS.x1 - WS.top;
+  for (const i of [0, 1]) {
+    pane.attributes.position.setX(i, i ? WS.top : -WS.top);
+    pane.attributes.uv.setX(i, i ? 1 - inset / WS_W : inset / WS_W);
+  }
   glass.position.set(WS_W / 2, WS_H / 2, 0); glass.renderOrder = -1;
   glassGroup.add(glass);
   // the plane's normal must face the eye: it does (local +z points back toward the driver after the tilt)
   const bladeMat = new THREE.MeshLambertMaterial({ color: 0x0c0c0d });
   for (const wp of wipers) {
-    const pivot = new THREE.Group(); pivot.position.set(wp.px, wp.py, 0.02); glassGroup.add(pivot);
+    const pivot = new THREE.Group(); pivot.position.set(wp.px, wp.py, -0.026); glassGroup.add(pivot);
     const arm = new THREE.Mesh(new THREE.BoxGeometry(wp.len * 0.95, 0.012, 0.012), bladeMat); arm.position.x = wp.len * 0.47; pivot.add(arm);
-    const blade = new THREE.Mesh(new THREE.BoxGeometry(wp.len * 0.8, 0.008, 0.02), bladeMat); blade.position.set(wp.len * 0.55, 0.006, 0.006); pivot.add(blade);
+    const blade = new THREE.Mesh(new THREE.BoxGeometry(wp.len * 0.8, 0.008, 0.02), bladeMat); blade.position.set(wp.len * 0.55, 0.01, 0.006); pivot.add(blade);
     wp.mesh = pivot;
   }
   buildBobble(sc);
@@ -2637,7 +2826,7 @@ function drawCluster(st) {
   const lit = st.lights ? 1 : 0.85, amber = `rgba(255,179,71,${lit})`, dimA = `rgba(255,179,71,${0.55 * lit})`, numC = `rgba(255,222,170,${lit})`;   // Malek 20:30: cream numerals over amber ticks, brighter backlight
   const dial = (cx, cy, R, min, max, major, minor, value, label, red, fmt = v => v, labelY = 0.3) => {
     g.save(); g.translate(cx, cy);
-    const grad = g.createRadialGradient(0, 0, R * 0.2, 0, 0, R * 1.05); grad.addColorStop(0, '#1e1810'); grad.addColorStop(1, '#060505');
+    const grad = g.createRadialGradient(0, 0, R * 0.2, 0, 0, R * 1.05); grad.addColorStop(0, '#120e09'); grad.addColorStop(1, '#060505');
     g.fillStyle = grad; g.beginPath(); g.arc(0, 0, R * 1.04, 0, Math.PI * 2); g.fill();
     g.strokeStyle = '#2a2a2e'; g.lineWidth = 3; g.stroke();
     const ang = v => (135 + (v - min) / (max - min) * 270) * Math.PI / 180;
@@ -2696,11 +2885,11 @@ function drawCluster(st) {
 function drawRadio(st) {
   const g = radioTex.userData.hi.getContext('2d'), W = 512, H = 112;
   g.fillStyle = '#0a0d0a'; g.fillRect(0, 0, W, H);
-  g.fillStyle = st.on ? 'rgba(127,224,160,0.07)' : 'rgba(0,0,0,0)'; g.fillRect(6, 6, W - 12, H - 12);
+  g.fillStyle = st.on ? 'rgba(127,224,160,0.035)' : 'rgba(0,0,0,0)'; g.fillRect(6, 6, W - 12, H - 12);
   const c = st.on ? '#7fe0a0' : '#1f3326';
   g.fillStyle = c; g.font = 'bold 44px "Courier New", monospace'; g.textBaseline = 'middle'; g.textAlign = 'left';
   g.fillText(st.freq, 18, 40);
-  g.font = 'bold 32px "Courier New", monospace'; g.fillText(st.name.slice(0, 14), 18, 88);   // R5: readable at 360p
+  g.font = 'bold 38px "Courier New", monospace'; g.fillText(st.name.slice(0, 14), 18, 88);   // R5: readable at 360p
   g.textAlign = 'right'; g.fillStyle = '#ffb347'; g.font = 'bold 44px "Courier New", monospace'; g.fillText(st.clock, W - 16, 40);
   g.font = 'bold 20px "Courier New", monospace'; g.fillStyle = st.on ? 'rgba(127,224,160,0.6)' : '#1f3326';
   const bars = Math.round(st.signal * 5); for (let k = 0; k < 5; k++) { g.fillStyle = st.on && k < bars ? 'rgba(127,224,160,0.8)' : '#1f3326'; g.fillRect(W - 120 + k * 20, 96 - k * 4 - 10, 14, 10 + k * 4); }
@@ -2739,6 +2928,7 @@ function stepDrops(dt, rain, speed, wiperRate, lightTint) {
   // draw
   const g = dropTex.image.getContext('2d'), W = 768, H = 384, sx = W / WS_W, sy = H / WS_H;
   g.clearRect(0, 0, W, H);
+  g.fillStyle = 'rgba(42,65,77,0.045)'; g.fillRect(0, 0, W, H);
   if (WET.film > 0.01) { g.fillStyle = `rgba(150,160,175,${WET.film * 0.3})`; g.fillRect(0, 0, W, H); }
   const [lr, lg, lb] = lightTint;
   for (const d of drops) {
@@ -3035,10 +3225,10 @@ const CARGO = [
 function contractTime(dist, cargo) { return dist / 17 * (cargo.tight ?? 1) * (G.relaxed ? 1.5 : 1) + 60; }
 // first-night tips, one small card at a time, each gone for good once done (B hides them all)
 const TEACH = [
-  { id: 'goal', text: () => G.relaxed ? 'Relaxed night: no loan payment, no tolls. Drive, take jobs, enjoy the radio.' : `Tonight's goal: ${yen(PRICES.dawnPayment)} for the loan by dawn (05:00). Have it in cash, or pay early at a service area: early payments count. The line at the top keeps count.`, show: () => true, done: () => G.time > 12 },
+  { id: 'goal', text: () => G.relaxed ? 'Relaxed night: no loan payment, no tolls. Drive, take jobs, enjoy the radio.' : `Tonight's goal: ${yen(PRICES.dawnPayment)} for the loan by dawn (05:00). Keep the cash or pay early at a service area. Cash is at the top right.`, show: () => true, done: () => G.time > 12 },
   { id: 'engine', text: 'Hold W to turn the key, then drive. S brakes, Space stops hard, hold Shift to drift, C swaps the camera.', show: () => true, done: () => car.engineOn && carSpeed() > 4 },
-  { id: 'toll', text: () => G.relaxed ? 'Toll gate ahead: free in relaxed. Keep it under 80 km/h or the police take an interest.' : `Toll gate ahead: ${yen(PRICES.toll)} as you pass. Over 80 km/h through it draws the police.`, show: () => road.tolls.some(t => t.s0 - car.s > 0 && t.s0 - car.s < 600), done: () => !!G.tollSeen },
-  { id: 'fuel', text: 'Fuel is getting low (gauge under your cash). Any service area sells it: stop under the canopy, E, then Fuel.', show: () => G.fuel / tankSize() < 0.25, done: () => !!G.refueled },
+  { id: 'toll', text: () => G.relaxed ? 'Toll gate ahead. In Relaxed mode you can drive through for free.' : `Toll gate ahead: ${yen(PRICES.toll)} as you pass. Over 80 km/h through it draws the police.`, show: () => road.tolls.some(t => t.s0 - car.s > 0 && t.s0 - car.s < 600), done: () => !!G.tollSeen },
+  { id: 'fuel', text: 'Fuel is low. Stop under a service area canopy, press E and choose Fuel.', show: () => G.fuel / tankSize() < 0.25, done: () => !!G.refueled },
   { id: 'job', text: 'Courier jobs pay best. Pull into a service area, stop under the canopy and press E.', show: () => !G.contract, done: () => !!G.contract },
   { id: 'deliver', text: () => `Take it to ${road.stations[G.contract?.dest ?? 0].name} SA. The slip at top left shows distance${G.cruise ? '' : ' and the time left for full pay'}. Bumps cost you.`, show: () => !!G.contract, done: () => G.stats.deliveries > 0 },
 ];
@@ -3061,10 +3251,17 @@ function loadSave() {
   const bak = readSlot('state-backup');
   const P = bak.value ? normalizeSave(bak.value) : DEFAULT_SAVE();
   G.notice = bak.value ? 'Your save was damaged. Restored the last backup (up to a minute older).' : 'Your save was damaged and there was no backup. Starting a fresh loan.';
-  saved.set('state', P);
+  saved.set('state', { ...P, contract: storedContract(P.contract) });
   return P;
 }
+// Runtime jobs reference catalog objects. Every storage path uses the catalog index.
+function storedContract(c) {
+  return c ? { c: CARGO.indexOf(c.cargo), dest: c.dest, pay: c.pay, time: c.time, integrity: c.integrity } : null;
+}
 function normalizeSave(raw) {
+  const job = raw.contract;
+  // Older imports and recovered backups wrote the runtime shape into the primary slot.
+  const cargo = Number.isInteger(job?.c) ? CARGO[job.c] : job?.c == null && CARGO.find(x => x.name === job?.cargo?.name);
   const d = DEFAULT_SAVE();
   // migrate v1 (money/debt only) and v2 (no teach) and drop anything malformed field by field
   const num = (v, lo, hi, fb) => (typeof v === 'number' && isFinite(v) ? clamp(v, lo, hi) : fb);
@@ -3074,9 +3271,9 @@ function normalizeSave(raw) {
     tape: raw.tape === true, odo: num(raw.odo, 0, 999999, d.odo), visited: Array.isArray(raw.visited) ? raw.visited.filter(n => Number.isInteger(n) && n >= 0).slice(0, 999) : [0],
     fuel: num(raw.fuel, 0, 60, d.fuel), body: num(raw.body, 0, 1, 0), lamps: num(raw.lamps, 0, 1, 0), station: num(raw.station, 0, 9999, 0) | 0,
     best: num(raw.best, 0, 1e9, 0), deliveries: num(raw.deliveries, 0, 1e6, 0) | 0, races: num(raw.races, 0, 1e6, 0) | 0, seenTutorial: raw.seenTutorial === true, heardUnknown: num(raw.heardUnknown, 0, 99, 0) | 0,
-    pos: raw.pos && [raw.pos.s, raw.pos.u, raw.pos.yaw].every(v => typeof v === 'number' && isFinite(v)) ? { s: Math.max(30, raw.pos.s), u: clamp(raw.pos.u, -38, 6), yaw: raw.pos.yaw } : null,
+    pos: raw.pos && raw.pos.s <= 72000000 && [raw.pos.s, raw.pos.u, raw.pos.yaw].every(v => typeof v === 'number' && isFinite(v)) ? { s: Math.max(30, raw.pos.s), u: clamp(raw.pos.u, -38, 6), yaw: raw.pos.yaw } : null,
     temp: num(raw.temp, 40, 140, 70), clock: num(raw.clock, NIGHT_START, DAWN + OVERTIME_MAX - 1, NIGHT_START), paid: num(raw.paid, 0, 1e8, 0),   // paid: loan paid early tonight (MWAH r2; older saves have none)
-    contract: raw.contract && CARGO[raw.contract.c] && Number.isInteger(raw.contract.dest) ? { cargo: CARGO[raw.contract.c], dest: raw.contract.dest, pay: num(raw.contract.pay, 0, 1e7, 0), time: num(raw.contract.time, -1e4, 1e4, 0), integrity: num(raw.contract.integrity, 0, 1, 1) } : null,
+    contract: cargo && Number.isInteger(job.dest) && job.dest > 0 && job.dest <= 9999 ? { cargo, dest: raw.contract.dest, pay: num(raw.contract.pay, 0, 1e7, 0), time: num(raw.contract.time, -1e4, 1e4, 0), integrity: num(raw.contract.integrity, 0, 1, 1) } : null,
     // v3: onboarding steps done; a v2 player who already saw the first night skips them all
     teach: raw.teach && typeof raw.teach === 'object' ? Object.fromEntries(TEACH.filter(t => raw.teach[t.id] === true).map(t => [t.id, true])) : raw.seenTutorial === true ? Object.fromEntries(TEACH.map(t => [t.id, true])) : {},
   };
@@ -3087,11 +3284,11 @@ function writeSave() {
   const c = G.contract, night = !G.dawned;                     // after dawn the next night starts fresh
   const out = { ...P, v: SAVE_V, fuel: G.fuel, body: dmg.body, lamps: dmg.lamps, temp: dmg.temp, money: Math.round(G.money), debt: Math.round(G.debt), odo: G.odo, station: G.lastStation,
     pos: night && (state === 'playing' || state === 'paused') && isFinite(car.s) ? { s: car.s, u: car.u, yaw: car.yaw - roadFrame(car.s, {}).h } : null,
-    clock: night ? G.clock : NIGHT_START, paid: night ? Math.round(G.paidNight) : 0, contract: night && c ? { c: CARGO.indexOf(c.cargo), dest: c.dest, pay: c.pay, time: c.time, integrity: c.integrity } : null };
+    clock: night ? G.clock : NIGHT_START, paid: night ? Math.round(G.paidNight) : 0, contract: night ? storedContract(c) : null };
   saved.set('state', out);
   if (!(G.backupT > Date.now() - 60000)) { G.backupT = Date.now(); saved.set('state-backup', out); }   // a second slot, at most a minute behind
 }
-const SETTINGS_DEFAULT = { quality: 1, reduced: false, relaxed: false, cruise: false, manual: false, sens: 1, volume: 0.9, music: 0.8, engine: 1, ambience: 1, shake: 1, crt: true, bobble: true };
+const SETTINGS_DEFAULT = { uiMode: 'classic', uiCustom: 1, quality: 1, reduced: false, relaxed: false, cruise: false, manual: false, sens: 1, volume: 0.9, music: 0.8, engine: 1, ambience: 1, shake: 1, crt: true, bobble: true };
 const settings = { ...SETTINGS_DEFAULT, ...(saved.get('settings', {}) || {}) };
 for (const k of Object.keys(SETTINGS_DEFAULT)) if (typeof settings[k] !== typeof SETTINGS_DEFAULT[k]) settings[k] = SETTINGS_DEFAULT[k];
 
@@ -3247,7 +3444,7 @@ function gripNow() {
 // =============================================================================
 const menu = { open: false, items: [], sel: 0, page: 'main', station: null };
 function openStation(st) {
-  menu.open = true; menu.station = st; menu.page = 'main'; menu.offers = []; menu.sel = 0;
+  menu.station = st; menu.page = 'main'; menu.offers = []; menu.sel = 0;
   G.lastStation = st.index;
   if (!G.P.visited.includes(st.index)) G.P.visited.push(st.index);
   // a delivery here pays out at once, before anything else
@@ -3258,6 +3455,9 @@ function openStation(st) {
     G.P.deliveries++; G.stats.deliveries++;
     G.contract = null; SFX.cash(3);
   }
+  // Settle the completed overtime job before the board can offer a new one.
+  if (G.clock >= DAWN && !G.contract) { dawnCheck(); return; }
+  menu.open = true;
   menu.offers = contractOffers(st.index);
   writeSave();
   $('station').classList.add('show');
@@ -3270,17 +3470,18 @@ function menuItems() {
   if (menu.page === 'main') {
     if (need > 0.5) {
       const afford = Math.max(0, Math.min(need, G.money / PRICES.fuel));
-      items.push(afford >= need - 0.01 ? { label: `Fill up, ${need.toFixed(1)} L`, price: yen(fuelCost), act: () => { spend(fuelCost); G.fuel = tankSize(); SFX.chime(); feed('Tank full', 'good'); } }
+      const credit = Math.min(10, need), charge = Math.round(credit * PRICES.fuel * 1.5);
+      items.push(G.money >= fuelCost ? { label: `Fill up, ${need.toFixed(1)} L`, price: yen(fuelCost), act: () => { spend(fuelCost); G.fuel = tankSize(); SFX.chime(); feed('Tank full', 'good'); } }
         : afford > 0.5 ? { label: `Fuel, ${afford.toFixed(1)} L (all your cash)`, price: yen(afford * PRICES.fuel), act: () => { spend(afford * PRICES.fuel); G.fuel += afford; SFX.chime(); } }
-        : { label: 'Fuel on credit, 10 L (added to debt)', price: yen(10 * PRICES.fuel * 1.5), act: () => { G.debt += 10 * PRICES.fuel * 1.5; G.fuel = Math.min(tankSize(), G.fuel + 10); SFX.chime(); } });
+        : { label: `Fuel on credit, ${credit.toFixed(1)} L (added to debt)`, price: yen(charge), act: () => { G.debt += charge; G.fuel += credit; SFX.chime(); } });
     }
     const pct = Math.round(Math.max(dmg.body, dmg.lamps) * 100);
     if (pct > 0) { const cost = pct * PRICES.repairPct; items.push({ label: `Repair body and lamps, ${pct}% damage`, price: yen(cost), dis: G.money < cost, act: () => { spend(cost); dmg.body = 0; dmg.lamps = 0; dmg.temp = 82; SFX.chime(); feed('Repaired', 'good'); } });
       if (G.money < cost) items.push({ label: 'Repair on credit (added to the loan)', price: yen(cost * 1.5), act: () => { G.debt += cost * 1.5; dmg.body = 0; dmg.lamps = 0; dmg.temp = 82; SFX.chime(); feed('Repaired on credit', 'warn'); } }); }   // never stranded with a wreck and no cash
     if (!G.contract) items.push({ label: 'Courier board', price: `${menu.offers.length} jobs`, act: () => { menu.page = 'jobs'; menu.sel = 0; } });
-    else items.push({ label: `Job: ${G.contract.cargo.name} to ${road.stations[G.contract.dest].name}`, price: mmss(G.contract.time), dis: true });
+    else items.push({ label: `Job: ${G.contract.cargo.name} to ${road.stations[G.contract.dest].name}`, price: G.cruise ? 'no rush' : mmss(G.contract.time), dis: true });
     items.push({ label: 'Garage parts', price: `${UPGRADES.filter(u => !G.P.up[u.id]).length} for sale`, act: () => { menu.page = 'parts'; menu.sel = 0; } });
-    if (!G.P.tape) items.push({ label: 'Cassette: Midnight Signals', price: yen(PRICES.tape), dis: G.money < PRICES.tape, act: () => { spend(PRICES.tape); G.P.tape = true; SFX.chime(); feed('New tape in the glovebox. R to play it.', 'good', 3600); } });
+    if (!G.P.tape) items.push({ label: 'Cassette: Aoi Circuit', price: yen(PRICES.tape), dis: G.money < PRICES.tape, act: () => { spend(PRICES.tape); G.P.tape = true; SFX.chime(); feed('New tape in the glovebox. R to play it.', 'good', 3600); } });
     const dd = dawnDue();
     if (!G.relaxed && dd.left > 0 && G.money >= 1000) {   // pay tonight's due early: it counts at dawn whatever the wallet does next
       const amt = Math.floor(Math.min(dd.left, G.money));
@@ -3300,7 +3501,7 @@ function menuItems() {
     }
     items.push({ label: 'Back', price: '', act: () => { menu.page = 'main'; menu.sel = 0; } });
   } else if (menu.page === 'parts') {
-    for (const u of UPGRADES) items.push(G.P.up[u.id] ? { label: `${u.name} (fitted)`, price: '—', dis: true } : { label: `${u.name}, ${u.note}`, price: yen(u.price), dis: G.money < u.price, act: () => { spend(u.price); G.P.up[u.id] = true; SFX.cash(2); feed(`${u.name} fitted`, 'good'); writeSave(); } });
+    for (const u of UPGRADES) items.push(G.P.up[u.id] ? { label: `${u.name} (fitted)`, price: '', dis: true } : { label: `${u.name}, ${u.note}`, price: yen(u.price), dis: G.money < u.price, act: () => { spend(u.price); G.P.up[u.id] = true; SFX.cash(2); feed(`${u.name} fitted`, 'good'); writeSave(); } });
     items.push({ label: 'Back', price: '', act: () => { menu.page = 'main'; menu.sel = 0; } });
   }
   return items;
@@ -3318,6 +3519,7 @@ function renderMenu() {
     row.append(a, b); row.dataset.click = k; row.onclick = () => { menu.sel = k; menuChoose(); };
     list.append(row);
   });
+  list.querySelector(".sel")?.scrollIntoView({block:"nearest"});
 }
 function menuChoose() { const it = menu.items[menu.sel]; if (it && !it.dis && it.act) { it.act(); if (menu.open) renderMenu(); } }
 
@@ -4007,6 +4209,9 @@ function build() {
   buildCockpit();
   G.gpPrev = [];
 }
+function uiScale(s, w, h) {
+  return s.uiMode === 'revamped' ? clamp(Math.min(h / 720, w / 1280), 0.75, 2) : s.uiMode === 'custom' ? s.uiCustom : 1;
+}
 function resized() {
   const q = [270, 360, 540][settings.quality] ?? 360;
   const h = q, w = Math.round(q * innerWidth / innerHeight);
@@ -4015,7 +4220,17 @@ function resized() {
   COCK.camera.aspect = innerWidth / innerHeight;
   // narrower than 16:9 (a tiled window, 4:3): keep the cockpit's 16:9 width in view (vert-), else the radio and the bobble fall off the sides
   COCK.camera.fov = COCK.camera.aspect < 16 / 9 ? 2 * Math.atan(Math.tan(27.5 * Math.PI / 180) * (16 / 9) / COCK.camera.aspect) * 180 / Math.PI : 55; COCK.camera.updateProjectionMatrix();
-  document.documentElement.style.setProperty('--ui', clamp(Math.min(innerHeight / 720, innerWidth / 1280), 0.75, 2).toFixed(3));   // MWAH: HUD and panels scale with the window
+  const ui = uiScale(settings, innerWidth, innerHeight), root = document.documentElement;
+  root.style.setProperty('--ui', ui.toFixed(3));
+  // Reserve the centre for the mirror and instruments, even in a short tile.
+  const fit = Math.min(innerWidth / 640, innerHeight / 360);
+  root.style.setProperty('--hud-fit', Math.min(ui, 0.8 * fit) / ui);
+  // Leave room for a wrapped feed item below the race and combo bars.
+  root.style.setProperty('--notice-fit', Math.min(ui, 0.65 * fit) / ui);
+  root.style.setProperty('--slip-fit', clamp(ui, 0.75, 0.8 * fit) / ui);
+  root.style.setProperty('--sheet', Math.min(ui, fit));
+  root.classList.toggle('compact', innerWidth / ui < 760 || innerHeight / ui < 510);
+  if (PANEL.open === 'settings') renderPanel();
 }
 function reset() {
   G.P = loadSave();
@@ -4036,7 +4251,7 @@ function reset() {
   while (road.stations.length <= G.lastStation + 4) planRoad(road.planEnd + 20000);
   dmg.body = G.P.body; dmg.lamps = G.P.lamps; dmg.temp = G.P.temp; dmg.pullSign = 1;
   G.clock = G.P.clock; G.dawned = false; G.saveT = 5; G.paidNight = G.P.paid ?? 0; G.overtime = false;
-  if (G.P.contract && G.P.contract.dest > G.lastStation) G.contract = G.P.contract;   // the job you were on, with the clock where you left it
+  if (G.P.contract && G.P.contract.dest >= G.lastStation && road.stations[G.P.contract.dest]) G.contract = G.P.contract;   // the job you were on, with the clock where you left it
   placeAtStation(road.stations[G.lastStation]);
   const mode = G.resumeMode; G.resumeMode = null;
   if (mode) {
@@ -4123,7 +4338,7 @@ function draw(dt) {
     camera.position.set(car.x + lx * (ex + hx) + fx * (ez + hz), car.y + ey + hy, car.z + lz * (ex + hx) + fz * (ez + hz));
     camera.rotation.set(0, 0, 0); camera.rotation.order = 'YXZ';
     camera.rotation.y = car.yaw + Math.PI; camera.rotation.x = gradePitch - car.pitch * 0.6 * motion; camera.rotation.z = -car.roll * 0.35 * motion;
-    COCK.camera.position.set(-hx * 0.5, hy * 0.5, 0);
+    COCK.camera.position.set(-hx * 0.5, clamp(hy * 0.5, -0.004, 0.004), 0);
   } else {
     if (_chaseYaw === null) _chaseYaw = car.yaw;
     let dy = car.yaw - _chaseYaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
@@ -4153,8 +4368,8 @@ function draw(dt) {
   let lightAmt = 0; const lc = new THREE.Color(0, 0, 0);
   for (const [d, l] of near.slice(0, 4)) { const k = Math.max(0, 1 - Math.sqrt(d) / (l.tunnel ? 10 : 24)); lightAmt += k; lc.add(new THREE.Color(l.color).multiplyScalar(k)); }
   if (lightAmt > 0) lc.multiplyScalar(1 / lightAmt);
-  cockLight.color.copy(lightAmt > 0 ? lc : new THREE.Color(0xffa050)); cockLight.intensity = Math.min(1.6, lightAmt * 1.4) + w.flash * 2;
-  cockAmbient.intensity = 3 + w.flash * 8;   // MWAH: dash, pillars and wheel read as shapes, not one black slab
+  cockLight.color.copy(lightAmt > 0 ? lc : new THREE.Color(0xffa050)); cockLight.intensity = Math.min(0.94, lightAmt * 0.82) + w.flash * 2;
+  cockAmbient.intensity = 1.85 + w.flash * 8;   // MWAH: dash, pillars and wheel read as shapes, not one black slab
   // traffic and other moving things
   stepPeople(dt, time);
   placeTrafficMeshes(time);
@@ -4274,7 +4489,7 @@ function resumeOptions() {
   if (c) while (road.stations.length <= c.dest + 1) planRoad(road.planEnd + 20000);
   const dest = c && road.stations[c.dest], toGo = dest ? stationGeo(dest).mid - p.s : 0;
   opts.push({ id: 'here', label: 'Carry on from where you stopped', sub: c ? `${c.cargo.name} for ${dest.name}, ${km(toGo)} km to go` : `${km(p.s - stationGeo(home).mid)} km past ${home.name}`, price: 0 });
-  if (c) opts.push({ id: 'drop', label: 'Carry on from there, drop the job', sub: `The ${c.cargo.name.toLowerCase()} goes back unpaid`, price: 0 });
+  if (c) opts.push({ id: 'drop', label: 'Carry on from there, drop the job', sub: `Return the cargo without pay`, price: 0 });
   if (c) {
     // the last service area before the drop that is still ahead of where you stopped
     const mid = road.stations.filter(x => x.index < c.dest && stationGeo(x).mid > p.s + 80).pop();
@@ -4286,6 +4501,7 @@ function resumeOptions() {
 }
 function renderResume() {
   $('rs-list').innerHTML = RESUME.opts.map((o, i) => `<button class="rs-opt${i === RESUME.sel ? ' sel' : ''}" data-i="${i}"${o.dis ? ' disabled' : ''}><span>${o.label}<span class="sub">${o.sub}</span></span><span class="price">${o.price ? yen(o.price) : 'free'}</span></button>`).join('');
+  $('rs-list').querySelector('.sel')?.scrollIntoView({block: 'nearest'});
   for (const b of $('rs-list').querySelectorAll('button')) b.onclick = () => { RESUME.sel = +b.dataset.i; chooseResume(); };
 }
 function openResume() {
@@ -4342,8 +4558,10 @@ function renderSettings() {
 // ROUND 1: settings panel, credits and changes, save export/import, first-night tips, objective line,
 // controller bridge, focus-loss pause
 // =============================================================================
-const VERSION = '1.4.2', VERSION_DATE = '12 Dec 2026';
+const VERSION = '1.4.3', VERSION_DATE = '12 Dec 2026';
 const CHANGES = [
+  [VERSION, VERSION_DATE, ['Dimmer cockpit lighting at night', 'UI Size in Display settings: Classic (default), Revamped or Custom (50% to 200%)',
+    'Restored cockpit trim, steering wheel and full windshield glass', 'Smaller courier slip keeps the rear-view mirror clear']],
   ['1.4.2', '12 Dec 2026', ['The dash bobblehead stands on a suction-cup mount and its head rides on a visible spring that bends as it bobs',
     'The radio sits whole on a console left of the wheel, facing you; nothing covers it',
     'Gauges: crisper, brighter numerals and a big digital km/h in the speedometer; readable at 360p',
@@ -4402,6 +4620,8 @@ const SET_ROWS = [
   { sec: 'Controls', k: 'manual', label: 'Gearbox', fmt: v => v ? 'Manual (Z / X)' : 'Automatic' },
   { sec: 'Controls', k: 'drift', label: 'Drift', fmt: () => 'Hold Shift · Pad LB', info: true },
   { sec: 'Controls', k: 'pad', label: 'Controller', fmt: () => { const gp = [...(navigator.getGamepads?.() ?? [])].find(Boolean); return gp ? gp.id.slice(0, 34) : 'None Connected'; }, info: true },
+  { sec: 'Display', k: 'uiMode', label: 'UI Size', list: ['classic', 'revamped', 'custom'], fmt: v => v[0].toUpperCase() + v.slice(1) },
+  { sec: 'Display', k: 'uiCustom', label: 'UI Custom Size', step: 0.05, min: 0.5, max: 2, fmt: pct },
   { sec: 'Display', k: 'quality', label: 'Render Scale', list: [0, 1, 2], fmt: v => ['270p', '360p', '540p'][v] },
   { sec: 'Display', k: 'bobble', label: 'Dash Bobblehead', fmt: onOff },
   { sec: 'Display', k: 'crt', label: 'CRT Effect (Dither and Vignette)', fmt: onOff },
@@ -4431,6 +4651,7 @@ function resetSettings() {
 }
 // a stored or imported value outside a slider's range (an old build, a hand edit) falls back to the default
 function sanitizeSettings() {
+  if (!Number.isInteger(settings.uiCustom * 20) || typeof settings.uiCustom !== 'number') settings.uiCustom = SETTINGS_DEFAULT.uiCustom;
   for (const r of SET_ROWS) {
     if (r.min !== undefined && !(settings[r.k] >= r.min - 1e-6 && settings[r.k] <= r.max + 1e-6)) settings[r.k] = SETTINGS_DEFAULT[r.k];
     if (r.list && r.k !== 'pace' && !r.list.includes(settings[r.k])) settings[r.k] = SETTINGS_DEFAULT[r.k];
@@ -4440,6 +4661,7 @@ sanitizeSettings();
 const paceOf = () => settings.relaxed ? (settings.cruise ? 'cruise' : 'relaxed') : 'normal';
 function adjustSetting(row, dir) {
   if (row.info) return;
+  if (row.k === 'uiCustom') settings.uiMode = 'custom';
   if (row.act) { if (dir >= 0) row.act(); return; }
   if (row.k === 'pace') { const L = row.list, v = L[(L.indexOf(paceOf()) + (dir || 1) + L.length) % L.length]; settings.relaxed = v !== 'normal'; settings.cruise = v === 'cruise'; }
   else if (row.list) { const L = row.list; settings[row.k] = L[(L.indexOf(settings[row.k]) + (dir || 1) + L.length) % L.length]; }
@@ -4470,8 +4692,13 @@ function renderPanel() {
       <p><button class="menu-btn" id="imp-go">Load pasted code</button> <button class="menu-btn" id="imp-file-btn">Choose file</button><input type="file" id="imp-file" accept=".json,application/json,text/plain" hidden></p><p class="pc" id="imp-msg"></p>`;
     $('panel-ft').innerHTML = '<kbd>Esc</kbd> back';
   }
-  const sel = box.querySelector('.sel'), head = sel?.previousElementSibling;   // first row of a section: keep its header in view
-  sel?.scrollIntoView?.({ block: 'nearest' }); if (head?.classList.contains('set-sec')) head.scrollIntoView?.({ block: 'nearest' });
+  const sel = box.querySelector('.sel');
+  if (sel && PANEL.sel) {
+    let section = sel;
+    while (section && !section.classList.contains('set-sec')) section = section.previousElementSibling;
+    section?.scrollIntoView({ block: 'nearest' });
+    sel.scrollIntoView({ block: 'nearest' });
+  }
   if (PANEL.sel === 0) { let sc = box; while (sc && sc.scrollHeight <= sc.clientHeight) sc = sc.parentElement; if (sc) sc.scrollTop = 0; }   // first row: show the panel title too
 }
 function exportCode() { return JSON.stringify({ game: NAME, v: SAVE_V, exported: new Date().toISOString(), state: (G.P && (state === 'playing' || state === 'paused')) ? (writeSave(), readSlot('state').value) : readSlot('state').value ?? DEFAULT_SAVE(), settings, best }); }
@@ -4486,12 +4713,14 @@ function exportSave() {
 // normaliser as a load, so a hand-edited code can never put junk in the game
 function importSave(text) {
   let o; try { o = JSON.parse(String(text).trim()); } catch { return 'That is not a save code (not JSON).'; }
-  if (!o || o.game !== NAME || !o.state || typeof o.state !== 'object') return 'That is not a Midnight Express save.';
+  if (!o || o.game !== NAME || !o.state || Array.isArray(o.state) || typeof o.state !== 'object') return 'That is not a Midnight Express save.';
   if (o.v > SAVE_V) return `That save is from a newer version (v${o.v}).`;
   const P = normalizeSave(o.state);
   const old = readSlot('state'); if (old.value) saved.set('state-backup', old.value);   // the replaced save becomes the backup
-  saved.set('state', P);
-  if (o.settings && typeof o.settings === 'object') { for (const k of Object.keys(SETTINGS_DEFAULT)) if (typeof o.settings[k] === typeof SETTINGS_DEFAULT[k]) settings[k] = o.settings[k]; sanitizeSettings(); saved.set('settings', settings); }
+  saved.set('state', { ...P, contract: storedContract(P.contract) });
+  if (o.settings && typeof o.settings === 'object') {
+    settings.uiMode = SETTINGS_DEFAULT.uiMode; settings.uiCustom = SETTINGS_DEFAULT.uiCustom;
+    for (const k of Object.keys(SETTINGS_DEFAULT)) if (typeof o.settings[k] === typeof SETTINGS_DEFAULT[k]) settings[k] = o.settings[k]; sanitizeSettings(); saved.set('settings', settings); }
   if (state !== 'title') show('title');
   reset(); renderSettings(); resized();
   return '';
@@ -4532,17 +4761,16 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) autoP
 document.addEventListener('contextmenu', e => e.preventDefault());
 renderer.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); autoPause(); feed('The graphics driver reset. Paused until it comes back.', 'warn', 6000); });
 // Controller bridge: menus and pause act on the same keys the keyboard uses. Driving reads the pad directly in input().
-const PAD_KEYS = { 9: 'Escape', 12: 'ArrowUp', 13: 'ArrowDown', 14: 'ArrowLeft', 15: 'ArrowRight', 2: 'KeyE' };
+const PAD_KEYS = { 0: 'Enter', 1: 'Backspace', 9: 'Escape', 12: 'ArrowUp', 13: 'ArrowDown', 14: 'ArrowLeft', 15: 'ArrowRight', 2: 'KeyE' };
 const _padPrev = {};
 function padBridge(gp = navigator.getGamepads?.()?.[0]) {
-  if (!gp) return;
+  if (!gp && !Object.keys(_padPrev).length) return;
   const menus = state !== 'playing' || PANEL.open || menu.open;
-  const map = { ...PAD_KEYS, ...(menus ? { 0: 'Enter', 1: 'Backspace' } : {}) };
-  for (const [i, code] of Object.entries(map)) {
-    const now = !!gp.buttons[i]?.pressed;
+  for (const [i, code] of Object.entries(PAD_KEYS)) {
+    const now = (menus || i > 1) && !!gp?.buttons[i]?.pressed;
     if (now && !_padPrev[i]) { _pressed.add(code); _stepPressed.add(code); }
     if (now) _held.add(code); else if (_padPrev[i]) _held.delete(code);
-    _padPrev[i] = now;
+    if (now) _padPrev[i] = true; else delete _padPrev[i];
   }
 }
 // ---------- first-night tips and the objective line -----------------------------------------------
@@ -4785,6 +5013,12 @@ function runTests() {
     G.clock = DAWN + 20; dawnCheck(); const stillOpen = !G.dawned && !!G.contract;
     earn(G.contract.pay); G.contract = null; dawnCheck();   // delivered: the dawn payment is settled with the delivery money in the wallet
     check('dawn: delivering after dawn ends the night and the pay counts', stillOpen && G.dawned && G.debt === 235000 && G.money === 14000, `open ${stillOpen} dawned ${G.dawned} debt ${G.debt} wallet ${G.money}`);
+    const prevP = G.P, prevStats = G.stats, prevStation = G.lastStation, prevMenu = { ...menu };
+    G.P = DEFAULT_SAVE(); G.stats = { deliveries: 0 };
+    night(8000); G.contract = job(); G.clock = DAWN + 1; dawnCheck();
+    openStation(road.stations[1]);
+    check('dawn: overtime delivery settles before a second board opens', G.dawned && !menu.open && !G.contract && G.stats.deliveries === 1 && G.money === 2000 && G.debt === 235000, G.dawnLine);
+    G.P = prevP; G.stats = prevStats; G.lastStation = prevStation; Object.assign(menu, prevMenu);
     night(20000); G.contract = job(); G.clock = DAWN + OVERTIME_MAX; dawnCheck();
     check('dawn: the client gives up after the overtime cap', G.dawned && !G.contract, `dawned ${G.dawned}`);
     night(20000); G.clock = DAWN; dawnCheck();
@@ -4857,19 +5091,34 @@ function runTests() {
     try {
       const fresh = DEFAULT_SAVE(), norm = normalizeSave(JSON.parse(JSON.stringify(fresh)));
       check('save: a fresh save carries every field, version ' + SAVE_V, Object.keys(fresh).every(k => k in norm) && Object.keys(norm).every(k => k in fresh) && norm.v === SAVE_V && norm.clock === NIGHT_START && norm.teach);
+      // 10,000 station slots, at most 4800 m plus 40 clearance steps of 60 m each.
+      check('save: invalid road offset cannot stall resume planning', !normalizeSave({pos: {s: 1e99, u: 0, yaw: 0}}).pos);
       const v2 = { v: 2, money: 4321, debt: 200000, seenTutorial: true, clock: NIGHT_START + 30, fuel: 22 }, m = normalizeSave(v2);
       check('save: v2 migrates to v3 (keeps money, a seen tutorial skips the tips)', m.v === 3 && m.money === 4321 && TEACH.every(t => m.teach[t.id]) && m.fuel === 22);
       check('save: v1 (money and debt only) still loads', normalizeSave({ money: 99, debt: 5 }).money === 99);
-      localStorage.setItem(K('state'), '{"money": 12'); localStorage.setItem(K('state-backup'), JSON.stringify({ ...fresh, money: 7777 })); G.notice = null;
+      const job = { c: 0, dest: 1, pay: 6000, time: 155, integrity: 0.76 };
+      const legacy = normalizeSave({ contract: { ...job, c: undefined, cargo: { name: CARGO[0].name } } });
+      check('save: recover named cargo from older imports and reject invalid destinations', legacy.contract?.cargo === CARGO[0] && !normalizeSave({ contract: { ...job, dest: -1 } }).contract);
+      localStorage.setItem(K('state'), '{"money": 12'); localStorage.setItem(K('state-backup'), JSON.stringify({ ...fresh, money: 7777, contract: job })); G.notice = null;
       const r1 = loadSave();
+      check('save: recovered contract survives another read', r1.contract?.cargo === CARGO[0] && loadSave().contract?.time === 155);
       check('save: damaged save restores the backup and says so', r1.money === 7777 && /backup/.test(G.notice ?? '') && localStorage.getItem(K('state-corrupt')) !== null);
       localStorage.setItem(K('state'), 'garbage'); localStorage.removeItem(K('state-backup')); G.notice = null;
       const r2 = loadSave();
       check('save: damaged with no backup starts fresh with a notice', r2.money === DEFAULT_SAVE().money && /fresh/.test(G.notice ?? ''));
-      localStorage.setItem(K('state'), JSON.stringify({ ...fresh, money: 31337, night: 4 }));
+      localStorage.setItem(K('state'), JSON.stringify({ ...fresh, money: 31337, night: 4, station: 1, contract: job }));
       const code = exportCode(); localStorage.setItem(K('state'), JSON.stringify({ ...fresh, money: 1 }));
       const err = importSave(code), back = readSlot('state').value;
       check('save: export then import round trip', err === '' && back.money === 31337 && back.night === 4, err);
+      check('save: import at destination keeps unpaid cargo', back.contract?.c === 0 && G.contract?.cargo === CARGO[0] && G.contract.integrity === 0.76 && G.contract.time === 155);
+      G.contract = G.P.contract = null;
+      G.money = 0; G.fuel = tankSize() - 2;
+      const debt = G.debt;
+      menu.page = 'main'; menuItems()[0].act();
+      check('station: credit only bills delivered fuel', G.fuel === tankSize() && G.debt === debt + 3 * PRICES.fuel);
+      G.money = 121; G.fuel = tankSize() - 1.005;
+      menuItems()[0].act();
+      check('station: rounded fill price cannot overdraw wallet', G.money >= 0 && G.fuel <= tankSize());
       check('save: import refuses junk and other games', importSave('hello') !== '' && importSave('{"game":"tetris","state":{}}') !== '' && readSlot('state').value.money === 31337);
     } finally { keys.forEach((k, i) => stash[i] === null ? localStorage.removeItem(K(k)) : localStorage.setItem(K(k), stash[i])); G.notice = null; }
   }
@@ -4883,11 +5132,25 @@ function runTests() {
     Object.assign(settings, s0); saved.set('settings', settings); renderSettings(); resized(); closePanel();
     check('settings: out-of-range stored value falls back to default (sens 1.8 -> 1.0)', sensFix === 1 && SETTINGS_DEFAULT.sens === 1);
     check('settings: pace cycles normal, relaxed, cruise', ['relaxed', 'cruise', 'normal'].includes(p1)); }
+  {
+    const before = { ...settings }, classic = { ...SETTINGS_DEFAULT, quality: 2 };
+    check('UI: fresh and legacy settings default to Classic', classic.uiMode === 'classic' && classic.uiCustom === 1 && uiScale(classic, 1920, 1080) === 1);
+    check('UI: Revamped scales with both clamps', [640,1280,1920,3840].every((w,i) => uiScale({uiMode:'revamped'}, w, w*9/16) === [0.75,1,1.5,2][i]));
+    check('UI: Custom fixed at any size', [0.5,1.5,2].every(uiCustom => [640,1920].every(w => uiScale({uiMode:'custom',uiCustom}, w, w*9/16) === uiCustom)));
+    Object.assign(settings, {uiMode:'bad',uiCustom:1.03}); sanitizeSettings();
+    check('UI: invalid mode and step reset', settings.uiMode === 'classic' && settings.uiCustom === 1);
+    settings.uiCustom = 3; sanitizeSettings();
+    check('UI: invalid range resets', settings.uiCustom === 1);
+    adjustSetting(SET_ROWS.find(r => r.k === 'uiCustom'), 1);
+    const stored = saved.get('settings', {});
+    check('UI: slider activates Custom live and persists', stored.uiMode === 'custom' && stored.uiCustom === 1.05 && +document.documentElement.style.getPropertyValue('--ui') === 1.05);
+    Object.assign(settings,before); saved.set('settings',settings); resized();
+  }
   // settings: Reset to Default needs two presses, restores defaults, persists, and leaves the save alone
   { const K = k => `omarchy-game:${NAME}:${k}`, s0 = { ...settings }, save0 = localStorage.getItem(K('state')), row = SET_ROWS.find(r => r.k === 'reset');
     openPanel('settings'); const heads = [...$('panel-body').querySelectorAll('.set-sec')].map(h => h.textContent).join(',');
     check('settings: sections Audio, Controls, Display, Accessibility, Gameplay, Data', heads === 'Audio,Controls,Display,Accessibility,Gameplay,Data', heads);
-    Object.assign(settings, { volume: 0.3, crt: false, quality: 2, sens: 1.4, manual: true }); saved.set('settings', settings);
+    Object.assign(settings, { uiMode: 'custom', uiCustom: 2, volume: 0.3, crt: false, quality: 2, sens: 1.4, manual: true }); saved.set('settings', settings);
     PANEL.resetArm = 0; adjustSetting(row, 0); const armedOnly = settings.volume === 0.3 && resetArmed();
     adjustSetting(row, 0); const st = saved.get('settings', {});
     check('settings: Reset to Default asks first, then restores and persists defaults, save untouched',
@@ -4898,6 +5161,9 @@ function runTests() {
   { const pad = b => ({ buttons: Array.from({ length: 17 }, (_, i) => ({ pressed: b.includes(i), value: b.includes(i) ? 1 : 0 })), axes: [0, 0] });
     _pressed.clear(); padBridge(pad([9])); const start = _pressed.has('Escape'); padBridge(pad([])); _pressed.clear();
     const st0 = state; state = 'title'; padBridge(pad([0, 13])); const a = _pressed.has('Enter') && _pressed.has('ArrowDown'); padBridge(pad([])); _pressed.clear(); state = st0;
+    padBridge(pad([2, 12])); padBridge(null);
+    check('controller: unplug releases acceleration and tow', !_held.has('ArrowUp') && !_held.has('KeyE'));
+    _pressed.clear(); _stepPressed.clear();
     check('controller: Start pauses, A and the D-pad work menus', start && a); }
   // economy (R2 balance, NOTES "Economy balance"): a clean night of three one-hop jobs pays the dawn payment with room to spare
   // but is no landslide, and one wreck's repair eats the margin. Median over 24 job boards; fuel at cruise for 17 km, two tolls.

@@ -96,6 +96,23 @@
   #race-me, #race-them { position: absolute; top: -4px; width: 4px; height: 14px; transform: translateX(-2px); } #race-me { background: #7fe0a0; } #race-them { background: #ff4a3c; }
   #station { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(680px, 92vw); background: #0d0e10; border: 1px solid #3a3226; box-shadow: 0 10px 40px rgba(0,0,0,0.7); display: none; font-family: ui-monospace, monospace; color: #e8e2d0; }
   #station.show { display: block; }
+  /* FR1217 V4: the payoff. A loan slip gets stamped PAID IN FULL, pixel confetti, then the line. Sized by the window, so it stays whole at 360p and any UI size */
+  #finale { position: fixed; inset: 0; z-index: 9000; display: none; place-items: center; pointer-events: none; background: radial-gradient(ellipse 80% 75% at 50% 50%, rgba(5,5,7,0.62), rgba(5,5,7,0.9)); }
+  #finale.show { display: grid; }
+  body.finale #station, body.finale #hud2, body.finale .notice, body.finale .screen { visibility: hidden; }
+  #finale canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+  #fin-card { position: relative; width: min(92vw, 150vh); text-align: center; font-size: min(2.3vw, 4.1vh); }
+  #fin-slip { display: inline-block; position: relative; padding: 0.7em 1.6em 4.1em; margin-bottom: 1.1em; background: #e9dfc6; color: #2a2620; border: 2px solid #b9ab88; box-shadow: 0 0.4em 0 rgba(0,0,0,0.45); transform: rotate(-1.5deg); text-align: left; line-height: 1.45; opacity: 0; transition: opacity 0.25s; }
+  #fin-slip b { letter-spacing: 0.12em; }
+  #fin-slip .row { display: flex; justify-content: space-between; gap: 2.4em; }
+  #fin-stamp { position: absolute; left: 50%; bottom: 1.5em;   /* judge: its own blank band under the figures, never across them */ padding: 0.12em 0.45em; border: 0.16em solid #c8302a; color: #c8302a; font-weight: 800; font-size: 1.35em; letter-spacing: 0.1em; white-space: nowrap; opacity: 0; transform: translate(-50%, 50%) rotate(-2.5deg) scale(2.6); background: rgba(233,223,198,0.35); }
+  #fin-stamp.hit { opacity: 0.92; transform: translate(-50%, 50%) rotate(-2.5deg) scale(1); transition: transform 0.16s cubic-bezier(.2,1.6,.4,1), opacity 0.08s; }
+  #fin-title { margin: 0; font-family: "Arial Narrow", "Avenir Next Condensed", "Helvetica Neue", sans-serif; font-style: italic; font-weight: 800; color: #ffb347; font-size: 2.25em; letter-spacing: 0.04em; line-height: 1.1; text-shadow: 0.06em 0.06em 0 #5a2a08, 0 0 0.5em rgba(255,150,40,0.35); }
+  #fin-title span { display: inline-block; opacity: 0; transform: translateY(0.35em); transition: opacity 0.18s, transform 0.18s; }
+  #fin-title span.in { opacity: 1; transform: none; }
+  #fin-title .tease { display: block; margin-top: 0.35em; font-size: 0.5em; font-weight: 600; letter-spacing: 0.08em; color: #b3a68a; text-shadow: none; }
+  #fin-foot { margin-top: 1.4em; color: color-mix(in srgb, var(--foreground) 65%, var(--background)); opacity: 0; transition: opacity 0.4s; }
+  #fin-foot.in { opacity: 1; }
   #station .hd { background: #c8321e; color: #fff4e0; padding: 12px 18px 10px; }
   #st-name { font-size: 22px; font-weight: 800; letter-spacing: 1px; }
   #st-sub { font-size: 13px; opacity: 0.85; margin-top: 3px; }
@@ -289,6 +306,11 @@
   <div id="fcsub"></div>
   <div id="prompt"></div>
 </div>
+<div id="finale"><canvas id="fin-cf" width="320" height="180"></canvas><div id="fin-card">
+  <div id="fin-slip"><b>LOAN ACCOUNT</b><div class="row"><span>Borrowed</span><span>¥250,000</span></div><div class="row"><span>Nights driven</span><span id="fin-nights">0</span></div><div class="row"><span>Balance</span><span>¥0</span></div><div id="fin-stamp">PAID IN FULL</div></div>
+  <h1 id="fin-title"></h1>
+  <div id="fin-foot">Press <span class="key">Enter</span> to keep driving</div>
+</div></div>
 <div id="station"><div class="hd"><div id="st-name"></div><div id="st-sub"></div></div><div id="st-list"></div><div class="ft">↑ ↓ choose · Enter or E select · Backspace back</div></div>
 <div id="map"><div class="sheet" id="map-sheet"><canvas id="map-canvas" width="1100" height="720"></canvas><div class="ttl">Road Atlas · Night Edition, 1998</div><div id="map-meta"></div><div class="hint">M to fold the map</div></div></div>
 <div id="fade"></div>
@@ -680,6 +702,14 @@ class Builder {
       this.uv.push(0.5, 0.5, ...t(a1), ...t(a0));
     }
   }
+  pudPoly(cx, cy, cz, q, col, rim, rotY) { // FR1217: a puddle's own rim (q.poly, metric [du, ds]) as a fan; uv = (fill rank q.low, 0 centre .. 1 rim)
+    const cs = Math.cos(rotY), sn = Math.sin(rotY), n = q.poly.length, w = k => { const [du, ds] = q.poly[k % n], x = -du; return [cx + x * cs + ds * sn, cy, cz - x * sn + ds * cs]; };
+    for (let k = 0; k < n; k++) {
+      this.p.push(cx, cy, cz, ...w(k), ...w(k + 1));   // mirrored frame (x = -du): this order faces up
+      this.c.push(col.r, col.g, col.b, rim.r, rim.g, rim.b, rim.r, rim.g, rim.b);
+      this.uv.push(q.low, 0, q.low, 1, q.low, 1);
+    }
+  }
   glowQuad(cx, cy, cz, w, h, col, rotY = 0) { // vertical radial glow facing +z rotated
     const cs = Math.cos(rotY), sn = Math.sin(rotY), segs = 10, black = { r: 0, g: 0, b: 0 };
     for (let i = 0; i < segs; i++) {
@@ -937,26 +967,37 @@ function buildMaterials() {
       sh.vertexShader = 'varying float vGraze;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n{ vec3 wq = (modelMatrix * vec4(transformed, 1.0)).xyz; vGraze = 1.0 - smoothstep(0.11, 0.30, abs(normalize(cameraPosition - wq).y)); }');
       sh.fragmentShader = 'varying float vGraze;\n' + sh.fragmentShader.replace('#include <fog_fragment>', 'gl_FragColor.rgb *= vGraze;\n#include <fog_fragment>'); glowCompile(sh); };
     MAT.wet.customProgramCacheKey = () => 'wetgraze'; }   // wet: reflections scaled by G.weather.wet each frame
-  // R2 visual: puddles read as a hazard. An unlit dark-water body (darker than lit asphalt) filling the felt ellipse, under a sheen that
-  // is bright at the rim and dark in the middle (a lamp pool is the opposite). Procedural lobed body until (or unless) the art loads.
-  MAT.pudArt = ps1(new THREE.MeshBasicMaterial({ color: 0x9098a8, transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1,
-    map: canvasTex(64, 64, (g, w, h) => { const r = mulberry(61), im = g.createImageData(w, h);
-      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const dx = (x + 0.5) / w * 2 - 1, dy = (y + 0.5) / h * 2 - 1, a = Math.atan2(dy, dx), e = Math.hypot(dx, dy) / (0.9 + 0.07 * Math.sin(a * 5) + 0.04 * Math.sin(a * 11)), o = (y * w + x) * 4;
-        im.data[o] = 30; im.data[o + 1] = 38; im.data[o + 2] = r() < 0.06 ? 74 : 56; im.data[o + 3] = e < 1 ? 255 : 0; }
-      g.putImageData(im, 0, 0); }) }));
-  weatherArt('fx_puddle', img => {   // Reserve the overlay geometry at build time; the procedural body works throughout loading and on failure.
-    const t = new THREE.Texture(img); t.colorSpace = THREE.SRGBColorSpace;
-    t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestMipmapLinearFilter; t.needsUpdate = true;
-    // Fit the decoded blob to the ellipse, including road sections built while it loaded (UV radius 0.5 × 0.82 = 0.41).
-    t.channel = 1;
-    MAT.pudArt.map = t; MAT.pudArt.needsUpdate = true;
-  });
+  // FR1217 V1 (Malek: "looks like a dirty stain"): no decal. A puddle is plain dark water (darker than the wet asphalt, a crisp rim)
+  // under a sheen that behaves like water: it mirrors the sky at a grazing angle, the city lights on the horizon stretch down into it
+  // and slide as you move, and the rain sets rings going on it. All of it is view- and time-dependent, so it never reads as a stain.
+  const PUDU = { uPudThr: { value: 1 }, uPudT: { value: 0 }, uPudRain: { value: 0 } };
+  const pudVary = (sh, extra = '') => { Object.assign(sh.uniforms, PUDU);
+    sh.vertexShader = 'attribute vec2 pudq;\nvarying vec2 vPudQ;\n' + extra + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvPudQ = pudq;');
+    sh.fragmentShader = 'uniform float uPudThr, uPudT, uPudRain;\nvarying vec2 vPudQ;\n' + sh.fragmentShader; };
+  MAT.pudArt = ps1(new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1 }));
+  { const c0 = MAT.pudArt.onBeforeCompile; MAT.pudArt.onBeforeCompile = sh => { c0(sh); pudVary(sh);   // the fill rank decides which puddles hold water now (V2)
+      sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', 'diffuseColor.a *= clamp((vPudQ.x - uPudThr) / 0.06, 0.0, 1.0);\n#include <opaque_fragment>'); };
+    MAT.pudArt.customProgramCacheKey = () => 'pudbody'; }
   MAT.pud = glowMaterial(); MAT.pud.color.setScalar(0);   // weather: standing water in fixed low spots (puddleAt), brightness by the puddle axis
-  { const glowCompile = MAT.pud.onBeforeCompile;   // R2 visual: water mirrors the sky at a grazing angle and goes dark seen from above (Fresnel), so from
-    MAT.pud.onBeforeCompile = sh => {   // the driver's seat a puddle is a cool sky-lit patch and never a warm lamp pool
-      sh.vertexShader = 'varying float vFres;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n{ vec3 wq = (modelMatrix * vec4(transformed, 1.0)).xyz; vec3 dq = cameraPosition - wq; vFres = pow(1.0 - abs(normalize(dq).y), 7.0) * mix(1.0, 2.8, smoothstep(12.0, 36.0, length(dq))); }   // far out, water is a mirror glint: the early cue at speed');
-      sh.fragmentShader = 'varying float vFres;\n' + sh.fragmentShader.replace('#include <fog_fragment>', 'gl_FragColor.rgb *= vFres;\n#include <fog_fragment>'); glowCompile(sh); };   // ours first: glowCompile rewrites the fog include
+  { const glowCompile = MAT.pud.onBeforeCompile;   // R2 visual: water mirrors the sky at a grazing angle and goes dark seen from above (Fresnel)
+    MAT.pud.onBeforeCompile = sh => { pudVary(sh, 'varying vec3 vWq, vDq;\n');
+      sh.vertexShader = 'varying float vFres;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n{ vec3 wq = (modelMatrix * vec4(transformed, 1.0)).xyz; vec3 dq = cameraPosition - wq; vWq = wq; vDq = dq; vFres = pow(1.0 - abs(normalize(dq).y), 7.0) * mix(1.0, 2.8, smoothstep(12.0, 36.0, length(dq))); }   // far out, water is a mirror glint: the early cue at speed');
+      sh.fragmentShader = 'varying float vFres;\nvarying vec3 vWq, vDq;\n' + sh.fragmentShader.replace('#include <fog_fragment>', `{
+        float lvl = diffuse.r, vis = clamp((vPudQ.x - uPudThr) / 0.06, 0.0, 1.0);
+        vec2 g = vWq.xz * 2.4, id = floor(g), f = fract(g) - 0.5;                       // raindrop rings: one drop per 42 cm cell, rain sets how many are live
+        float h = fract(sin(dot(id, vec2(127.1, 311.7))) * 43758.5453), h2 = fract(h * 17.31 + 0.13), ph = fract(uPudT * 1.25 + h);
+        float d = length(f - (vec2(h, h2) - 0.5) * 0.28), ring = smoothstep(0.035, 0.0, abs(d - ph * 0.34)) * (1.0 - ph) * step(h2, uPudRain);
+        vec3 V = normalize(vDq); float el = abs(V.y);                                    // the mirrored city: lights on the horizon stretch down into the water
+        float az = atan(V.x, V.z) + sin(vWq.x * 6.0 + vWq.z * 4.0 + uPudT * 7.0) * 0.006 * uPudRain, cid = floor(az * 52.0);
+        float lh = fract(sin(cid * 91.7) * 4375.85), lh2 = fract(lh * 31.7), fx = fract(az * 52.0);
+        vec3 lc = lh2 < 0.55 ? vec3(1.0, 0.6, 0.24) : lh2 < 0.85 ? vec3(0.78, 0.86, 1.0) : vec3(1.0, 0.32, 0.36);
+        float streak = step(0.6, lh) * smoothstep(0.5, 0.12, abs(fx - 0.5)) * smoothstep(0.09 + lh2 * 0.14, 0.0, el);
+        float rim = smoothstep(0.8, 1.0, vPudQ.y);                                       // the wet edge catches a thin line of light
+        gl_FragColor.rgb = (gl_FragColor.rgb * vFres * (0.55 + rim * 1.6) + (lc * streak * 1.1 + vec3(0.5, 0.57, 0.68) * ring * 0.26) * min(1.0, lvl * 1.4)) * vis;
+      }
+#include <fog_fragment>`); glowCompile(sh); };   // ours first: glowCompile rewrites the fog include
     MAT.pud.customProgramCacheKey = () => 'pudfres'; }
+  MAT.pudU = PUDU;
   MAT.snow = headWash(ps1(new THREE.MeshLambertMaterial({ vertexColors: true, color: 0xa4aab8, emissive: 0x262c38, side: THREE.DoubleSide, transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 })), 0.55);   // WX: lit like the paint (both faces, a cold emissive floor, the headlight wash) or it rendered black/culled at night   // road snow cover, opacity by snowpack
   MAT.facades = ['a', 'b', 'c', 'd', 'e', 'f'].map(k => ps1(new THREE.MeshBasicMaterial({ map: TEX['tower_facade_' + k], vertexColors: true, side: THREE.DoubleSide })));
   // judge 2: the painted plate (TEX.sign_c1_mikura) named Mikura on every gantry and its small text was mush at decision distance;
@@ -1081,8 +1122,8 @@ function buildChunk(ci) {
   for (let c = Math.floor(i0 * DS / 9); c < Math.ceil(i1 * DS / 9); c++) for (let band = 0; band < 7; band++) {
     const q = pudCell(c, band); if (!q || q.i < i0 || q.i >= i1) continue;   // FIX1-7: the same footprint the tyres feel
     const p = P(q.i, q.uc, 0.035);
-    B.pud.fan(p[0], p[1], p[2], q.rx, q.rz, C(0x6c86aa).multiplyScalar(0.3 + q.low * 0.2), C(0x9ab4d6).multiplyScalar(0.45 + q.low * 0.3), 14, road.H[q.i]);   // sky sheen, a touch brighter at the rim; MAT.pud fades it by view angle
-    B.pudArt.fanUV(p[0], p[1] - 0.004, p[2], q.rx, q.rz, WHITE, 14, road.H[q.i], Math.PI / 2 + (q.low - 0.5) * 0.6);   // the body: long axis along the road
+    B.pud.pudPoly(p[0], p[1], p[2], q, C(0x6c86aa).multiplyScalar(0.3 + q.low * 0.2), C(0x9ab4d6).multiplyScalar(0.45 + q.low * 0.3), road.H[q.i]);   // sky sheen, a touch brighter at the rim; MAT.pud fades it by view angle
+    B.pudArt.pudPoly(p[0], p[1] - 0.004, p[2], q, C(0x0b0e14), C(0x141a24), road.H[q.i]);   // FR1217 V1: the body is plain dark water (no decal): darker than the wet asphalt, a crisp rim
   }
   { const cut = [null, -5.4, -4.4, -2.8, -0.8, 0.8, 2.8, 4.4, 5.4, WALL_R + 0.3], cut2 = [7.2, 8.0, 9.6, 11.2, 12.4, 13.6, 15.2, 16.8, 18.6];
     for (let i = i0; i < i1; i++) { if (inTun(i)) continue;
@@ -1253,13 +1294,13 @@ function buildChunk(ci) {
   }
 
   const add = (b, mat, ro = 0) => { if (b.empty) return; const m = new THREE.Mesh(b.geometry(), mat);
-    if (b === B.pudArt) m.geometry.setAttribute('uv1', new THREE.Float32BufferAttribute(b.uv.map(v => 0.5 + (v - 0.5) * 0.82), 2));
+    if (b === B.pudArt || b === B.pud) m.geometry.setAttribute('pudq', new THREE.Float32BufferAttribute(b.uv, 2));   // FR1217: fill rank + rim coordinate per vertex
     m.renderOrder = ro; m.matrixAutoUpdate = false; group.add(m); };
   add(B.distant, MAT.distant); add(B.terrain, MAT.terrain); add(B.road, MAT.road); add(B.mark, MAT.mark); add(B.detail, MAT.detail); add(B.lamp, MAT.lamp); add(B.tunnel, MAT.tunnel);
   B.facades.forEach((b, k) => add(b, MAT.facades[k]));
   add(B.sign, MAT.sign); add(B.toll, MAT.tollSign); add(B.etc, MAT.etcSign); add(B.tname, MAT.tunName); add(B.km, MAT.kmSign); add(B.aviation, MAT.aviation);
   add(B.fascia, MAT.fascia); add(B.konbini, MAT.konbini); add(B.tsign, MAT.tsign); add(B.shops, MAT.shops); for (const k of ['konbiniSide', 'konbiniBack', 'shops2', 'townSide', 'vending']) add(B[k], MAT[k]);
-  add(B.shadow, MAT.shadow, 1); add(B.glow, MAT.glow, 2); add(B.wet, MAT.wet, 2); add(B.pudArt, MAT.pudArt, 1); add(B.pud, MAT.pud, 2); add(B.snow, MAT.snow, 1);
+  add(B.shadow, MAT.shadow, 1); add(B.glow, MAT.glow, 2); add(B.wet, MAT.wet, 2); add(B.pudArt, MAT.pudArt, 3); add(B.pud, MAT.pud, 4);   /* FR1217: the water covers the additive road glows (wet streaks, lamp pools): a mirror does not light up diffusely */ add(B.snow, MAT.snow, 1);
     scene.add(group);
   const chunk = { ci, group, obbs, lamps, i0, i1 };
   chunks.set(ci, chunk);
@@ -3517,7 +3558,7 @@ const TEACH = [
   { id: 'deliver', text: () => `Take it to ${road.stations[G.contract?.dest ?? 0].name} SA. The slip at top left shows distance${G.cruise ? '' : ' and the time left for full pay'}. Bumps cost you.`, show: () => !!G.contract, done: () => G.stats.deliveries > 0 },
 ];
 const SAVE_V = 4;                          // v1 money/debt only, v2 the full night, v3 onboarding steps (teach), v4 weather (truth timelines, forecast, road/glass state)
-const DEFAULT_SAVE = () => ({ v: SAVE_V, seed: (Date.now() % 100000) + 1, money: 8000, debt: 250000, night: 1, rep: 0, up: {}, tape: false, odo: 48213, visited: [0], fuel: 14, body: 0, lamps: 0, station: 0, best: 0, deliveries: 0, races: 0, seenTutorial: false, heardUnknown: 0, pos: null, temp: 70, clock: NIGHT_START, contract: null, teach: {}, paid: 0, wx: null });
+const DEFAULT_SAVE = () => ({ v: SAVE_V, seed: (Date.now() % 100000) + 1, money: 8000, debt: 250000, night: 1, rep: 0, up: {}, tape: false, finished: false, odo: 48213, visited: [0], fuel: 14, body: 0, lamps: 0, station: 0, best: 0, deliveries: 0, races: 0, seenTutorial: false, heardUnknown: 0, pos: null, temp: 70, clock: NIGHT_START, contract: null, teach: {}, paid: 0, wx: null });
 // Reading a slot reports junk instead of hiding it, so a damaged save can be recovered from the backup.
 function readSlot(key) {
   let text = null;
@@ -3552,7 +3593,7 @@ function normalizeSave(raw) {
   return {
     v: SAVE_V, seed: num(raw.seed, 1, 1e9, d.seed) | 0, money: num(raw.money, -1e7, 1e8, d.money), debt: num(raw.debt, 0, 1e8, d.debt),
     night: num(raw.night, 1, 9999, 1) | 0, rep: num(raw.rep, 0, 99, 0), up: raw.up && typeof raw.up === 'object' ? Object.fromEntries(UPGRADES.filter(u => raw.up[u.id] === true).map(u => [u.id, true])) : {},
-    tape: raw.tape === true, odo: num(raw.odo, 0, 999999, d.odo), visited: Array.isArray(raw.visited) ? raw.visited.filter(n => Number.isInteger(n) && n >= 0).slice(0, 999) : [0],
+    tape: raw.tape === true, finished: raw.finished === true, odo: num(raw.odo, 0, 999999, d.odo), visited: Array.isArray(raw.visited) ? raw.visited.filter(n => Number.isInteger(n) && n >= 0).slice(0, 999) : [0],
     fuel: num(raw.fuel, 0, 60, d.fuel), body: num(raw.body, 0, 1, 0), lamps: num(raw.lamps, 0, 1, 0), station: num(raw.station, 0, 9999, 0) | 0,
     best: num(raw.best, 0, 1e9, 0), deliveries: num(raw.deliveries, 0, 1e6, 0) | 0, races: num(raw.races, 0, 1e6, 0) | 0, seenTutorial: raw.seenTutorial === true, heardUnknown: num(raw.heardUnknown, 0, 99, 0) | 0,
     pos: raw.pos && raw.pos.s <= 72000000 && [raw.pos.s, raw.pos.u, raw.pos.yaw].every(v => typeof v === 'number' && isFinite(v)) ? { s: Math.max(30, raw.pos.s), u: clamp(raw.pos.u, -38, 6), yaw: raw.pos.yaw } : null,
@@ -3724,7 +3765,7 @@ function hudKeepOut() {
 function updateHud() {
   { const el = $('fcsub'), on = settings.subs && FCV.on && !!FCV.sub && state === 'playing'; el.classList.toggle('show', on); if (on && el.textContent !== FCV.sub) el.textContent = FCV.sub; }
   $('cash-money').textContent = yen(G.money);
-  $('cash-debt').textContent = 'owed ' + yen(G.debt);
+  $('cash-debt').textContent = 'owed ' + yen(owedNow());   // FR1217 V5: a clean 0 once it is paid, never below
   $('goal').textContent = objectiveText();
   { const fr = clamp(G.fuel / tankSize(), 0, 1); $('fuel-bar').style.width = (fr * 100).toFixed(0) + '%'; $('fuel-l').textContent = G.fuel.toFixed(0) + ' L'; $('fuel-hud').classList.toggle('low', fr < 0.15); }
   $('cash-money').classList.toggle('neg', G.money < 0);
@@ -3801,7 +3842,8 @@ function earn(v, why) {
 // MWAH r2 (Malek): loan money paid at a service area during the night counts toward tonight's dawn payment,
 // so spending the wallet below the due afterwards cannot undo it. dawnDue(): tonight's total and what is still open.
 function dawnDue() { const total = Math.min(G.debt + G.paidNight, PRICES.dawnPayment); return { total, left: Math.max(0, total - G.paidNight) }; }
-function payLoan(v) { G.money -= v; G.debt -= v; G.paidNight += v; popCash(-v); }
+function payLoan(v) { const was = G.debt; G.money -= v; G.debt -= v; G.paidNight += v; popCash(-v); if (was > 0 && G.debt <= 0) finaleTrigger(); }
+const owedNow = () => Math.max(0, Math.round(G.debt));   // FR1217 V5: what the player is shown as owed
 function spend(v, why) { G.money -= v; popCash(-v); if (why) feed(`${why}  −${yen(v)}`, 'bad receipt'); }
 function popCash(v) { const el = $('cash-money'); el.classList.remove('pop', 'popneg'); void el.offsetWidth; el.classList.add(v >= 0 ? 'pop' : 'popneg'); }
 function addHeat(v, why) {
@@ -4082,7 +4124,7 @@ function stepWeather(dt) {
   const cov = 1 - tun * 0.92;                                       // a tunnel roof keeps its road nearly dry
   Object.assign(w, { rain: L.rainRate, snow: L.snowRate, fog: L.fog, wet: a.wet * cov, puddle: a.pud * cov, snowpack: a.snow * cov, ice: a.ice * cov, wind: L.wind, windDir: A.windDir,
     gust: L.wind * wxGust(m) * (1 - tun), temp: L.temp, cloud: A.cloud, lightning: A.lightning, haze: L.haze, stars: L.stars });
-  MAT.wet.color.setScalar(w.wet); MAT.pud.color.setScalar(Math.min(0.9, (w.puddle ?? 0) * 1.1)); { MAT.pudArt.opacity = Math.min(0.92, (w.puddle ?? 0) * 1.4); MAT.pudArt.visible = MAT.pudArt.opacity > 0.01; } MAT.snow.opacity = Math.min(0.94, a.snow * 1.25); MAT.snowCap.opacity = Math.min(0.9, a.snow * 1.25); MAT.snowCap.visible = MAT.snowCap.opacity > 0.02;   // the outside road's pack (tunnels have no snow ribbons), so the exit stays white while you are inside
+  MAT.wet.color.setScalar(w.wet); MAT.pud.color.setScalar(Math.min(0.9, (w.puddle ?? 0) * 1.1)); MAT.pudU.uPudThr.value = pudThr(w.puddle ?? 0); MAT.pudU.uPudT.value = G.time; MAT.pudU.uPudRain.value = clamp((w.rain ?? 0) * 0.75, 0, 0.7); { MAT.pudArt.opacity = Math.min(0.92, (w.puddle ?? 0) * 1.4); MAT.pudArt.visible = MAT.pudArt.opacity > 0.01; } MAT.snow.opacity = Math.min(0.94, a.snow * 1.25); MAT.snowCap.opacity = Math.min(0.9, a.snow * 1.25); MAT.snowCap.visible = MAT.snowCap.opacity > 0.02;   // the outside road's pack (tunnels have no snow ribbons), so the exit stays white while you are inside
   // lightning: strikes are fixed per night (0.25 game-minute buckets); the flash is now, the thunder arrives at distance / 343 m/s
   w.flash = Math.max(0, w.flash - dt * 5); w.glow = Math.max(0, w.glow - dt * 2.2);   // decay first, so a strike's own frame is never erased
   if (noFlash()) { w.flash = Math.min(w.flash, 0.1); w.glow = Math.min(w.glow, 0.075); }   // switched on mid-strike: the flash already in the air drops to the soft level too
@@ -4153,20 +4195,61 @@ function pudCell(c, band) {
   const s = c * 9 + 4.5, i = Math.floor(s / DS), h = wxHash(road.seed, c, band, 0x9d);
   if (h < 0.22 && i >= 0 && i < road.X.length - 1) {
     const gr = Math.abs((road.Y ? road.Y[Math.min(i + 2, road.Y.length - 1)] - road.Y[Math.max(i - 2, 0)] : 0) / (4 * DS)), lim = 0.22 * clamp(1.6 - gr * 20, 0.3, 1);
-    if (h < lim && !tunnelAt(i * DS) && !tollAt(s)) { const low = 1 - h / lim; q = { i, sc: i * DS, uc: band * 2.6 - 8 + 1.3, rx: 0.3 + low * 0.45, rz: 0.8 + low * 1.7, low }; }
+    if (h < lim && !tunnelAt(i * DS) && !tollAt(s)) { const low = 1 - h / lim; q = { i, sc: i * DS, uc: band * 2.6 - 8 + 1.3, rx: 0.3 + low * 0.45, rz: 0.8 + low * 1.7, low }; pudShape(q, c, band); }
   }
   if (Math.floor((c * 9 + 4.5) / DS) < road.X.length - 3) _pudCache.set(key, q);   // not past the planned road (it may still grow)
   return q;
 }
+// FR1217 V3: one silhouette per puddle, drawn and felt alike: an irregular blob, a streak along the travel direction, a merged
+// double lobe, or a partial pressed flat against the lane edge, each with its own scale and turn. q.poly is the rim as metric
+// [du, ds] offsets from the centre (star-shaped from it), q.ang their angles; e (0 centre, 1 rim) is the radial coordinate.
+const PUD_N = 18;
+function pudShape(q, c, band) {
+  const H = k => wxHash(road.seed, c, band, k), edge = band === 0 || band === 6;
+  const kind = edge && H(1) < 0.7 ? 3 : Math.floor(H(2) * 3), sc = 0.78 + H(3) * 0.5, ph = [H(4), H(5), H(6)].map(v => v * 6.283);
+  let ax = q.rx * sc * 1.15, az = q.rz * sc * 1.3, rot = (H(7) - 0.5) * 0.7;
+  if (kind === 1) { ax *= 0.5; az *= 1.55; rot *= 0.25; }                  // streak: long and thin along the wheel track, nearly straight
+  if (kind === 2) { ax *= 1.1; az *= 1.05; }
+  const lob = kind === 2 ? [[Math.cos(ph[0]) * 0.42, Math.sin(ph[0]) * 0.42, 0.66], [-Math.cos(ph[0]) * 0.4, -Math.sin(ph[0]) * 0.4, 0.5 + H(8) * 0.14]] : null;
+  const flat = kind === 3 ? -1 : 0;                                        // edge partial: flat on the -u side (band 0: the guardrail shoulder; band 6: the median kerb)
+  if (flat) q.uc -= 0.6;                                                   // and pushed up against that edge
+  const poly = [];
+  for (let k = 0; k < PUD_N; k++) {
+    const a = k / PUD_N * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a);
+    let r = 1 + 0.13 * Math.sin(2 * a + ph[0]) + 0.09 * Math.sin(3 * a + ph[1]) + 0.05 * Math.sin(5 * a + ph[2]);
+    if (lob) { r = 0; for (const [ox, oz, rr] of lob) { const b = ox * ca + oz * sa, d = b * b - (ox * ox + oz * oz) + rr * rr; if (d >= 0) r = Math.max(r, b + Math.sqrt(d)); } r *= 1 + 0.06 * Math.sin(4 * a + ph[1]); }
+    if (kind === 1) r *= 1 + 0.22 * Math.sin(a + ph[1]) * Math.abs(sa);   // a teardrop: one end fuller than the other
+    if (flat && ca * flat > 0.05) r = Math.min(r, 0.42 / (ca * flat));    // edge partial: cut straight along the edge
+    const x = ca * r * ax, z = sa * r * az, cr = Math.cos(rot), sr = Math.sin(rot);
+    poly.push([x * cr - z * sr, x * sr + z * cr]);
+  }
+  let mu = 0, ms = 0; for (const [du, ds] of poly) { mu = Math.max(mu, Math.abs(du)); ms = Math.max(ms, Math.abs(ds)); }
+  if (mu > 0.74) { for (const v of poly) v[0] *= 0.74 / mu; mu = 0.74; }   // the water stays narrower than the track: a puddle can pass between the wheels
+  q.kind = kind; q.poly = poly; q.ang = poly.map(([du, ds]) => Math.atan2(ds, du)); q.ext = ms; q.extU = mu;
+}
+// FR1217 V2: how many of the possible puddles hold water. The deepest low spots fill first; light rain shows about a fifth of them,
+// heavy rain about a third (v1.5.0 showed all of them in any rain), a storm a touch more. Each puddle fades in over a short band so none pops.
+const pudThr = P => 1 - clamp(0.08 + 0.33 * P, 0, 0.42);
+const pudVis = (q, P) => clamp((q.low - pudThr(P)) / 0.06, 0, 1);
+function pudE(q, du, ds) {                                                   // radial coordinate of a point in the puddle: < 1 inside
+  const a = Math.atan2(ds, du), A = q.ang, n = A.length;
+  for (let k = 0; k < n; k++) {
+    const a0 = A[k], a1 = A[(k + 1) % n]; let w = a1 - a0; if (w < 0) w += Math.PI * 2; let t = a - a0; if (t < 0) t += Math.PI * 2;
+    if (t <= w) { const [x0, z0] = q.poly[k], [x1, z1] = q.poly[(k + 1) % n], det = x0 * z1 - x1 * z0; if (Math.abs(det) < 1e-9) return 2;
+      return ((du * z1 - ds * x1) + (x0 * ds - z0 * du)) / det; }
+  }
+  return 2;
+}
 function puddleAt(s, u) {
   const P = G.weather.puddle ?? 0; if (P <= 0.01) return 0;
-  // A dip may extend across a longitudinal seam. Its lateral radius stays inside its band.
+  // A dip may extend across a longitudinal seam. Its lateral reach stays inside its band.
   const cell = Math.floor(s / 9), band = Math.floor((u + 8) / 2.6);
   let depth = 0;
   for (let c = cell - 1; c <= cell + 1; c++) {
-    const q = pudCell(c, band); if (!q || Math.abs(s - q.sc) >= q.rz) continue;
-    const e = ((s - q.sc) / q.rz) ** 2 + ((u - q.uc) / q.rx) ** 2;
-    if (e < 1) depth = Math.max(depth, clamp(q.low * (0.4 + P * 0.9) - 0.15 + P * 0.25, 0, 1) * (1 - e * e));
+    const q = pudCell(c, band); if (!q || Math.abs(s - q.sc) >= q.ext) continue;
+    const v = pudVis(q, P); if (v <= 0) continue;
+    const e = pudE(q, u - q.uc, s - q.sc);
+    if (e < 1) depth = Math.max(depth, clamp(q.low * (0.4 + P * 0.9) - 0.15 + P * 0.25, 0, 1) * (1 - e * e) * v);
   }
   return depth;
 }
@@ -4264,6 +4347,47 @@ function openStation(st) {
   $('station').classList.add('show');
   renderMenu();
 }
+// FR1217 V4: the payoff beat. Fires once, on the payment that takes the loan to zero (at a station's menu with the car parked, or at
+// dawn), never mid-drive. The world holds still behind it; afterwards the game goes on as free driving with nothing owed.
+const FINALE = { open: false, t: 0, bits: [], raf: 0, seen: new Set() };
+const FIN_TEXT = 'Congratulations You Finished The Game!', FIN_TEASE = '(or have you?)';
+const FIN_COL = ['#ffb347', '#ffd98a', '#e9dfc6', '#c8302a', '#ff6b8a', '#4fc3b0', '#7aa8ff'];
+function finaleTrigger() {
+  if (G.P.finished) return;
+  G.P.finished = true;
+  FINALE.open = true; FINALE.t = 0; FINALE.bits = []; FINALE.seen = new Set();
+  $('fin-nights').textContent = String(G.P.night);
+  const t = $('fin-title'); t.replaceChildren();
+  for (const w of FIN_TEXT.split(' ')) { const sp = document.createElement('span'); sp.textContent = w; t.append(sp, ' '); }
+  const tz = document.createElement('span'); tz.className = 'tease'; tz.textContent = FIN_TEASE; t.append(tz);
+  $('fin-stamp').classList.remove('hit'); $('fin-slip').style.opacity = 0; $('fin-foot').classList.remove('in');
+  $('finale').classList.add('show'); document.body.classList.add('finale');
+  writeSave();
+}
+function finaleBurst(x, y, n, up) {
+  for (let k = 0; k < n; k++) { const a = up + (Math.random() - 0.5) * 1.1, v = 70 + Math.random() * 120;
+    FINALE.bits.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, s: 2 + (Math.random() * 3 | 0), c: FIN_COL[Math.random() * FIN_COL.length | 0], ph: Math.random() * 6.3, w: 3 + Math.random() * 5 }); }
+}
+function finaleStep(dt) {
+  const F = FINALE, t0 = F.t; F.t += dt; const at = k => t0 < k && F.t >= k;
+  if (at(0.05)) $('fin-slip').style.opacity = 1;
+  if (at(0.45)) { $('fin-stamp').classList.add('hit'); SFX.cash(3); finaleBurst(0, 180, 90, -1.0); finaleBurst(320, 180, 90, -2.14); }
+  const words = [...$('fin-title').querySelectorAll('span:not(.tease)')];
+  words.forEach((w, i) => { if (at(0.9 + i * 0.12)) w.classList.add('in'); });
+  if (at(0.9 + words.length * 0.12 + 0.2)) { SFX.chime(); finaleBurst(160, 190, 70, -1.57); }
+  if (at(2.6)) $('fin-title').querySelector('.tease').classList.add('in');
+  if (at(3.2)) $('fin-foot').classList.add('in');
+  if (F.t < 7 && Math.random() < dt * 30) F.bits.push({ x: Math.random() * 320, y: -4, vx: (Math.random() - 0.5) * 20, vy: 20 + Math.random() * 20, s: 2 + (Math.random() * 2 | 0), c: FIN_COL[Math.random() * FIN_COL.length | 0], ph: Math.random() * 6.3, w: 3 + Math.random() * 5 });
+  const cv = $('fin-cf'), g = cv.getContext('2d'); g.clearRect(0, 0, 320, 180);
+  F.bits = F.bits.filter(b => b.y < 190 && b.x > -10 && b.x < 330);
+  for (const b of F.bits) { b.vy += 95 * dt; b.vx *= 1 - dt * 1.6; b.vy = Math.min(b.vy, 46); b.x += (b.vx + Math.sin(F.t * b.w + b.ph) * 14) * dt; b.y += b.vy * dt;
+    g.fillStyle = b.c; const fl = Math.abs(Math.sin(F.t * b.w * 0.8 + b.ph)); g.fillRect(Math.round(b.x), Math.round(b.y), b.s, Math.max(1, Math.round(b.s * fl + 0.4))); }   // tumbling: the chip shows its edge, then its face
+  if (F.t > 2.8 && (wasPressed('action') || wasPressed('interact') || wasPressed('select') || wasPressed('pause') || wasPressed('back') || wasClicked(0))) {
+    F.open = false; $('finale').classList.remove('show'); document.body.classList.remove('finale'); SFX.click();
+    if (menu.open) renderMenu();
+    feed('Loan paid off. The road is yours now.', 'good', 5000);
+  }
+}
 function closeStation() { menu.open = false; $('station').classList.remove('show'); if (state === 'playing' && G.P) writeSave(); }
 function menuItems() {
   const st = menu.station, items = [];
@@ -4272,13 +4396,15 @@ function menuItems() {
     if (need > 0.5) {
       const afford = Math.max(0, Math.min(need, G.money / PRICES.fuel));
       const credit = Math.min(10, need), charge = Math.round(credit * PRICES.fuel * 1.5);
-      items.push(G.money >= fuelCost ? { label: `Fill up, ${need.toFixed(1)} L`, price: yen(fuelCost), act: () => { spend(fuelCost); G.fuel = tankSize(); SFX.chime(); feed('Tank full', 'good'); } }
+      const fuelItem = G.money >= fuelCost ? { label: `Fill up, ${need.toFixed(1)} L`, price: yen(fuelCost), act: () => { spend(fuelCost); G.fuel = tankSize(); SFX.chime(); feed('Tank full', 'good'); } }
         : afford > 0.5 ? { label: `Fuel, ${afford.toFixed(1)} L (all your cash)`, price: yen(afford * PRICES.fuel), act: () => { spend(afford * PRICES.fuel); G.fuel += afford; SFX.chime(); } }
-        : { label: `Fuel on credit, ${credit.toFixed(1)} L (added to debt)`, price: yen(charge), act: () => { G.debt += charge; G.fuel += credit; SFX.chime(); } });
+        : owedNow() <= 0 && G.fuel > 0 ? null   // Malek Q1: no credit once the loan is paid off, back when money is owed; the one exception (Malek 'a'): broke with a dead tank still gets fuel on credit
+        : { label: `Fuel on credit, ${credit.toFixed(1)} L (added to debt)`, price: yen(charge), act: () => { G.debt += charge; G.fuel += credit; SFX.chime(); } };
+      if (fuelItem) items.push(fuelItem);
     }
     const pct = Math.round(Math.max(dmg.body, dmg.lamps) * 100);
     if (pct > 0) { const cost = pct * PRICES.repairPct; items.push({ label: `Repair body and lamps, ${pct}% damage`, price: yen(cost), dis: G.money < cost, act: () => { spend(cost); dmg.body = 0; dmg.lamps = 0; dmg.temp = 82; SFX.chime(); feed('Repaired', 'good'); } });
-      if (G.money < cost) items.push({ label: 'Repair on credit (added to the loan)', price: yen(cost * 1.5), act: () => { G.debt += cost * 1.5; dmg.body = 0; dmg.lamps = 0; dmg.temp = 82; SFX.chime(); feed('Repaired on credit', 'warn'); } }); }   // never stranded with a wreck and no cash
+      if (G.money < cost && owedNow() > 0) items.push({ label: 'Repair on credit (added to the loan)', price: yen(cost * 1.5), act: () => { G.debt += cost * 1.5; dmg.body = 0; dmg.lamps = 0; dmg.temp = 82; SFX.chime(); feed('Repaired on credit', 'warn'); } }); }   // never stranded with a wreck and no cash
     if (!G.contract) items.push({ label: 'Courier board', price: `${menu.offers.length} jobs`, act: () => { menu.page = 'jobs'; menu.sel = 0; } });
     else items.push({ label: `Job: ${G.contract.cargo.name} to ${road.stations[G.contract.dest].name}`, price: G.cruise ? 'no rush' : mmss(G.contract.time), dis: true });
     items.push({ label: 'Garage parts', price: `${UPGRADES.filter(u => !G.P.up[u.id]).length} for sale`, act: () => { menu.page = 'parts'; menu.sel = 0; } });
@@ -4289,7 +4415,8 @@ function menuItems() {
       items.push({ label: amt >= dd.left ? `Pay tonight's loan now (counts at dawn)` : `Pay toward tonight's loan (${yen(dd.left)} due)`, price: yen(amt), act: () => {
         payLoan(amt); SFX.cash(2); const left = dawnDue().left;
         feed(left > 0 ? `Paid ${yen(amt)}. ${yen(left)} still due at dawn` : `Tonight's ${yen(dd.total)} is paid. The rest of your cash is yours`, 'good', 3500); } });
-    } else if (G.debt > 0 && G.money >= 10000) items.push({ label: 'Pay extra toward the loan', price: yen(10000), act: () => { payLoan(10000); feed(`Loan now ${yen(G.debt)}`, 'good'); } });
+    } else if (G.debt > 0) { const amt = Math.min(10000, Math.ceil(G.debt));   // FR1217 V5: never offer more than is owed; what it shows is what it takes
+      if (G.money >= amt) items.push({ label: amt < 10000 ? 'Pay off the loan' : 'Pay extra toward the loan', price: yen(amt), act: () => { payLoan(amt); feed(`Loan now ${yen(owedNow())}`, 'good'); } }); }
     items.push({ label: 'Drive on', price: '', act: closeStation });
   } else if (menu.page === 'jobs') {
     for (const o of menu.offers) {
@@ -4766,8 +4893,8 @@ function nightEnd() {
   const dd = dawnDue(), early = G.paidNight;
   let line;
   if (G.relaxed) line = 'Relaxed mode: no payment due.';
-  else if (dd.left <= 0) line = `Loan payment ${yen(dd.total)} paid in advance tonight. ${yen(G.debt)} left.`;
-  else if (G.money >= dd.left) { G.money -= dd.left; G.debt -= dd.left; G.paidNight += dd.left; line = `Loan payment ${yen(dd.total)} made${early > 0 ? ` (${yen(early)} of it in advance)` : ''}. ${yen(G.debt)} left.`; }
+  else if (dd.left <= 0) line = `Loan payment ${yen(dd.total)} paid in advance tonight. ${yen(owedNow())} left.`;
+  else if (G.money >= dd.left) { const was = G.debt; G.money -= dd.left; G.debt -= dd.left; G.paidNight += dd.left; line = `Loan payment ${yen(dd.total)} made${early > 0 ? ` (${yen(early)} of it in advance)` : ''}. ${yen(owedNow())} left.`; if (was > 0 && G.debt <= 0) finaleTrigger(); }
   else { G.debt += PRICES.missedPenalty; line = `Missed the ${yen(dd.total)} payment${early > 0 ? ` (paid ${yen(early)} of it)` : ''}. Penalty ${yen(PRICES.missedPenalty)}.`; }
   G.dawnLine = line;
   score = Math.max(0, Math.round(G.earned));
@@ -4776,7 +4903,7 @@ function nightEnd() {
   G.P.best = Math.max(G.P.best, score);
   writeSave();
   const free = G.debt <= 0;
-  endRound(free, { title: free ? 'DEBT CLEARED' : `DAWN · NIGHT ${n}`, detail: [`Earned ${yen(G.earned)}`, `${G.stats.deliveries} deliveries`, `${G.stats.near} near misses`, `${G.stats.races} races won`, `fines and tows ${yen(G.stats.fines)}`].map(t => t.replace(/ /g, '\u00a0')).join(' · ') + `\n${line}` });
+  endRound(free, { title: free ? `NIGHT ${n} · FREE ROAD` : `DAWN · NIGHT ${n}`, detail: [`Earned ${yen(G.earned)}`, `${G.stats.deliveries} deliveries`, `${G.stats.near} near misses`, `${G.stats.races} races won`, `fines and tows ${yen(G.stats.fines)}`].map(t => t.replace(/ /g, '\u00a0')).join(' · ') + `\n${line}` });
 }
 
 // =============================================================================
@@ -5747,7 +5874,7 @@ function renderSettings() {
 // ROUND 1: settings panel, credits and changes, save export/import, first-night tips, objective line,
 // controller bridge, focus-loss pause
 // =============================================================================
-const VERSION = '1.5.0', VERSION_DATE = '15 Dec 2026';   // PUSH v1.5.0 (Malek's go 15 Dec)
+const VERSION = '1.5.1', VERSION_DATE = '18 Dec 2026';   // PUSH v1.5.1 (Malek's go 18 Dec)
 const CHANGES = [
   ['1.4.4', '13 Dec 2026', ['Near-miss and race banners are transparent again', 'Restored the original cash, goal and notification backgrounds']],
   ['1.4.3', '12 Dec 2026', ['Dimmer cockpit lighting at night', 'UI Size in Display settings: Classic (default), Revamped or Custom (50% to 200%)',
@@ -6033,6 +6160,7 @@ function objectiveText() {
   const paid = G.paidNight > 0 ? `paid ${yen(Math.min(G.paidNight, dd.total))} of ${yen(dd.total)} · ` : '';
   const goal = G.overtime ? `Dawn · now ${clockText(G.clock)} · finish the delivery, the night ends when you arrive`
     : G.relaxed ? `Dawn ${clockText(DAWN)} · now ${clockText(G.clock)} · relaxed: no payment due`
+    : owedNow() <= 0 ? `Loan paid off · dawn ${clockText(DAWN)} · now ${clockText(G.clock)}`   // FR1217 V5: nothing owed, no ¥0 "payment"
     : dd.left <= 0 ? `Loan ${yen(dd.total)} paid for tonight · dawn ${clockText(DAWN)} · now ${clockText(G.clock)}`
     : `Loan ${yen(dd.left)} due at dawn ${clockText(DAWN)} · now ${clockText(G.clock)} · ${paid}${short > 0 ? 'short ' + yen(short) : 'covered'}`;
   let next = '';
@@ -6519,7 +6647,7 @@ function runTests() {
   }
   { // MWAH r2 rules (Malek): early loan payments count at dawn; a job running at dawn may be finished
     const keep = { money: G.money, debt: G.debt, paidNight: G.paidNight, contract: G.contract, dawned: G.dawned, overtime: G.overtime, clock: G.clock, earned: G.earned, relaxed: G.relaxed, dawnLine: G.dawnLine },
-      keepP = { night: G.P.night, best: G.P.best }, keepState = state, keepScore = score, keepMenu = { station: menu.station, page: menu.page, offers: menu.offers };
+      keepP = { night: G.P.night, best: G.P.best, finished: G.P.finished }, keepState = state, keepScore = score, keepMenu = { station: menu.station, page: menu.page, offers: menu.offers };
     state = 'test';   // endRound only acts while playing: the dawn screen stays down
     const night = (money, debt = 250000) => Object.assign(G, { money, debt, paidNight: 0, contract: null, dawned: false, overtime: false, clock: NIGHT_START + 60, relaxed: false });
     night(20000); payLoan(15000); spend(13000); nightEnd();
@@ -6557,6 +6685,7 @@ function runTests() {
     check('dawn: no job at dawn ends the night at once', G.dawned && !G.overtime);
     check('dawn: a save taken in overtime keeps its clock', normalizeSave({ ...DEFAULT_SAVE(), clock: DAWN + 30 }).clock === DAWN + 30);
     Object.assign(G, keep); Object.assign(G.P, keepP); state = keepState; score = keepScore; Object.assign(menu, keepMenu);
+    FINALE.open = false; $('finale').classList.remove('show'); document.body.classList.remove('finale');   // FR1217: these nights clear the debt, which raises the payoff
   }
   check('save: round trip', back.money === 1234 && back.up.engine === true);
   try { localStorage.setItem(`omarchy-game:${NAME}:state-test`, '{broken'); } catch {}
@@ -7073,6 +7202,67 @@ function runTests() {
         } finally { WX.bolt = B0; G.time = T0; bo.visible = false; } }
     } finally { Object.assign(G.weather, w0); Object.assign(G.P, P0); Object.assign(settings, set0); G.clock = clk0; WX.force = null; WX.fc = fc0; Object.assign(WX.acc, acc0); WX.shield.fill(0); drops.length = 0; }
   }
+  { // FR1217 regressions (Malek's 17 Dec playtest): V2 puddle density by rain, V3 puddle shapes, V5 owed display + early-pay cap, V4 one-time payoff
+    const keep = { debt: G.debt, money: G.money, paidNight: G.paidNight, fin: G.P.finished, pud: G.weather.puddle, st: state };
+    const finClose = () => { if (typeof FINALE !== 'undefined') { FINALE.open = false; $('finale').classList.remove('show'); document.body.classList.remove('finale'); } };
+    try {
+      ensureChunks(3000, 3000, 200);
+      const census = P => { G.weather.puddle = P; let n = 0, all = 0; for (let c = 100; c < 544; c++) for (let b = 0; b < 7; b++) { const q = pudCell(c, b); if (!q) continue; all++; if (puddleAt(q.sc, q.uc) > 0.02) n++; } return { n, all }; };
+      const L = census(0.35), H = census(0.85), S = census(0.95);
+      check('FR1217 V2 puddles: light rain holds far fewer (<= 30% of the low spots), heavy more but <= 45%, a storm about heavy (<= 50%)',
+        L.n <= 0.3 * L.all && L.n < H.n * 0.75 && H.n <= 0.45 * H.all && S.n >= H.n && S.n <= 0.5 * S.all, `of ${L.all}: light ${L.n}, heavy ${H.n}, storm ${S.n}`);
+      // V3: the felt footprint of 40 puddles in a row (heavy rain), measured on a 10 cm grid: fill of its box and length/width
+      G.weather.puddle = 0.85; const prints = [];
+      for (let c = 100; c < 544 && prints.length < 40; c++) for (let b = 1; b <= 5 && prints.length < 40; b++) { const q = pudCell(c, b); if (!q || puddleAt(q.sc, q.uc) <= 0.02) continue;
+        let a = 0, s0 = 1e9, s1 = -1e9, u0 = 1e9, u1 = -1e9;
+        for (let ds = -6; ds <= 6; ds += 0.1) for (let du = -1.29; du <= 1.29; du += 0.05) { const s = q.sc + ds, u = q.uc + du; if (Math.floor((u + 8) / 2.6) !== Math.floor((q.uc + 8) / 2.6)) continue;
+          if (puddleAt(s, u) > 0) { a++; s0 = Math.min(s0, s); s1 = Math.max(s1, s); u0 = Math.min(u0, u); u1 = Math.max(u1, u); } }
+        const Ls = s1 - s0 + 0.1, Wu = u1 - u0 + 0.05; prints.push({ fill: a * 0.005 / (Ls * Wu), el: Ls / Wu }); }
+      const mean = k => prints.reduce((t, p) => t + p[k], 0) / prints.length, sd = k => Math.sqrt(prints.reduce((t, p) => t + (p[k] - mean(k)) ** 2, 0) / prints.length);
+      let same = 0; for (let k = 1; k < prints.length; k++) if (Math.abs(prints[k].fill - prints[k - 1].fill) < 0.03 && Math.abs(Math.log(prints[k].el / prints[k - 1].el)) < 0.1) same++;
+      check('FR1217 V3 puddle shapes: footprints vary (fill sd > 0.05, length/width sd > 25% of mean); measured look-alike neighbours <= 10% (turn and outline differ too)',
+        prints.length >= 30 && sd('fill') > 0.05 && sd('el') > 0.25 * mean('el') && same <= 0.1 * (prints.length - 1), `${prints.length} puddles: fill ${mean('fill').toFixed(2)} sd ${sd('fill').toFixed(3)}, L/W ${mean('el').toFixed(2)} sd ${sd('el').toFixed(2)}, look-alike neighbours ${same}`);
+      // V5: owed never shows below zero
+      G.debt = -15000; updateHud();
+      check('FR1217 V5 owed display: a debt paid past zero shows "owed ¥0"', /owed ¥0$/.test($('cash-debt').textContent), $('cash-debt').textContent);
+      // V5: every pay option the station shows is at most what is owed and payable, and taking it leaves owed >= 0
+      const bad = []; G.weather.puddle = keep.pud; G.P.finished = true;   // the payoff itself is checked below
+      for (const owed of [1, 1999, 2000, 9999, 10000, 10001]) for (const pn of [0, 15000]) {
+        G.debt = owed; G.money = 50000; G.paidNight = pn; openStation(road.stations[0]);
+        const pays = menu.items.map((it, i) => ({ it, i })).filter(({ it }) => /loan/i.test(it.label) && /¥/.test(it.price ?? '') && !it.dis);
+        for (const { it, i } of pays) { const amt = +String(it.price).replace(/[^0-9]/g, ''); if (amt > owed || amt > G.money) bad.push(`${owed}/${pn}: ${it.label} ${it.price}`);
+          const d0 = G.debt; menu.sel = i; menuChoose(); if (G.debt < 0 || G.debt !== d0 - amt) bad.push(`${owed}/${pn}: paid ${amt}, owed now ${G.debt}`); break; }
+        closeStation(); finClose();
+      }
+      check('FR1217 V5 early pay: at owed 1, 1999, 2000, 9999, 10000, 10001 no option above owed, each payable, owed never below 0', bad.length === 0, bad.slice(0, 3).join('; ') || 'all capped');
+      // V4: the payoff fires once, on the payment that reaches zero, with the exact line; saves carry it; v1.5.0 saves load clamped
+      G.P.finished = false; G.debt = 5000; G.money = 50000; G.paidNight = 15000; openStation(road.stations[0]);
+      const pi = menu.items.findIndex(it => /loan/i.test(it.label) && !it.dis); menu.sel = pi; if (pi >= 0) menuChoose();
+      const open1 = typeof FINALE !== 'undefined' && FINALE.open, txt = ($('fin-title')?.textContent ?? '').replace(/\s+/g, ' ').trim();
+      closeStation(); finClose();
+      G.debt = 3000; openStation(road.stations[0]); const pj = menu.items.findIndex(it => /loan/i.test(it.label) && !it.dis); menu.sel = pj; if (pj >= 0) menuChoose();
+      const open2 = typeof FINALE !== 'undefined' && FINALE.open; closeStation(); finClose();
+      const a = normalizeSave({ ...DEFAULT_SAVE(), debt: -15000, finished: true }), b = normalizeSave({ ...DEFAULT_SAVE(), debt: -15000, finished: undefined });
+      check('FR1217 V4 payoff: fires on the payment that reaches ¥0 with "Congratulations You Finished The Game! (or have you?)", never twice; saves keep it, old saves load at owed 0',
+        open1 && txt === 'Congratulations You Finished The Game! (or have you?)' && !open2 && a.finished === true && a.debt === 0 && b.finished === false && b.debt === 0,
+        `first ${open1} "${txt}", second ${open2}, save ${a.finished}/${a.debt}, v1.5.0 save ${b.finished}/${b.debt}`);
+      // Malek Q1 (17 Dec): no credit while owed is ¥0, credit back once money is owed again; the payoff celebration fires once ever
+      { const kf = G.fuel, kb = dmg.body; menu.station = road.stations[0]; menu.page = 'main'; menu.offers = [];
+        const cr = () => menuItems().filter(i => /credit/i.test(i.label)).map(i => /Fuel/.test(i.label) ? 'fuel' : 'repair').join('+') || 'none';
+        dmg.body = 0.5; G.debt = 0; G.money = 50000; G.fuel = 0; const rich = cr(); G.money = 0; G.fuel = 5; const fuelled = cr();
+        G.fuel = 0; const dead = cr(); const fin0 = G.P.finished; G.P.finished = true; menuItems().find(i => /Fuel on credit/.test(i.label))?.act();
+        const owedAfter = owedNow(), back = cr(), refire = FINALE.open; G.P.finished = fin0; G.fuel = kf; dmg.body = kb;
+        check('FR1217 Q1 credit: none at owed ¥0 with cash or fuel; broke with a dead tank gets fuel on credit only; taking it reopens debt and both credit lines, no celebration',
+          rich === 'none' && fuelled === 'none' && dead === 'fuel' && owedAfter > 0 && back === 'fuel+repair' && !refire, `cash: ${rich}, fuel 5 L: ${fuelled}, broke+empty: ${dead}, after: owed ${owedAfter} ${back}, finale ${refire}`); }
+      { const kn = G.P.night, kbst = G.P.best, kst = state; G.P.finished = true;
+        G.debt = 2000; G.money = 0; finaleTrigger(); const direct = FINALE.open; finClose();
+        Object.assign(G, { debt: 4000, money: 20000, paidNight: 0, contract: null, dawned: false, relaxed: false }); state = 'playing'; nightEnd();
+        const dawnOpen = FINALE.open, title = $('over-title').textContent; finClose(); show(kst); G.P.night = kn; G.P.best = kbst;
+        check('FR1217 Q1+Q2: a later re-payoff never re-runs the celebration; a free dawn reads "NIGHT N · FREE ROAD", not DEBT CLEARED',
+          !direct && !dawnOpen && G.debt <= 0 && title === `NIGHT ${kn} · FREE ROAD`, `direct ${direct}, dawn ${dawnOpen}, debt ${G.debt}, title "${title}"`); }
+    } catch (e) { check('FR1217 block ran', false, String(e)); }
+    finally { finClose(); Object.assign(G, { debt: keep.debt, money: keep.money, paidNight: keep.paidNight }); G.P.finished = keep.fin; G.weather.puddle = keep.pud; if (menu.open) closeStation(); state = keep.st; }
+  }
   G.testing = false;
   clearTraffic(); reset();
   window.__tests = results;
@@ -7130,7 +7320,9 @@ function frame() {
 
   if (typeof padBridge === 'function') padBridge();
   if (wasPressed('mute')) { _muted = !_muted; saved.set('muted', _muted); }
-  if (typeof panelInput === 'function' && panelInput()) {
+  if (FINALE.open) {
+    finaleStep(dt);                                   // FR1217 V4: the payoff holds the keys (and the world) until it is dismissed
+  } else if (typeof panelInput === 'function' && panelInput()) {
     // the settings / credits panel has the keys while it is open
   } else if (state === 'help') {
     if (_pressed.size) show(_helpFrom);

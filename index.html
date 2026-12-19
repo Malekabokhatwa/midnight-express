@@ -90,6 +90,9 @@
   #prompt kbd { background: #f4f3ec; color: #12402a; box-shadow: 0 2px 0 #0b2d1d; }
   body.chase #prompt { bottom: 6%; } body.chase #feed { bottom: 13%; }   /* chase cam: under the car, not over it */
   #prompt.show { display: block; }
+  /* Two chase lines below the car. The prompt is one line, capped by --hud-fit at 0.8x per 360px. */
+  body.chase #fcsub.show ~ #prompt.show { bottom: 1.5%; }
+  body.chase #fcsub.show:has(~ #prompt.show) { bottom: 9%; max-width: 72%; }
   #race { position: absolute; top: 64px; left: 50%; transform: translateX(-50%); width: 360px; display: none; text-align: center; font-size: 14px; color: #ffd9a0; text-shadow: 0 1px 2px #000; }
   #race.show { display: block; }
   #race .track { position: relative; height: 6px; background: rgba(255,255,255,0.15); margin-top: 6px; }
@@ -240,6 +243,7 @@
   #job-cargo { font-size: 15px; }
   #teach { top: 21%; right: 10px; width: 31%; padding: 5px 8px; line-height: 1.16; font-size: 13px; }
   #prompt { bottom: 45.5%; padding-block: 3px; }
+  body:not(.chase) #prompt.wrap { box-sizing: border-box; width: 34%; white-space: normal; text-wrap: balance; text-align: center; }
   /* FIX1-3: transient notices (job, radio and weather reports, toll, near miss, race) stack in the right column under the cash and
      the tutorial card, newest on top. The rear-view mirror and the road ahead stay clear; the column stops above the dash figure. */
   #hud2 #rightcol { position: absolute; top: 8px; right: 10px; width: 31%; display: flex; flex-direction: column; align-items: flex-end; gap: 5px;
@@ -3593,7 +3597,7 @@ function normalizeSave(raw) {
   return {
     v: SAVE_V, seed: num(raw.seed, 1, 1e9, d.seed) | 0, money: num(raw.money, -1e7, 1e8, d.money), debt: num(raw.debt, 0, 1e8, d.debt),
     night: num(raw.night, 1, 9999, 1) | 0, rep: num(raw.rep, 0, 99, 0), up: raw.up && typeof raw.up === 'object' ? Object.fromEntries(UPGRADES.filter(u => raw.up[u.id] === true).map(u => [u.id, true])) : {},
-    tape: raw.tape === true, finished: raw.finished === true, odo: num(raw.odo, 0, 999999, d.odo), visited: Array.isArray(raw.visited) ? raw.visited.filter(n => Number.isInteger(n) && n >= 0).slice(0, 999) : [0],
+    tape: raw.tape === true, finished: raw.finished === true || (raw.finished === undefined && Number.isFinite(raw.debt) && raw.debt <= 0), odo: num(raw.odo, 0, 999999, d.odo), visited: Array.isArray(raw.visited) ? raw.visited.filter(n => Number.isInteger(n) && n >= 0).slice(0, 999) : [0],
     fuel: num(raw.fuel, 0, 60, d.fuel), body: num(raw.body, 0, 1, 0), lamps: num(raw.lamps, 0, 1, 0), station: num(raw.station, 0, 9999, 0) | 0,
     best: num(raw.best, 0, 1e9, 0), deliveries: num(raw.deliveries, 0, 1e6, 0) | 0, races: num(raw.races, 0, 1e6, 0) | 0, seenTutorial: raw.seenTutorial === true, heardUnknown: num(raw.heardUnknown, 0, 99, 0) | 0,
     pos: raw.pos && raw.pos.s <= 72000000 && [raw.pos.s, raw.pos.u, raw.pos.yaw].every(v => typeof v === 'number' && isFinite(v)) ? { s: Math.max(30, raw.pos.s), u: clamp(raw.pos.u, -38, 6), yaw: raw.pos.yaw } : null,
@@ -3627,7 +3631,7 @@ function tankSize() { return SPEC.tank + (G.P.up.tank ? 15 : 0); }
 // HUD: small diegetic-feeling overlays in HTML. Text over the canvas stays sharp.
 // =============================================================================
 const feedQ = [];
-function feed(text, kind = '', ms = 2600) {
+function feed(text, kind = '', ms = 2600, eligible = null) {
   // R5-R8 visual: a notice's time runs only while the player can see it (hudKeepOut ticks it), so one the column has no room for
   // waits instead of expiring unseen. Delivery rules (R6-R8, Astra verify 6/7/9):
   // - four tiers by what the player must act on: 3 the weather advisory (a '98.2 Express:' report, the latest only: newer weather
@@ -3648,6 +3652,7 @@ function feed(text, kind = '', ms = 2600) {
   if (tier === 0 || tier === 3) for (const e of [...box.children]) if (e._out && e._pri === tier) e.remove();   // R10: an outgoing name or weather report leaves at once when a new one comes   // the dial moved on: no outgoing name stays legible
   const same = live.find(e => e.textContent === text) ?? (tier === 0 || tier === 3 ? live.find(e => e._pri === tier) : null);
   if (same) {
+    same._eligible = eligible;
     const blocked = live.some(e => !e._seen && e._pri > same._pri);
     if (same.textContent !== text) {
       same.textContent = text; same.className = 'feed ' + kind + (same.classList.contains('clip') ? ' clip' : '');
@@ -3658,6 +3663,7 @@ function feed(text, kind = '', ms = 2600) {
     return;
   }
   const el = document.createElement('div'); el.className = 'feed ' + kind; el.textContent = text;
+  el._eligible = eligible; el._posted = G.time;
   el._left = el._left0 = left; el._ext = 0; el._pri = tier; if (tier === 3) el._wait = ADV_WAIT;
   box.insertBefore(el, live.find(e => !e._seen && e._pri < tier) ?? null);
   while (box.children.length > 8) { const k = [...box.children], v = [[0, false], [1, false], [0, true], [1, true]].map(([t, r]) => k.find(e => e._pri === t && !!e._seen === r)).find(Boolean); if (!v) break; v.remove(); }
@@ -3687,9 +3693,21 @@ function koRect(obj, flat) {
   }
   return { x0, x1, y0, y1 };
 }
+// Keep the feed anchored. Wrap only a cockpit prompt that would cover a notice.
+function fitPrompt() {
+  const p = $('prompt');
+  p.classList.remove('wrap');
+  if (G.cam !== 'cockpit' || !p.classList.contains('show')) return;
+  const r = p.getBoundingClientRect();
+  for (const e of [$('teach'), $('goal'), ...$('feed').children]) {
+    if (e.classList.contains('clip')) continue;
+    const b = e.getBoundingClientRect();
+    if (b.left < r.right && b.right > r.left && b.top < r.bottom && b.bottom > r.top) { p.classList.add('wrap'); break; }
+  }
+}
 function hudKeepOut() {
   const cockpit = G.cam === 'cockpit', col = $('rightcol'), sub = $('fcsub');
-  const key = [cockpit, $('hud2').classList.contains('show'), innerWidth, innerHeight, settings.uiMode, settings.uiCustom, sub.textContent, sub.classList.contains('show')].join('|');
+  const key = [cockpit, $('hud2').classList.contains('show'), innerWidth, innerHeight, settings.uiMode, settings.uiCustom, sub.textContent, sub.classList.contains('show'), !cockpit && $('prompt').classList.contains('show')].join('|');
   let fresh = false;
   if (cockpit && (key !== _ko.key || Math.abs(G.time - _ko.t) > 0.25)) {
     COCK.camera.updateMatrixWorld(true); fresh = true;
@@ -3731,6 +3749,10 @@ function hudKeepOut() {
   }
   // overflow: anything in the column past its bottom hides whole
   const box = $('feed'), tk = $('teach');   // CHANGELOG ROUND: the near-miss banner left the column (middle strip), so it no longer takes column room or holds the queue
+  // Discard stale prompts before layout. Only unread reports age out, on the simulation clock.
+  for (const e of [...box.children]) {
+    if ((e._eligible && !e._eligible()) || (e._pri === 2 && !e._seen && G.time - e._posted >= 30)) e.remove();
+  }
   const clip = () => { const lim = col.getBoundingClientRect().bottom + 0.5; for (const el of [$('race'), ...box.children]) { el.classList.remove('clip'); if (el.getBoundingClientRect().bottom > lim) el.classList.add('clip'); } };   // R10: measured on the layout as it is now, after any tip change
   clip();
   // R10: the tip comes back only when every line it stepped aside for has been read
@@ -3751,7 +3773,11 @@ function hudKeepOut() {
   }
   // R10: a line already partly read never strands under the tip (tips restored mid-read, the tip returning after a report while a
   // warning or receipt is on screen): the tip steps aside until it and every line read meanwhile are done
-  if (state === 'playing' && tk.classList.contains('show') && !tk.classList.contains('yield') && [...box.children].some(e => e._seen && !e._out && e.classList.contains('clip'))) yieldTip();
+  if (state === 'playing' && tk.classList.contains('show') && !tk.classList.contains('yield')) {
+    // Also yield when the first live notice cannot start its read under the race bar.
+    const lines = [...box.children].filter(e => !e._out);
+    if (lines.some((e, i) => (i === 0 || e._seen) && e.classList.contains('clip'))) yieldTip();
+  }
   // R5: notice timers tick only while shown whole (not clipped, not hidden by a screen) and the game runs; hidden ones queue
   const now = performance.now(), dt = Math.min(0.2, (now - (_ko.ft ?? now)) / 1000); _ko.ft = now;
   if (adv) adv._wait -= dt;
@@ -3794,7 +3820,7 @@ function updateHud() {
     $('race-label').textContent = `${r.name} · ${Math.max(0, (r.finish - car.s) / 1000).toFixed(2)} km`;
   }
   $('heat').className = 'heat h' + Math.ceil(G.heat);
-  hudKeepOut();   // R3 entry frame: last, after the slip, combo and race boxes have shown or hidden in this same update
+  hudKeepOut(); fitPrompt();   // R3 entry frame: last, after the slip, combo and race boxes have shown or hidden in this same update
 }
 
 // =============================================================================
@@ -3842,7 +3868,13 @@ function earn(v, why) {
 // MWAH r2 (Malek): loan money paid at a service area during the night counts toward tonight's dawn payment,
 // so spending the wallet below the due afterwards cannot undo it. dawnDue(): tonight's total and what is still open.
 function dawnDue() { const total = Math.min(G.debt + G.paidNight, PRICES.dawnPayment); return { total, left: Math.max(0, total - G.paidNight) }; }
-function payLoan(v) { const was = G.debt; G.money -= v; G.debt -= v; G.paidNight += v; popCash(-v); if (was > 0 && G.debt <= 0) finaleTrigger(); }
+function payLoan(requested, dawn = false) {
+  const v = Math.min(requested, G.debt);
+  if (!(v > 0)) return;
+  G.money -= v; G.debt -= v; G.paidNight += v;
+  if (!dawn) popCash(-v);
+  if (G.debt === 0) finaleTrigger();
+}
 const owedNow = () => Math.max(0, Math.round(G.debt));   // FR1217 V5: what the player is shown as owed
 function spend(v, why) { G.money -= v; popCash(-v); if (why) feed(`${why}  −${yen(v)}`, 'bad receipt'); }
 function popCash(v) { const el = $('cash-money'); el.classList.remove('pop', 'popneg'); void el.offsetWidth; el.classList.add(v >= 0 ? 'pop' : 'popneg'); }
@@ -4686,7 +4718,7 @@ function update(dt) {
   const heat = G.relaxed ? 0 : Math.max(0, (G.weather.temp ?? 12) - 24) * (car.rpm > 5500 ? 2.2 : 1) * (1.25 - Math.min(1, speed / 30) * 0.5);   // heatwave: less cooling margin, worst at high revs or crawling
   const tTarget = 82 + Math.max(0, dmg.body - 0.5) * 130 + (car.rpm > 6500 ? 8 : 0) + heat;
   dmg.temp += (tTarget - dmg.temp) * dt * 0.05;
-  if (dmg.temp > 112 && !G.hotWarned) { G.hotWarned = true; feed('Engine overheating, losing power. A service area can repair it.', 'bad', 4500); }
+  if (dmg.temp > 112 && !G.hotWarned) { G.hotWarned = true; feed('Engine overheating, losing power. A service area can repair it.', 'bad', 4500, () => G.hotWarned); }
   if (dmg.temp < 104) G.hotWarned = false;
   G.clock += dt / REAL_SEC_PER_MIN;
   // near misses: the moment you pass a car, measure the gap
@@ -4757,7 +4789,7 @@ function update(dt) {
 function dawnCheck() {
   if (G.clock < DAWN || G.dawned) return;
   if (G.contract && G.clock < DAWN + OVERTIME_MAX) {
-    if (!G.overtime) { G.overtime = true; feed(`Dawn. Finish the delivery to ${road.stations[G.contract.dest].name} SA: the night ends when you arrive.`, 'warn', 6000); }
+    if (!G.overtime) { G.overtime = true; feed(`Dawn. Finish the delivery to ${road.stations[G.contract.dest].name} SA: the night ends when you arrive.`, 'warn', 6000, () => !!G.contract && G.overtime); }
   } else nightEnd();
 }
 // Fuel burns in every mode. Relaxed and cruise burn half as fast (and tow for free), so the gauge always means
@@ -4766,8 +4798,8 @@ function burnFuel(ds, throttle, dt) {
   if (!car.engineOn) return;
   const before = G.fuel, low = tankSize() * 0.15;
   G.fuel = Math.max(0, G.fuel - (ds * (0.0012 + throttle * 0.0022) + dt * 0.0006) * (G.relaxed ? 0.5 : 1));
-  if (before >= low && G.fuel < low) { const nx = road.stations.find(x => stationGeo(x).mid > car.s); feed(`Fuel low, ${G.fuel.toFixed(1)} L.${nx ? ` ${nx.name} SA in ${((stationGeo(nx).mid - car.s) / 1000).toFixed(1)} km` : ''}`, 'warn', 4500); }
-  if (G.fuel <= 0) { car.engineOn = false; feed(`Engine coughs and dies. Out of fuel. Hold E for a tow${G.relaxed ? ' (free in relaxed)' : ''}.`, 'bad', 5000); }
+  if (before >= low && G.fuel < low) { const nx = road.stations.find(x => stationGeo(x).mid > car.s); feed(`Fuel low, ${G.fuel.toFixed(1)} L.${nx ? ` ${nx.name} SA in ${((stationGeo(nx).mid - car.s) / 1000).toFixed(1)} km` : ''}`, 'warn', 4500, () => G.fuel > 0 && G.fuel < low); }
+  if (G.fuel <= 0) { car.engineOn = false; feed(`Engine coughs and dies. Out of fuel. Hold E for a tow${G.relaxed ? ' (free in relaxed)' : ''}.`, 'bad', 5000, () => G.fuel <= 0); }
 }
 function tow() {
   G.towHold = 0;
@@ -4809,7 +4841,7 @@ function stepPolice(dt, speed) {
 function startPursuit(cop) {
   cop.pursuing = true; cop.parked = false; cop.special = true; cop.keep = true; cop.want = 50;
   G.pursuer = cop; G.bustT = 0; G.loseT = 0;
-  feed('Police in pursuit. Lose them, or pull over.', 'bad', 3500);
+  feed('Police in pursuit. Lose them, or pull over.', 'bad', 3500, () => G.pursuer === cop);
 }
 function endPursuit(escaped) {
   const p = G.pursuer; if (!p) return;
@@ -4851,11 +4883,11 @@ function stepRival(dt, speed) {
   if (t.rivalState === 'stalk') {
     if (Math.abs(t.s - car.s) < 14) {
       G.rivalT += dt;
-      if (!t.asked) { t.asked = true; feed(`${t.name} flashes headlights. F to flash back and race 3 km.`, 'info', 5000); SFX.honk(0.6); }
+      if (!t.asked) { t.asked = true; feed(`${t.name} flashes headlights. F to flash back and race 3 km.`, 'info', 5000, () => G.rival === t && t.rivalState === 'stalk' && Math.abs(t.s - car.s) < 14); SFX.honk(0.6); }
       if (G.flashT > G.time - 0.6 && G.flashT > t.spawnTime) {
         G.race = { car: t, name: t.name, finish: car.s + 3000, len: 3000 };
-        t.rivalState = 'race'; for (const e of $('feed').children) if (!e._out && e.textContent === `${t.name} flashes headlights. F to flash back and race 3 km.`) { e._out = true; e._fade = e._seen ? 0.6 : 0; e.classList.add('out'); }   // R9: the invite is answered
-        feed(`Race: first past the 3 km mark.`, 'good', 2600); SFX.cash(1);
+        t.rivalState = 'race';
+        feed(`Race: first past the 3 km mark.`, 'good', 2600, () => G.race?.car === t); SFX.cash(1);
       }
     }
     if (G.rivalT > 8 || (G.time - t.spawnTime > 40)) { t.rivalState = 'leave'; G.rivalCd = 90 + Math.random() * 60; }
@@ -4894,7 +4926,7 @@ function nightEnd() {
   let line;
   if (G.relaxed) line = 'Relaxed mode: no payment due.';
   else if (dd.left <= 0) line = `Loan payment ${yen(dd.total)} paid in advance tonight. ${yen(owedNow())} left.`;
-  else if (G.money >= dd.left) { const was = G.debt; G.money -= dd.left; G.debt -= dd.left; G.paidNight += dd.left; line = `Loan payment ${yen(dd.total)} made${early > 0 ? ` (${yen(early)} of it in advance)` : ''}. ${yen(owedNow())} left.`; if (was > 0 && G.debt <= 0) finaleTrigger(); }
+  else if (G.money >= dd.left) { payLoan(dd.left, true); line = `Loan payment ${yen(dd.total)} made${early > 0 ? ` (${yen(early)} of it in advance)` : ''}. ${yen(owedNow())} left.`; }
   else { G.debt += PRICES.missedPenalty; line = `Missed the ${yen(dd.total)} payment${early > 0 ? ` (paid ${yen(early)} of it)` : ''}. Penalty ${yen(PRICES.missedPenalty)}.`; }
   G.dawnLine = line;
   score = Math.max(0, Math.round(G.earned));
@@ -5773,6 +5805,8 @@ function draw(dt) {
     snow: tun ? 0 : w.snow ?? 0, snowpack: w.snowpack ?? 0, gust: w.gust ?? 0, temp: w.temp ?? 12, crackle: G.crackle ?? 0,
     drip: Math.max(WX.shelter > 0.05 && WX.shelter < 0.95 ? 1 : 0, tun && Math.min(car.s - tun.s0, tun.s1 - car.s) < 40 ? 0.6 : 0) * Math.min(1, (WX.Lo?.rainRate ?? 0) * 1.5 + (w.wet > 0.5 ? 0.15 : 0)) });
   _uiT -= dt;
+  // Prompt and feed can change between HUD ticks.
+  if (_uiT > 0 && $('prompt').classList.contains('show')) fitPrompt();
   if (_uiT <= 0) { _uiT = 0.1; $('hud2').classList.toggle('show', state === 'playing' || state === 'paused'); updateHud(); }   // R5: shown first, so the fit measures the zoom the player sees (a hidden parent reports zoom 1)
 }
 // replaces renderer.render in the frame: PS1 world at low res, then the cockpit crisp on top
@@ -5874,7 +5908,7 @@ function renderSettings() {
 // ROUND 1: settings panel, credits and changes, save export/import, first-night tips, objective line,
 // controller bridge, focus-loss pause
 // =============================================================================
-const VERSION = '1.5.1', VERSION_DATE = '18 Dec 2026';   // PUSH v1.5.1 (Malek's go 18 Dec)
+const VERSION = '1.5.2', VERSION_DATE = '19 Dec 2026';
 const CHANGES = [
   ['1.4.4', '13 Dec 2026', ['Near-miss and race banners are transparent again', 'Restored the original cash, goal and notification backgrounds']],
   ['1.4.3', '12 Dec 2026', ['Dimmer cockpit lighting at night', 'UI Size in Display settings: Classic (default), Revamped or Custom (50% to 200%)',
@@ -7184,11 +7218,23 @@ function runTests() {
           `n27 ${c27.mult} ${c27.label}; n21m200 coast ${c21.mult} ${c21.label}; n59 ${c59.mult} ${c59.label} (${A59.preset}); snow+wind ${snowWind.mult}; warm clear ${warm.mult}; bad storm ${wrongStorm} heat ${wrongHeat}; base tiers ${[...tiers].sort()}; hud '${hud}'`); }
       // F11: traffic thins in snow and dense fog, roof snow follows the pack, rain rings only on puddles in the rain
       { const tn = ['clear', 'snow', 'fog'].map(pr => (wxForcePreset(pr, 1), stepWeather(0), wxTrafficN())), capOn = (wxForcePreset('snow', 1), stepWeather(0), MAT.snowCap.visible), capOff = (wxForcePreset('clear'), WX.acc.snow = 0, stepWeather(0), MAT.snowCap.visible);
-        ripples.userData.r.length = 0; wxForcePreset('heavy', 1); stepWeather(0); for (let i = 0; i < 30; i++) drawRipples(1 / 60, 0.9); const wet = ripples.userData.r.length;
-        const bad = ripples.userData.r.filter(q => { let best = 9; for (let ds = -40; ds <= 40; ds += 0.5) { const f = roadFrame(car.s + ds, {}); best = Math.min(best, Math.hypot(q.x - f.x, q.z - f.z) > 12 ? 9 : 0); } return best > 0; }).length;
-        ripples.userData.r.length = 0; for (let i = 0; i < 30; i++) drawRipples(1 / 60, 0); const dry = ripples.userData.r.length; WX.force = null;
-        check('fix11 interactions: traffic count down in snow and dense fog, roof snow shows with the pack and melts, rain rings spawn on puddles only in rain', tn[0] === 1 && tn[1] < 0.75 && tn[2] < 0.8 && capOn && !capOff && wet > 0 && bad === 0 && dry === 0,
-          `traffic x clear ${tn[0].toFixed(2)} snow ${tn[1].toFixed(2)} fog ${tn[2].toFixed(2)}; cap ${capOn}/${capOff}; rings rain ${wet} dry ${dry} off-road ${bad}`); }
+        ripples.userData.r.length = 0; wxForcePreset('heavy', 1); stepWeather(0);
+        const pose = [car.s, car.yaw, G.weather.puddle, Math.random];
+        G.weather.puddle = 0.85;
+        let wetCell;
+        for (let c = 125; c < 540 && !wetCell; c++) for (let b = 1; b < 6; b++) {
+          const q = pudCell(c, b);
+          if (q && puddleAt(q.sc, q.uc) > 0.7 && !tunnelAt(q.sc - 15)) { wetCell = q; break; }
+        }
+        if (wetCell) { car.s = wetCell.sc - 15; car.yaw = roadFrame(car.s, {}).h; }
+        Math.random = mulberry(71);
+        try {
+          for (let i = 0; i < 30; i++) drawRipples(1 / 60, 0.9); const wet = ripples.userData.r.length;
+          const bad = ripples.userData.r.filter(q => { let best = 9; for (let ds = -40; ds <= 40; ds += 0.5) { const f = roadFrame(car.s + ds, {}); best = Math.min(best, Math.hypot(q.x - f.x, q.z - f.z) > 12 ? 9 : 0); } return best > 0; }).length;
+          ripples.userData.r.length = 0; for (let i = 0; i < 30; i++) drawRipples(1 / 60, 0); const dry = ripples.userData.r.length; WX.force = null;
+          check('fix11 interactions: traffic count down in snow and dense fog, roof snow shows with the pack and melts, rain rings spawn on puddles only in rain', tn[0] === 1 && tn[1] < 0.75 && tn[2] < 0.8 && capOn && !capOff && !!wetCell && wet > 0 && bad === 0 && dry === 0,
+            `traffic x clear ${tn[0].toFixed(2)} snow ${tn[1].toFixed(2)} fog ${tn[2].toFixed(2)}; cap ${capOn}/${capOff}; rings rain ${wet} dry ${dry} off-road ${bad}`);
+        } finally { [car.s, car.yaw, G.weather.puddle, Math.random] = pose; } }
       // F9: Reduce Flashing / Reduced Motion keep a dim, steady bolt (new strikes and one already on screen); full mode keeps the bright flicker
       { const bo = SKYV.bolt, B0 = WX.bolt, op = () => (drawBolt(), bo.visible ? +bo.material.opacity.toFixed(3) : 0), T0 = G.time, res = {};
         try { G.weather.fog = 0; settings.noflash = false; settings.reduced = false;
@@ -7211,9 +7257,9 @@ function runTests() {
       const L = census(0.35), H = census(0.85), S = census(0.95);
       check('FR1217 V2 puddles: light rain holds far fewer (<= 30% of the low spots), heavy more but <= 45%, a storm about heavy (<= 50%)',
         L.n <= 0.3 * L.all && L.n < H.n * 0.75 && H.n <= 0.45 * H.all && S.n >= H.n && S.n <= 0.5 * S.all, `of ${L.all}: light ${L.n}, heavy ${H.n}, storm ${S.n}`);
-      // V3: the felt footprint of 40 puddles in a row (heavy rain), measured on a 10 cm grid: fill of its box and length/width
+      // V3: the felt footprint of up to 160 puddles in a row (heavy rain), measured on a 10 cm grid: fill of its box and length/width
       G.weather.puddle = 0.85; const prints = [];
-      for (let c = 100; c < 544 && prints.length < 40; c++) for (let b = 1; b <= 5 && prints.length < 40; b++) { const q = pudCell(c, b); if (!q || puddleAt(q.sc, q.uc) <= 0.02) continue;
+      for (let c = 100; c < 544 && prints.length < 160; c++) for (let b = 1; b <= 5 && prints.length < 160; b++) { const q = pudCell(c, b); if (!q || puddleAt(q.sc, q.uc) <= 0.02) continue;
         let a = 0, s0 = 1e9, s1 = -1e9, u0 = 1e9, u1 = -1e9;
         for (let ds = -6; ds <= 6; ds += 0.1) for (let du = -1.29; du <= 1.29; du += 0.05) { const s = q.sc + ds, u = q.uc + du; if (Math.floor((u + 8) / 2.6) !== Math.floor((q.uc + 8) / 2.6)) continue;
           if (puddleAt(s, u) > 0) { a++; s0 = Math.min(s0, s); s1 = Math.max(s1, s); u0 = Math.min(u0, u); u1 = Math.max(u1, u); } }
@@ -7221,7 +7267,7 @@ function runTests() {
       const mean = k => prints.reduce((t, p) => t + p[k], 0) / prints.length, sd = k => Math.sqrt(prints.reduce((t, p) => t + (p[k] - mean(k)) ** 2, 0) / prints.length);
       let same = 0; for (let k = 1; k < prints.length; k++) if (Math.abs(prints[k].fill - prints[k - 1].fill) < 0.03 && Math.abs(Math.log(prints[k].el / prints[k - 1].el)) < 0.1) same++;
       check('FR1217 V3 puddle shapes: footprints vary (fill sd > 0.05, length/width sd > 25% of mean); measured look-alike neighbours <= 10% (turn and outline differ too)',
-        prints.length >= 30 && sd('fill') > 0.05 && sd('el') > 0.25 * mean('el') && same <= 0.1 * (prints.length - 1), `${prints.length} puddles: fill ${mean('fill').toFixed(2)} sd ${sd('fill').toFixed(3)}, L/W ${mean('el').toFixed(2)} sd ${sd('el').toFixed(2)}, look-alike neighbours ${same}`);
+        prints.length >= 100 && sd('fill') > 0.05 && sd('el') > 0.25 * mean('el') && same <= 0.1 * (prints.length - 1), `${prints.length} puddles: fill ${mean('fill').toFixed(2)} sd ${sd('fill').toFixed(3)}, L/W ${mean('el').toFixed(2)} sd ${sd('el').toFixed(2)}, look-alike neighbours ${same}`);
       // V5: owed never shows below zero
       G.debt = -15000; updateHud();
       check('FR1217 V5 owed display: a debt paid past zero shows "owed ¥0"', /owed ¥0$/.test($('cash-debt').textContent), $('cash-debt').textContent);
@@ -7244,7 +7290,7 @@ function runTests() {
       const open2 = typeof FINALE !== 'undefined' && FINALE.open; closeStation(); finClose();
       const a = normalizeSave({ ...DEFAULT_SAVE(), debt: -15000, finished: true }), b = normalizeSave({ ...DEFAULT_SAVE(), debt: -15000, finished: undefined });
       check('FR1217 V4 payoff: fires on the payment that reaches ¥0 with "Congratulations You Finished The Game! (or have you?)", never twice; saves keep it, old saves load at owed 0',
-        open1 && txt === 'Congratulations You Finished The Game! (or have you?)' && !open2 && a.finished === true && a.debt === 0 && b.finished === false && b.debt === 0,
+        open1 && txt === 'Congratulations You Finished The Game! (or have you?)' && !open2 && a.finished === true && a.debt === 0 && b.finished === true && b.debt === 0,
         `first ${open1} "${txt}", second ${open2}, save ${a.finished}/${a.debt}, v1.5.0 save ${b.finished}/${b.debt}`);
       // Malek Q1 (17 Dec): no credit while owed is ¥0, credit back once money is owed again; the payoff celebration fires once ever
       { const kf = G.fuel, kb = dmg.body; menu.station = road.stations[0]; menu.page = 'main'; menu.offers = [];

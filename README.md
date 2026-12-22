@@ -7,8 +7,8 @@
 <p align="center"><i>No destination. No witnesses. Just the road.</i></p>
 
 <p align="center">
-  <img alt="version" src="https://img.shields.io/badge/version-1.4.2-ffb347?style=flat-square&labelColor=16120c">
-  <img alt="tests" src="https://img.shields.io/badge/tests-79%2F79-6fbf73?style=flat-square&labelColor=16120c">
+  <img alt="version" src="https://img.shields.io/badge/version-1.5.2-ffb347?style=flat-square&labelColor=16120c">
+  <img alt="tests" src="https://img.shields.io/badge/tests-171%2F171-6fbf73?style=flat-square&labelColor=16120c">
   <img alt="three.js" src="https://img.shields.io/badge/three.js-0.180-e8e2d0?style=flat-square&labelColor=16120c">
   <img alt="single file" src="https://img.shields.io/badge/build-none%2C%20one%20HTML%20file-e8e2d0?style=flat-square&labelColor=16120c">
   <img alt="music" src="https://img.shields.io/badge/radio-CC0-e8e2d0?style=flat-square&labelColor=16120c">
@@ -82,7 +82,7 @@ controller has been tried yet.
 
 ## Run it
 
-**Play online:** https://midnight-express-rho.vercel.app (private: a password gate, ask Malek for the password).
+**Play online:** https://midnight-express-rho.vercel.app — free, in your browser, no install.
 
 Or locally: it is one HTML file. No build, no server.
 
@@ -94,7 +94,7 @@ xdg-open midnight-express/index.html
 It is made for Omarchy's Game Vibes Studio, which expects `three.min.js` (r180) one folder up. Any recent
 Chromium or Firefox works. Saves live in the browser's local storage; Settings > Data exports and imports them.
 
-**Self-test:** open `index.html#test=1` and read the console: `TESTS 82/82 passed`.
+**Self-test:** open `index.html#test=1` and read the console: `TESTS 171/171 passed`.
 
 ## Performance
 
@@ -120,14 +120,12 @@ Measured on the owner's laptop at 1920x1080, default render scale (360p internal
 | File | What |
 |---|---|
 | [NOTES.md](NOTES.md) | Round-by-round design log, economy table, audio and performance measurements |
-| [REVIEW.md](REVIEW.md) | Reviewer playtest log: fixed, asked, still to do |
 | [LESSONS.md](LESSONS.md) | How this game gets made, and the standing rules |
-| [TEXTURE-REQUESTS.md](TEXTURE-REQUESTS.md) | Every painted texture slot and its spec |
-| [HANDOFF.md](HANDOFF.md) | Where the work stands |
 
 ## Credits
 
-- **Game and paintings:** Malek (textures generated from his own prompts)
-- **Code:** Claude, for Malek
+- **Design and direction:** Malek
+- **Code:** Claude (Opus), built under Malek’s direction and judged by his playtests
+- **Textures:** generated from Malek’s own prompts
 - **Radio:** HoliznaCC0, *Small Towns Smaller Lives*, *Vintage*, *Something In the Air*, *Lo-Fi #1*, *Busted Jazz* (CC0)
 - **Engine:** [three.js](https://threejs.org) (MIT), [Blender](https://www.blender.org) for the models

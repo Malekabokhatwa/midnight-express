@@ -99,6 +99,12 @@
   #race-me, #race-them { position: absolute; top: -4px; width: 4px; height: 14px; transform: translateX(-2px); } #race-me { background: #7fe0a0; } #race-them { background: #ff4a3c; }
   #station { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(680px, 92vw); background: #0d0e10; border: 1px solid #3a3226; box-shadow: 0 10px 40px rgba(0,0,0,0.7); display: none; font-family: ui-monospace, monospace; color: #e8e2d0; }
   #station.show { display: block; }
+  #garage-cap { position: fixed; left: 4%; bottom: 6%; display: none; background: rgba(13,14,16,0.88); border-left: 4px solid #ff4a9a; padding: 10px 18px 8px; min-width: 260px; zoom: var(--ui, 1); }
+  #garage-cap.show { display: block; }
+  #gc-name { font-size: 24px; font-weight: 800; letter-spacing: 1px; color: #fff4e0; }
+  #gc-sub { font-size: 14px; color: #e0d6c0; margin-top: 2px; }
+  #gc-ft { display: flex; justify-content: space-between; gap: 18px; font-size: 12px; color: #8e8678; margin-top: 8px; }
+  body.finale #garage-cap { visibility: hidden; }
   /* FR1217 V4: the payoff. A loan slip gets stamped PAID IN FULL, pixel confetti, then the line. Sized by the window, so it stays whole at 360p and any UI size */
   #finale { position: fixed; inset: 0; z-index: 9000; display: none; place-items: center; pointer-events: none; background: radial-gradient(ellipse 80% 75% at 50% 50%, rgba(5,5,7,0.62), rgba(5,5,7,0.9)); }
   #finale.show { display: grid; }
@@ -123,6 +129,8 @@
   #st-list .row { display: flex; justify-content: space-between; gap: 18px; padding: 8px 18px; font-size: 16px; white-space: nowrap; pointer-events: auto; cursor: pointer; }
   #st-list .row span:first-child { overflow: hidden; text-overflow: ellipsis; }
   #st-list .row.sel { background: #ffb347; color: #16120c; }
+  #st-list .row.note { font-size: 14px; opacity: 0.8; padding-top: 4px; padding-bottom: 4px; white-space: normal; }
+  #st-list .row .sw { display: inline-block; width: 14px; height: 14px; margin-right: 10px; vertical-align: -2px; border: 1px solid #0006; }
   #st-list .row.dis { color: #8e8678; } #st-list .row.sel.dis { background: #5a5040; color: #e0d6c0; }   /* MWAH: disabled rows still readable (was dark on dark) */
   #st-list .price { flex: none; font-variant-numeric: tabular-nums; }
   #station .ft { padding: 8px 18px 12px; font-size: 12px; color: #8a8270; border-top: 1px solid #241f18; }
@@ -157,6 +165,7 @@
   #panel textarea { width: 100%; box-sizing: border-box; background: #14120e; color: #e8e2d0; border: 1px solid rgba(255,179,71,0.35); font: 12px ui-monospace, monospace; pointer-events: auto; }
   #panel .menu-btn, #panel input { pointer-events: auto; }
   /* the changelog: a wider sheet for photos; Malek's words in the game's own type, spaces and line breaks as he wrote them */
+  #panel.news { --news-ui: max(var(--ui, 1), 0.79); } #panel.news > div { --ui: var(--news-ui); }   /* the news never shrinks below readable: its smallest list text stays 11 px at any UI size */
   #panel.news > div { width: min(780px, calc(94vw / var(--ui))); }
   #panel .nw-e { margin-bottom: 22px; } #panel .nw-e .pv { margin-top: 2px; }
   #panel .nw-hero, #panel .nw-img { display: block; width: 100%; height: auto; margin: 10px 0; border: 1px solid rgba(255,179,71,0.25); box-sizing: border-box; }
@@ -165,6 +174,18 @@
   #panel .nw-t { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px; line-height: 1.5; color: #e8e2d0; margin: 8px 0; }
   #panel .nw-title { font: italic 800 24px "Arial Narrow", "Avenir Next Condensed", "Helvetica Neue", sans-serif; color: #ffd84a; margin: 8px 0; }
   .compact #panel .nw-t { font-size: 13px; line-height: 1.4; }
+  #panel .nw-back { display: inline-flex; align-items: center; gap: 8px; background: none; border: 1px solid rgba(255,179,71,0.4); color: #ffb347; font: 600 14px inherit; padding: 4px 12px 4px 8px; cursor: pointer; pointer-events: auto; margin-bottom: 6px; }
+  #panel .nw-back span { font-size: 20px; line-height: 14px; }
+  #panel .nw-back:hover { background: rgba(255,179,71,0.12); }
+  #panel .nw-list { display: flex; flex-direction: column; border-top: 1px solid rgba(255,179,71,0.25); margin-top: 6px; }
+  #panel .nw-li { display: flex; justify-content: space-between; align-items: baseline; gap: 24px; width: 100%; background: none; border: 0; border-bottom: 1px solid rgba(255,179,71,0.14); color: #e8e2d0; padding: 11px 14px; text-align: left; cursor: pointer; pointer-events: auto; font: inherit; }
+  #panel .nw-li .nw-lt { font: italic 800 19px "Arial Narrow", "Avenir Next Condensed", "Helvetica Neue", sans-serif; color: #ffd84a; letter-spacing: 0.3px; min-width: 0; overflow-wrap: anywhere; white-space: normal; }
+  #panel .nw-li .nw-lt em { display: inline-block; font: 700 max(11px, calc(11px / var(--ui, 1))) monospace; font-style: normal; color: #16120c; background: #ffb347; padding: 1px 6px; margin-left: 10px; vertical-align: 3px; letter-spacing: 1px; text-transform: uppercase; }
+  #panel .nw-li .nw-ld { flex: none; font-size: 14px; color: #a39c8c; font-variant-numeric: tabular-nums; }
+  #panel .nw-li.sel, #panel .nw-li:hover { background: #ffb347; } #panel .nw-li.sel .nw-lt, #panel .nw-li:hover .nw-lt { color: #16120c; } #panel .nw-li.sel .nw-ld, #panel .nw-li:hover .nw-ld { color: #3a2c18; }
+  #panel .nw-li.sel .nw-lt em { background: #16120c; color: #ffb347; }
+  #panel .nw-notes { margin: 8px 0 0 20px; padding: 0; font-size: 15px; line-height: 1.5; color: #e8e2d0; } #panel .nw-notes li { margin: 4px 0; }
+  .compact #panel .nw-li { padding: 8px 10px; } .compact #panel .nw-li .nw-lt { font-size: 16px; }
   /* MWAH UI pass: opaque panels (no title ghosting), a visible scroll affordance, help in the game's amber, map dimmed to the night, HUD out of the way of menus */
   #panel { background: rgba(4, 4, 6, 0.72); } #panel > div { scrollbar-width: thin; scrollbar-color: #ffb347 rgba(255,179,71,0.12); pointer-events: auto; }
   #panel > div::after { content: ''; position: sticky; bottom: -18px; display: block; height: 26px; margin: 0 -30px -18px; background: linear-gradient(rgba(10,9,7,0), rgb(10,9,7)); pointer-events: none; }
@@ -219,6 +240,11 @@
   .compact #paused > div, .compact #over > div { padding: 10px 16px; }
   .compact #paused h1, .compact #over h1 { font-size: 32px; }
   .compact #st-list .row { font-size: 14px; padding: 5px 12px; }
+  .compact #station.garage .hd { padding: 5px 12px; }
+  .compact #station.garage #st-name { font-size: 18px; }
+  .compact #station.garage #st-list { padding: 3px 0; }
+  .compact #station.garage .row { padding: 2px 12px; line-height: 17px; }
+  .compact #station.garage .ft { padding: 5px 12px; }
   .compact #help table { font-size: 12px; border-spacing: 8px 2px; }
   .compact #help > div { padding: 8px; }
   #st-list .row { white-space: normal; }
@@ -274,6 +300,7 @@
      script next to it but not a module. -->
 <script src="../three.min.js"></script>
 <script src="assets/textures.js"></script>
+<script src="assets/vehicle-skins.js"></script>
 <script src="assets/music.js"></script>
 <script src="assets/voice.js"></script>
 <script src="assets/models.js"></script>
@@ -315,6 +342,7 @@
   <h1 id="fin-title"></h1>
   <div id="fin-foot">Press <span class="key">Enter</span> to keep driving</div>
 </div></div>
+<div id="garage-cap"><div id="gc-name"></div><div id="gc-sub"></div><div id="gc-ft"><span>← → walk to the next car · Esc back</span><span id="gc-nav"></span></div></div>
 <div id="station"><div class="hd"><div id="st-name"></div><div id="st-sub"></div></div><div id="st-list"></div><div class="ft">↑ ↓ choose · Enter or E select · Backspace back</div></div>
 <div id="map"><div class="sheet" id="map-sheet"><canvas id="map-canvas" width="1100" height="720"></canvas><div class="ttl">Road Atlas · Night Edition, 1998</div><div id="map-meta"></div><div class="hint">M to fold the map</div></div></div>
 <div id="fade"></div>
@@ -358,7 +386,7 @@
 // as it opens; the colours written here only stand in without one, so leave them and take
 // every colour in the game from PALETTE.
 // =============================================================================
-const NAME = 'midnight-express';
+const NAME = 'midnight-express-staging';
 const PALETTE = themed({
   mode: 'dark',
   background: '#1a1b26', foreground: '#a9b1d6', accent: '#7aa2f7', muted: '#414868',
@@ -1957,7 +1985,7 @@ function loftBody(t, paint, extras = {}) {
   if (!extras.skin) body.box(0, S[S.length - 1][2] + 0.02, zR - 0.04, w * 1.86, 0.18, 0.14, dark);
   if (!t.box && !extras.skin) body.box(0, (S[0][2] + S[0][3]) / 2 + 0.04, zF + 0.005, w * 0.9, 0.08, 0.04, C(0x161616));
   const mirrorZ = t.glassSide[0] - 0.12;
-  for (const sx of [-1, 1]) body.box(sx * (w + 0.06), S[0][3] + 0.2 + (t.box ? 0.6 : 0), mirrorZ, 0.12, 0.1, 0.16, dark);
+  if (!t.traced) for (const sx of [-1, 1]) body.box(sx * (w + 0.06), S[0][3] + 0.2 + (t.box ? 0.6 : 0), mirrorZ, 0.12, 0.1, 0.16, dark);   // a traced sheet paints its own mirrors
   if (t.spoiler) { body.box(0, 1.0, -1.98, 1.4, 0.05, 0.22, pc); for (const sx of [-0.55, 0.55]) body.box(sx, 0.94, -1.98, 0.05, 0.1, 0.12, dark); }
   // cargo box for trucks
   if (t.box) {
@@ -1973,7 +2001,9 @@ function loftBody(t, paint, extras = {}) {
   const lamps = new Builder(), tail = new Builder(), front = new Builder();
   const hl = C(0xfff2d8), tl = C(0xff2a1a), ind = C(0xff9a20);
   const yH = (S[0][2] + S[0][3]) / 2 + 0.07;
+  let glow = null;
   if (t.lamps === 'popup') {
+    glow = { hz: zF + 0.13 };   // clear of the bumper bar, which cut a black slab out of the halo
     for (const sx of [-1, 1]) { lamps.box(sx * 0.52, yH + 0.04, zF + 0.0, 0.34, 0.07, 0.05, hl); lamps.box(sx * 0.7, S[0][2] + 0.07, zF + 0.08, 0.14, 0.05, 0.04, ind); }
     for (const sx of [-1, 1]) {                                                       // MWAH: two lamp clusters, not one slab: ribbed red, amber, clear reverse
       for (const y of [0.735, 0.79]) tail.box(sx * 0.56, y, zR - 0.02, 0.36, 0.042, 0.04, tl);
@@ -1987,14 +2017,19 @@ function loftBody(t, paint, extras = {}) {
     for (const sx of [-1, 1]) { lamps.box(sx * 0.9, 0.8, zF + 0.01, 0.3, 0.16, 0.05, hl); tail.box(sx * 1.05, 0.95, -4.82, 0.26, 0.18, 0.04, tl); }
     for (let z = -4.2; z < 2.6; z += 1.4) for (const sx of [-1, 1]) lamps.box(sx * 1.27, 0.9, z, 0.04, 0.08, 0.1, ind);
     for (const sx of [-1, 0, 1]) lamps.box(sx * 0.5, 3.58, -1.0 + 3.8, 0.14, 0.06, 0.06, ind);
+  } else if (t.lamps === 'spots') {   // VEHICLES FIX: the sheet's own painted lamps light up in the skin shader (LAMP_PX); here only their halos, clear of the bumper
+    const topY = Math.max(...S.map(s => s[5])), at = ([cu, cv]) => [(0.5 - cu) * (t.wid + 0.1), (1 - cv) * topY];
+    const [hx, hy] = at(t.spots.head[0]), [tx, ty] = at(t.spots.tail[0]);
+    glow = { hx, hy, hz: zF + 0.06, tx, ty, tz: zR - 0.06 };
+    if (t.spots === SKIN_LAMPS.kei) body.box(0, 0.44, zR + 0.03, 1.42, 0.24, 0.05, dark, { skip: '+y -y' });   // its lamps hang on a bar under the bed: without the bar they had nothing to shine on
   } else {
     for (const sx of [-1, 1]) { lamps.box(sx * 0.58, yH, zF + 0.01, 0.4, 0.12, 0.05, hl); tail.box(sx * 0.6, 0.8, zR - 0.02, 0.42, 0.13, 0.04, tl); }
   }
   // restrained glow: small halos at the tail lamps, a warm pool on the road ahead
-  const tailZ = t.box ? -4.85 : zR - 0.06;
-  for (const sx of [-1, 1]) tail.glowQuad(sx * (t.box ? 1.05 : 0.6), t.box ? 0.95 : 0.8, tailZ, 0.5, 0.24, C(0x340705), Math.PI);   // MWAH: tail halos you see down the road (r2: smaller)
-  for (const sx of [-1, 1]) tail.fan(sx * (t.box ? 1.05 : 0.6), 0.03, tailZ - 1.5, 0.14, 1.5, C(0x1c0403), BLACK, 8);   // the tail lights' streaks on the road (judge 2: was a red smear round the car)
-  for (const sx of [-1, 1]) front.glowQuad(sx * (t.box ? 0.9 : 0.55), yH, zF + 0.06, 0.9, 0.5, C(0x6a6048));
+  const tailZ = glow?.tz ?? (t.box ? -4.85 : zR - 0.06), tX = glow?.tx ?? (t.box ? 1.05 : 0.6), tY = glow?.ty ?? (t.box ? 0.95 : 0.8);
+  for (const sx of [-1, 1]) tail.glowQuad(sx * tX, tY, tailZ, 0.5, 0.24, C(0x340705), Math.PI);   // MWAH: tail halos you see down the road (r2: smaller)
+  for (const sx of [-1, 1]) tail.fan(sx * tX, 0.03, tailZ - 1.5, 0.14, 1.5, C(0x1c0403), BLACK, 8);   // the tail lights' streaks on the road (judge 2: was a red smear round the car)
+  for (const sx of [-1, 1]) front.glowQuad(sx * (glow?.hx ?? (t.box ? 0.9 : 0.55)), glow?.hy ?? yH, glow?.hz ?? zF + 0.06, 0.9, 0.5, C(0x6a6048));
   front.fan(0, 0.04, zF + 9, 2.4, 9, C(0x2e2a20), BLACK, 12);
   return { body: skinUVs(shadeBody(body.geometry(), t.box ? 1.6 : 0.85), t, extras.skin), lamps: lamps.geometry(), tail: tail.geometry(), front: front.geometry() };
 }
@@ -2023,10 +2058,14 @@ function skinUVs(g, t, R) {
   const p = g.attributes.position.array, n = g.attributes.normal.array, uv = g.attributes.uv.array, len = t.len, wid = t.wid + 0.1, hgt = t.skinH ?? (t.box ? 3.6 : SKIN_H);
   if (R) {   // a painted skin: each view stretched over its measured rectangle, ground to roof
     const top = t.box ? 3.55 : Math.max(...t.sections.map(s => s[5])), map = (r, a, b) => [(r[0] + a * (r[2] - r[0])) / 256, 1 - (r[3] - b * (r[3] - r[1])) / 256];
+    // The tail view spans the tail itself (its last section), so lamps painted at the corners land on the corners. The lips of
+    // the wheel arches face fore and aft too, but they belong to the flank: they must not show slices of the nose or tail.
+    const [e, f] = [t.sections.at(-1), t.sections.at(-2)], tailHalf = e[1] > 0.6 ? e[1] : Math.max(e[1], f[1]), face = {};
     for (let i = 0, k = 0; i < p.length; i += 3, k += 2) {
-      const x = p[i], y = p[i + 1], z = p[i + 2], ny = n[i + 1], nz = n[i + 2];
+      if (i % 9 === 0) { face.y = (p[i + 1] + p[i + 4] + p[i + 7]) / 3; face.z = (p[i + 2] + p[i + 5] + p[i + 8]) / 3; face.lip = face.y < t.wheelR * 2.5 && t.wheels.some(([, wz]) => Math.abs(face.z - wz) < t.wheelR * 1.35); }
+      const x = p[i], y = p[i + 1], z = p[i + 2], ny = n[i + 1], nz = face.lip ? 0 : n[i + 2];
       const along = clamp(0.5 - z / len, 0.005, 0.995), across = clamp(x / wid + 0.5, 0.01, 0.99), up = clamp(y / top, 0.01, 0.99);
-      const [u, v] = ny > 0.6 ? map(R.top, along, across) : nz > 0.55 ? map(R.front, 1 - across, up) : nz < -0.55 ? map(R.rear, across, up)
+      const [u, v] = ny > 0.6 ? map(R.top, along, across) : nz > 0.55 ? map(R.front, 1 - across, up) : nz < -0.55 ? map(R.rear, face.z < e[0] + 0.45 ? clamp(x / (2 * tailHalf) + 0.5, 0.01, 0.99) : across, up)
         : map(R.side, n[i] > 0 ? along : along, up);
       uv[k] = u; uv[k + 1] = v;
     }
@@ -2215,7 +2254,8 @@ function makePlayerCar() {
   // The Kitsune skin already carries the handles and rubbing strip. A second
   // set of boxes cuts through the curved flank and duplicates the painted pull.
   body.add(new THREE.Mesh(doors.geometry(), ps1(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }))));
-  body.add(new THREE.Mesh(g.body, carMats.player), new THREE.Mesh(d.geometry(), carMats.body), new THREE.Mesh(g.lamps, carMats.lamps), new THREE.Mesh(g.tail, tailMat));
+  body.add(new THREE.Mesh(g.body, carMats.player), new THREE.Mesh(d.geometry(), carMats.body), new THREE.Mesh(g.tail, tailMat));
+  const lampMesh = new THREE.Mesh(g.lamps, carMats.lamps); lampMesh.visible = false; body.add(lampMesh);
   const front = new THREE.Mesh(g.front, carMats.front); front.renderOrder = 2; front.visible = false; body.add(front);
   root.add(body, CAR_SHADOW(t.wid, t.len));
   const wb = new Builder();
@@ -2229,9 +2269,267 @@ function makePlayerCar() {
     const spin = new THREE.Group(); spin.add(w); pivot.add(spin); root.add(pivot);
     wheels.push({ pivot, spin, front: wz > 0 });
   }
-  root.userData = { body, wheels, tailMat, front };
+  root.userData = { body, wheels, tailMat, front, lampMesh };
   return root;
 }
+
+// VEHICLES: the seven new bodies. Sections as CAR_TYPES ([z, halfWidth, yBottom, yBelt, halfWidthTop, yTop]); bed: an open
+// load bed drawn dark between those z (kei, pickup). Sizes are the slot list's: kei 3.39 x 1.47, wagon 4.7 x 1.7, sedan 4.7 x 1.7,
+// pickup 4.7 x 1.69, coupe 4.52 x 1.69, sports 4.31 x 1.75, super 4.4 x 1.81 (length x width, metres).
+Object.assign(CAR_TYPES, {
+  kei: { len: 3.39, wid: 1.47, mass: 760, wheelR: 0.26, wheels: [[0.62, 1.08], [0.62, -1.05]], glassTop: [[1.6, 1.4]], roof: [1.4, 0.58], bed: [0.46, -1.7],
+    sections: [[1.695, .70, .30, .60, .66, .66], [1.66, .73, .26, .72, .70, .9], [1.6, .735, .26, .80, .69, 1.0], [1.4, .735, .26, .82, .66, 1.79], [0.58, .735, .26, .84, .66, 1.8],
+      [0.5, .735, .3, .84, .7, 1.66], [0.46, .735, .3, .8, .72, .82], [-1.62, .735, .3, .8, .72, .82], [-1.695, .72, .32, .78, .70, .8]],
+    glassSide: [1.6, 0.58], lamps: 'sedan', skinH: 1.8 },
+  wagon: { len: 4.7, wid: 1.7, mass: 1250, wheelR: 0.3, wheels: [[0.74, 1.45], [0.74, -1.48]], glassTop: [[0.92, 0.25], [-2.2, -2.35]], roof: [0.25, -1.95],
+    sections: [[2.35, .78, .32, .64, .72, .70], [2.22, .84, .28, .70, .79, .76], [1.85, .85, .56, .75, .81, .82], [1.0, .86, .55, .80, .80, .88], [0.92, .86, .27, .82, .70, .92],
+      [0.25, .86, .27, .84, .66, 1.48], [-1.95, .86, .27, .86, .68, 1.5], [-2.2, .86, .56, .86, .74, 1.42], [-2.35, .82, .34, .84, .72, 1.32]],
+    glassSide: [0.92, -2.2], lamps: 'sedan', skinH: 1.5 },
+  sedan4: { len: 4.7, wid: 1.7, mass: 1300, wheelR: 0.31, wheels: [[0.74, 1.43], [0.74, -1.39]], glassTop: [[0.97, 0.31], [-0.87, -1.38]], roof: [0.31, -0.87],
+    sections: [[2.35, .80, .32, .66, .74, .70], [2.2, .85, .28, .72, .8, .76], [1.82, .85, .58, .76, .81, .82], [1.04, .85, .55, .78, .81, .86], [0.97, .85, .27, .8, .7, .9],
+      [0.31, .85, .27, .82, .65, 1.4], [-0.87, .85, .27, .83, .65, 1.4], [-1.38, .85, .56, .84, .77, 1.02], [-1.64, .85, .58, .85, .81, 1.0], [-2.2, .84, .3, .85, .79, .98], [-2.35, .79, .34, .82, .75, .92]],
+    glassSide: [0.97, -1.38], lamps: 'sedan', skinH: 1.4 },
+  pickup: { len: 4.7, wid: 1.69, mass: 1480, wheelR: 0.34, wheels: [[0.74, 1.45], [0.74, -1.5]], glassTop: [[0.85, 0.35], [-0.45, -0.55]], roof: [0.35, -0.45], bed: [-0.6, -2.35],
+    sections: [[2.35, .80, .40, .72, .74, .80], [2.25, .84, .36, .80, .78, .88], [1.7, .845, .64, .84, .80, .95], [0.95, .845, .62, .88, .80, .98], [0.85, .845, .38, .9, .70, 1.02],
+      [0.35, .845, .38, .92, .68, 1.6], [-0.45, .845, .38, .92, .68, 1.6], [-0.55, .845, .38, .92, .8, 1.0], [-0.6, .845, .64, .94, .82, .98], [-2.2, .845, .64, .94, .82, .98], [-2.35, .82, .46, .92, .80, .96]],
+    glassSide: [0.85, -0.45], lamps: 'sedan', skinH: 1.6 },
+  coupe: { len: 4.52, wid: 1.69, mass: 1150, wheelR: 0.31, wheels: [[0.74, 1.38], [0.74, -1.33]], glassTop: [[0.8, 0.05], [-0.55, -1.25]], roof: [0.05, -0.55],
+    sections: [[2.26, .76, .30, .58, .70, .62], [2.12, .83, .26, .64, .78, .68], [1.7, .845, .54, .70, .80, .75], [1.25, .845, .6, .73, .80, .78], [0.8, .845, .25, .77, .78, .83],
+      [0.05, .845, .25, .80, .62, 1.28], [-0.55, .845, .25, .81, .62, 1.27], [-1.25, .845, .56, .82, .72, 1.02], [-1.7, .845, .6, .83, .78, .94], [-2.1, .83, .3, .82, .77, .90], [-2.26, .78, .34, .80, .72, .86]],
+    glassSide: [0.8, -1.25], lamps: 'sedan', spoiler: true, skinH: 1.29 },
+  sports: { len: 4.31, wid: 1.75, mass: 1420, wheelR: 0.33, wheels: [[0.76, 1.3], [0.78, -1.25]], glassTop: [[0.7, -0.05], [-0.6, -1.3]], roof: [-0.05, -0.6],
+    sections: [[2.155, .80, .28, .52, .74, .56], [2.0, .86, .24, .58, .82, .64], [1.5, .875, .52, .66, .82, .72], [1.0, .875, .58, .70, .80, .78], [0.7, .875, .24, .74, .76, .82],
+      [-0.05, .875, .24, .78, .60, 1.24], [-0.6, .875, .24, .80, .62, 1.2], [-1.3, .875, .54, .82, .76, .96], [-1.8, .875, .3, .82, .80, .92], [-2.155, .82, .34, .80, .76, .88]],
+    glassSide: [0.7, -1.3], lamps: 'sedan', spoiler: true, skinH: 1.24 },
+  super: { len: 4.4, wid: 1.81, mass: 1350, wheelR: 0.33, wheels: [[0.78, 1.35], [0.8, -1.3]], glassTop: [[0.85, 0.1], [-0.45, -0.8]], roof: [0.1, -0.45],
+    sections: [[2.2, .80, .26, .44, .76, .46], [2.05, .88, .22, .50, .84, .54], [1.5, .9, .48, .58, .84, .64], [1.1, .905, .52, .62, .82, .70], [0.85, .905, .22, .66, .78, .74],
+      [0.1, .905, .22, .70, .58, 1.16], [-0.45, .905, .22, .72, .60, 1.14], [-0.8, .905, .22, .74, .78, .98], [-1.35, .905, .52, .76, .84, .94], [-1.9, .9, .28, .76, .84, .92], [-2.2, .84, .32, .74, .80, .88]],
+    glassSide: [0.85, -0.8], lamps: 'popup', skinH: 1.17 },
+});
+// where each sheet paints its lamps: [cu, cv, w, h] as shares of the front (head) / rear (tail) view, cu from the view's left edge
+const SKIN_LAMPS = {
+  kei: { head: [[0.15, 0.47, 0.11, 0.1]], tail: [[0.15, 0.74, 0.08, 0.06]] },
+  wagon: { head: [[0.19, 0.47, 0.14, 0.07]], tail: [[0.12, 0.52, 0.078, 0.21]] },
+  sedan4: { head: [[0.2, 0.5, 0.15, 0.05]], tail: [[0.25, 0.47, 0.4, 0.06]] },
+  pickup: { head: [[0.15, 0.47, 0.1, 0.08]], tail: [[0.05, 0.47, 0.05, 0.12]] },
+  coupe: { head: [[0.17, 0.48, 0.2, 0.05]], tail: [[0.2, 0.5, 0.3, 0.06]] },
+  sports: { head: [[0.17, 0.5, 0.12, 0.06]], tail: [[0.15, 0.44, 0.06, 0.08], [0.27, 0.44, 0.06, 0.08]] },
+  super: { head: [[0.17, 0.48, 0.14, 0.04]], tail: [[0.27, 0.41, 0.44, 0.08]] },
+};
+// Where each sheet paints its lamps, in sheet pixels (1254 px square). front = the left lamp, mirrored; the rest are listed whole.
+// Lit lamps are these painted pixels glowing, so the light always has the shape, colours and wrap of the art.
+// bare = plates and tailpipes, which a respray leaves alone.
+const LAMP_PX = {
+  kei: { front: [226, 1033, 273, 1079], head: [[205, 232, 218, 282]], tail: [[712, 1109, 786, 1136], [980, 1109, 1053, 1136]] },
+  wagon: { front: [108, 1041, 201, 1084], head: [[38, 208, 88, 252]], tail: [[679, 992, 721, 1094], [1139, 992, 1179, 1094], [1199, 164, 1228, 260], [1185, 439, 1207, 480], [1189, 742, 1206, 783]], bare: [[266, 1114, 376, 1168], [876, 1038, 987, 1094]] },
+  sedan4: { front: [98, 1054, 212, 1082], head: [[60, 218, 127, 242]], tail: [[681, 1035, 1191, 1074], [1187, 197, 1222, 238], [1166, 483, 1188, 794]], bare: [[262, 1118, 367, 1172], [880, 1120, 988, 1176]] },
+  pickup: { front: [149, 994, 216, 1042], head: [[90, 178, 112, 228]], tail: [[699, 988, 726, 1048], [1117, 988, 1144, 1048], [1178, 187, 1187, 233]], bare: [[272, 1070, 380, 1127], [866, 1078, 975, 1133]] },
+  coupe: { front: [103, 1070, 216, 1099], head: [[47, 206, 120, 230]], tail: [[677, 1043, 857, 1079], [1015, 1043, 1195, 1079], [1190, 177, 1221, 214]], bare: [[250, 1137, 378, 1189], [858, 1124, 1013, 1183]] },
+  sports: { front: [73, 1050, 215, 1094], head: [[61, 166, 154, 206]], tail: [[723, 1030, 827, 1070], [1054, 1030, 1158, 1070], [1201, 136, 1220, 176]], bare: [[255, 1112, 374, 1173], [882, 1110, 999, 1181]] },
+  super: { front: [113, 1162, 165, 1193], head: [[78, 287, 118, 312]], tail: [[678, 1040, 1199, 1072], [1212, 152, 1238, 186]], bare: [[872, 1096, 1007, 1165], [738, 1145, 787, 1177], [1084, 1145, 1135, 1177]] },
+};
+function lampMap(look, rect) {
+  const L = LAMP_PX[look], cx = (rect.front[0] + rect.front[2]) / 512 * 1254, [a, b, c, d] = L.front;
+  return canvasTex(418, 418, (g, W) => {   // a third of the sheet: finer than one painted pixel
+    const fill = (col, rs) => { g.fillStyle = col; for (const [x0, y0, x1, y1] of rs) g.fillRect(x0 * W / 1254, y0 * W / 1254, (x1 - x0) * W / 1254, (y1 - y0) * W / 1254); };
+    g.fillStyle = '#000'; g.fillRect(0, 0, W, W);
+    fill('#f00', [L.front, [2 * cx - c, b, 2 * cx - a, d], ...L.head]); fill('#0f0', L.tail); fill('#00f', L.bare ?? []);
+  });
+}
+// factory paint (the flat-loft fallback, used only if a sheet is missing) and each car's own wheels: rim colour, spoke count, hub/cap colour
+const CAR_LOOK = {
+  kei: { paint: 0xe8e6dc, rim: 0xa8acb0, spokes: 0, cap: 0xc8ccd0 }, wagon: { paint: 0x8a9aa8, rim: 0x9a9ea4, spokes: 0, cap: 0xb0b4b8 },
+  sedan4: { paint: 0x2e3238, rim: 0xb8bcc0, spokes: 10, cap: 0x8a8e94 }, pickup: { paint: 0x8a2a22, rim: 0xe8e8e0, spokes: 0, cap: 0xd0d0c8, chunky: true },
+  coupe: { paint: 0xd8d8d0, rim: 0xc0c4c8, spokes: 12, cap: 0x9a9ea4 }, sports: { paint: 0x2a3e6a, rim: 0x5a5e66, spokes: 5, cap: 0x3a3c42 },
+  super: { paint: 0xd8a020, rim: 0x2a2c30, spokes: 5, cap: 0x9a9ea4, star: true },
+};
+// Paint on a painted sheet: tint only the body-grey texels (low saturation, mid-light), never glass, chrome glints, lamps or
+// grime, so the art survives every colour. uPaint.w = 0 leaves the sheet as painted.
+const PAINT_U = { value: new THREE.Vector4(1, 1, 1, 0) };
+// lit = { map, u } for the seven sheets: map marks the painted lamps (red = head, green = tail), u.x / u.y how bright they burn.
+// Those sheets are shaded in cool greys, so their mask judges colour by its share of the brightness and reaches into the body's shadow side.
+function paintMaskPS1(mat, uPaint, lit = null) { mat.onBeforeCompile = shader => {
+  shader.uniforms.uSnap = PS1.snap; shader.uniforms.uPaint = uPaint;
+  if (lit) { shader.uniforms.uLampMap = { value: lit.map }; shader.uniforms.uLamp = lit.u; shader.uniforms.uLampEnd = { value: lit.end }; }
+  shader.vertexShader = 'uniform vec2 uSnap;\nvarying float vAffW;\n' + shader.vertexShader.replace('#include <project_vertex>',
+    '#include <project_vertex>\n{ vec4 p = gl_Position; if (p.w > 0.0) { p.xy = floor(p.xy / p.w * uSnap + 0.5) / uSnap * p.w; gl_Position = p; } }\nvAffW = gl_Position.w; vMapUv *= vAffW;');
+  shader.fragmentShader = 'varying float vAffW;\nuniform vec4 uPaint;\n' + (lit ? 'varying float vEnd;\nuniform sampler2D uLampMap;\nuniform vec2 uLamp;\nuniform float uLampEnd;\n' : '') + shader.fragmentShader.replace('#include <map_fragment>',
+    'vec4 tx = texture2D( map, vMapUv / vAffW ); float mx = max(tx.r, max(tx.g, tx.b)), mn = min(tx.r, min(tx.g, tx.b));\n' +
+    (lit ? 'vec3 lm = step(0.5, texture2D( uLampMap, vMapUv / vAffW ).rgb) * vec3(step(0.0, vEnd), step(vEnd, 0.0), 1.0) * vec3(step(uLampEnd, abs(vEnd)), step(uLampEnd, abs(vEnd)), 1.0); vec3 lampGlow = tx.rgb * (lm.r * uLamp.x * vec3(1.0, 0.94, 0.8) + lm.g * uLamp.y);\n' +
+      'float pk = uPaint.w * smoothstep(0.08, 0.16, mx) * (1.0 - smoothstep(0.82, 0.95, mx)) * (1.0 - smoothstep(0.28, 0.42, (mx - mn) / max(mx, 0.001))) * (1.0 - max(lm.r, max(lm.g, lm.b)));\n'
+    : 'float pk = uPaint.w * smoothstep(0.16, 0.3, mx) * (1.0 - smoothstep(0.82, 0.95, mx)) * (1.0 - smoothstep(0.05, 0.12, mx - mn));\n') +
+    'tx.rgb = mix(tx.rgb, uPaint.rgb * (0.35 + 1.1 * mx), pk); diffuseColor *= tx;');
+  if (lit) shader.fragmentShader = shader.fragmentShader.replace('#include <lights_fragment_begin>', THREE.ShaderChunk.lights_fragment_begin.replace('( NUM_SPOT_LIGHTS > 0 )', '( 0 )'));   // the only spots are the player's own head lamps: set inside the body, they lit its wheel arches and scuttle from within
+  if (lit) shader.vertexShader = 'varying float vEnd;\n' + shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvEnd = position.z;');   // lamps burn only at their own end of the car
+  if (lit) shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += lampGlow;');
+}; mat.customProgramCacheKey = () => lit ? 'ps1carpaintlit' : 'ps1carpaint'; return mat; }
+paintMaskPS1(carMats.player, PAINT_U);
+// VEHICLES P1: the seven painted sheets (assets/vehicle-skins.js: measured view rects + a body traced from each sheet's
+// silhouette, so mesh and paint agree and the painted wheels stay round). A car whose sheet is missing keeps its flat loft.
+// The trace reads one pixel column per station, so spoilers, intakes and glass glints make it ragged. Smooth it: median
+// over neighbours for roof, width and belt; sills keep the wheel arches (rest of the sill is the run's median); the belt sits
+// where the cabin starts, the glasshouse leaning in, the lower body upright.
+function smoothTrace(t) {
+  const S = t.sections, n = S.length, med = (k, f, r) => { const v = []; for (let j = Math.max(0, k - r); j <= Math.min(n - 1, k + r); j++) v.push(f(S[j])); v.sort((a, b) => a - b); return v[v.length >> 1]; };
+  const arch = z => t.wheels.some(([, wz]) => Math.abs(z - wz) < t.wheelR * 1.15);
+  const sills = S.filter(s => !arch(s[0])).map(s => s[2]).sort((a, b) => a - b), sill = sills[sills.length >> 2];
+  const out = S.map((s, k) => {
+    const yt = med(k, q => q[5], 2), w = med(k, q => q[1], 2);
+    const yb = arch(s[0]) ? s[2] : Math.min(med(k, q => q[2], 3), sill + 0.3);   // a spoiler or deck above the tail is not body
+    const cab = yt - med(k, q => q[3], 3) > 0.22, ybelt = Math.max(yb + 0.04, Math.min(yt - 0.03, cab ? med(k, q => q[3], 3) : yt - 0.05));
+    return [s[0], w, yb, ybelt, w * (cab ? 0.8 : 0.95), yt];
+  });
+  for (const [k, j] of [[0, 1], [n - 1, n - 2]]) { const q = out[j]; out[k] = [S[k][0], q[1] * 0.9, q[2] + 0.04, q[3] - 0.02, q[4] * 0.9, q[5] - 0.03]; }   // ends: the neighbour, tucked in
+  return out;
+}
+const SKINCAR = {};
+for (const [look, sk] of Object.entries(window.ME_SKINCARS ?? {})) if (window.ME_TEX?.['car_' + look] && CAR_TYPES[look]) {
+  SKINCAR[look] = { type: { ...sk.type, sections: smoothTrace(sk.type), lamps: 'spots', spots: SKIN_LAMPS[look], traced: true, skinH: sk.height }, rect: sk.rect, tex: loadTex('car_' + look, false), lampMap: lampMap(look, sk.rect) };
+}
+// The Kirin's intakes and louvres made its traced belt jump 40 cm from station to station, which cut dark slices into the
+// shoulder. Its belt follows the drawn window sill, then climbs the haunch to the tail.
+if (SKINCAR.super) for (const q of SKINCAR.super.type.sections) {
+  const z = q[0], haunch = clamp((-0.5 - z) / 0.9, 0, 1), deck = clamp((-0.9 - z) / 0.5, 0, 1);
+  if (z < 0.95) { q[3] = Math.min(q[5] - 0.05, 0.66 + 0.18 * haunch); q[4] = q[1] * (0.78 + 0.14 * deck); }
+  else q[3] = q[5] - 0.05;
+  if (z < -1.62) q[2] = 0.13 + 0.08 * clamp((-1.9 - z) / 0.28, 0, 1);   // the valance behind the rear wheel, one clean line up to the exhausts
+}
+if (SKINCAR.super) SKINCAR.super.type.sections.splice(0, 2, [2.18, 0.64, 0.14, 0.34, 0.6, 0.38], [2, 0.75, 0.12, 0.45, 0.71, 0.5]);   // the drawn nose is a low wedge, not a block
+// The silhouette includes the wing over empty air. End the loft at the boot lid.
+if (SKINCAR.sports) {
+  const sections = SKINCAR.sports.type.sections;
+  sections.splice(-4, 4, [-1.631,.83,.19,.76,.78,.865], [-1.763,.82,.20,.76,.77,.86],
+    [-1.959,.80,.22,.75,.76,.85], [-2.138,.76,.26,.73,.72,.825]);
+}
+function raijinWing(body, paint) {
+  const wing = new THREE.Group();
+  wing.name = 'Raijin wing';
+  const part = (x,y,z,w,h,d,color) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), ps1(new THREE.MeshLambertMaterial({color})));
+    m.position.set(x,y,z); wing.add(m);
+  };
+  const finish = paintOf(paint).hex ?? 0xb4b3bb;
+  for (const side of [-1,1]) {
+    part(side*.47,.854,-1.91,.115,.034,.235,0x282630);
+    part(side*.47,.95,-1.91,.058,.18,.142,finish);
+    part(side*.771,1.055,-1.94,.028,.105,.295,finish);
+  }
+  part(0,1.055,-1.94,1.55,.055,.264,finish);
+  body.add(wing);
+}
+// one material per car instance: its own paint uniform, the sheet shared (disposeTree frees the material, never the texture)
+function skinCarMat(look, hex, lamp) {
+  const u = { value: new THREE.Vector4(1, 1, 1, 0) }; if (hex != null) { const c = C(hex); u.value.set(c.r, c.g, c.b, 1); }
+  return paintMaskPS1(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, map: SKINCAR[look].tex, color: new THREE.Color(1.15, 1.15, 1.15) }), u, { map: SKINCAR[look].lampMap, u: lamp, end: SKINCAR[look].type.len / 2 - 0.34 });
+}
+// The Kirin's painted lids are closed pop-ups: with the lights on they stand up, a painted housing round a lit lens.
+function kirinPopups(paint) {
+  const g = new THREE.Group(), h = new Builder(), l = new Builder(), col = C(paintOf(paint).hex ?? 0xb4b3bb); g.name = 'Kirin pop-ups';
+  for (const sx of [-1, 1]) {
+    h.box(sx * 0.5, 0.63, 1.7, 0.42, 0.15, 0.24, col); h.box(sx * 0.5, 0.632, 1.822, 0.37, 0.115, 0.012, C(0x17171b));
+    l.box(sx * 0.5, 0.632, 1.83, 0.32, 0.08, 0.012, C(0xfff2d8));
+  }
+  g.add(new THREE.Mesh(h.geometry(), ps1(new THREE.MeshLambertMaterial({ vertexColors: true }))), new THREE.Mesh(l.geometry(), carMats.lamps));
+  return g;
+}
+// DEFAULT (Q2 option a, Malek may change it): a job rides in the open bed as strapped crates, one per cargo slot.
+const BED_LOAD = { kei: { y: 0.92, z: -0.12, hw: 0.72 }, pickup: { y: 1.23, z: -0.55, hw: 0.81 } };
+function bedLoad(look, n) {
+  const { y, z, hw } = BED_LOAD[look], b = new Builder(), S = 0.56, H = 0.5, wood = [0x9a7248, 0x8a6440, 0xa67c50], dark = C(0x4a3420), strap = C(0xd8782a), steel = C(0x8a8e94);
+  const spots = n === 1 ? [[0, 0]] : n === 2 ? [[-0.31, 0], [0.31, 0]] : [[-0.31, 0], [0.31, 0], [0, 0.68]];
+  spots.forEach(([x, back], k) => {
+    const cz = z - back, w = C(wood[k]);
+    b.box(x, y + 0.006, cz, S + 0.1, 0.012, S + 0.1, C(0x0c0b0a));                          // contact shadow
+    b.box(x, y + H / 2 + 0.01, cz, S - 0.03, H - 0.02, S - 0.03, dark);                       // the dark inside, seen between the boards
+    for (let r = 0; r < 3; r++) { const by = y + 0.09 + r * 0.165;                           // three boards a side
+      for (const e of [-1, 1]) { b.box(x, by, cz + e * (S / 2 - 0.01), S, 0.135, 0.02, w); b.box(x + e * (S / 2 - 0.01), by, cz, 0.02, 0.135, S, w); } }
+    for (let r = 0; r < 4; r++) b.box(x - S / 2 + 0.07 + r * 0.14, y + H + 0.005, cz, 0.125, 0.02, S, w);   // lid boards
+    for (const ex of [-1, 1]) for (const ez of [-1, 1]) b.box(x + ex * (S / 2), y + H / 2, cz + ez * (S / 2), 0.05, H, 0.05, w.clone().multiplyScalar(0.72));   // corner posts
+  });
+  for (const back of n === 3 ? [0, 0.68] : [0]) for (const dz of [-0.13, 0.13]) {               // two webbing straps a row, from rail to rail over the top
+    const cz = z - back + dz, top = y + H + 0.022, half = (n > 1 && back === 0 ? 0.31 : 0) + S / 2 + 0.03, a = cz - 0.025, c = cz + 0.025;
+    b.box(0, top, cz, half * 2, 0.012, 0.05, strap);
+    for (const e of [-1, 1]) {
+      const p = [e * half, top, a], q = [e * half, top, c], r = [e * (hw - 0.02), y + 0.015, c], t = [e * (hw - 0.02), y + 0.015, a];
+      b.quad(p, q, r, t, strap); b.quad(t, r, q, p, strap); b.box(e * (hw - 0.02), y + 0.03, cz, 0.05, 0.06, 0.07, steel);
+    }
+    b.box(half * 0.5, top + 0.014, cz, 0.1, 0.03, 0.065, steel);                                  // ratchet
+  }
+  const m = new THREE.Mesh(b.geometry(), ps1(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }))); m.name = 'bed load ' + n; m.visible = false; return m;
+}
+function playerWheels(root, t, look) {
+  const wb = new Builder(), R = t.wheelR;
+  if (!look) {   // the starter's wheels, exactly as v1.5.1
+    wb.cyl(0, 0, 0, R, 0.2, C(0x1e1e20), 12, 'x', C(0x2c2c2e));
+    for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2; wb.box(0.105, Math.cos(a) * 0.12, Math.sin(a) * 0.12, 0.02, 0.05, 0.2, C(0xb0a070), { rotY: 0 }); }
+    wb.cyl(0.1, 0, 0, 0.2, 0.02, C(0x8a8060), 12, 'x');
+  } else {
+    wb.cyl(0, 0, 0, R, look.chunky ? 0.26 : 0.21, C(0x1e1e20), 12, 'x', C(0x2c2c2e));
+    const rr = R * 0.66;
+    wb.cyl(0.1, 0, 0, rr, 0.02, C(look.rim), 12, 'x');
+    if (look.spokes) for (let k = 0; k < look.spokes; k++) { const a = k / look.spokes * Math.PI * 2; wb.box(0.115, Math.cos(a) * rr * 0.5, Math.sin(a) * rr * 0.5, 0.02, look.star ? 0.06 : 0.035, rr * 0.95, C(look.cap), { rotY: 0 }); }
+    wb.cyl(0.12, 0, 0, look.spokes ? rr * 0.22 : rr * 0.7, 0.02, C(look.cap), 10, 'x');
+  }
+  const wg = wb.geometry(), wheels = [];
+  for (const [wx, wz] of t.wheels) for (const sx of [-1, 1]) {
+    const pivot = new THREE.Group(); pivot.position.set(sx * wx, R, wz);
+    const w = new THREE.Mesh(wg, carMats.body); if (sx < 0) w.rotation.y = Math.PI;
+    const spin = new THREE.Group(); spin.add(w); pivot.add(spin); root.add(pivot);
+    wheels.push({ pivot, spin, front: wz > 0 });
+  }
+  return wheels;
+}
+// Any car as a drivable/parked mesh. paint: a PAINT_SET id. Same userData shape as makePlayerCar.
+function makeCarBody(id, paint = 'factory') {
+  const look = CARS[id].look;
+  if (look === 'kitsune') return makePlayerCar();
+  const sk = SKINCAR[look];
+  if (sk) {   // the painted sheet: factory = the sheet's own grey; a paint tints only its body-grey texels
+    const t = sk.type, g = loftBody(t, 0xdcdcdc, { noWheels: true, skin: sk.rect });
+    const root = new THREE.Group(), body = new THREE.Group(), tailMat = glowMaterial(), lamp = { value: new THREE.Vector2(0, 0) }; tailMat.color.setScalar(0);   // parked: everything off
+    body.add(new THREE.Mesh(g.body, skinCarMat(look, paintOf(paint).hex, lamp)), new THREE.Mesh(g.tail, tailMat));
+    const lampMesh = look === 'super' ? kirinPopups(paint) : null; if (lampMesh) { lampMesh.visible = false; body.add(lampMesh); }
+    const loads = BED_LOAD[look] ? [1, 2, 3].map(n => bedLoad(look, n)) : []; if (loads.length) body.add(...loads);
+    if (look === "sports") raijinWing(body, paint);
+    const front = new THREE.Mesh(g.front, carMats.front); front.renderOrder = 2; front.visible = false; body.add(front);
+    root.add(body, CAR_SHADOW(t.wid, t.len));
+    root.userData = { body, wheels: playerWheels(root, t, CAR_LOOK[look]), tailMat, front, skinned: true, lamp, lampMesh, loads };
+    return root;
+  }
+  const t = CAR_TYPES[look], L = CAR_LOOK[look], hex = paintOf(paint).hex ?? L.paint, doors = new Builder();
+  const g = loftBody(t, hex, { doors, noWheels: true, lower: 0x2c2e32 });
+  const d = new Builder(), zR = t.sections[t.sections.length - 1][0], zF = t.sections[0][0];
+  if (t.bed) {   // open bed: dark floor, gate rails on three sides
+    const [b0, b1] = t.bed, yb = t.sections.find(s => s[0] <= b0)[5], hw = t.wid / 2 - 0.04;
+    d.box(0, yb + 0.005, (b0 + b1) / 2, hw * 2 - 0.1, 0.01, b0 - b1 - 0.08, C(0x2a2a2e));
+    for (const sx of [-1, 1]) d.box(sx * hw, yb + 0.08, (b0 + b1) / 2, 0.05, 0.16, b0 - b1, C(hex));
+    d.box(0, yb + 0.08, b1 + 0.03, hw * 2, 0.16, 0.05, C(hex));
+    if (look === 'kei') d.box(0, 1.3, 0.47, 1.3, 0.7, 0.03, C(0x3a3c40));   // mesh guard behind the cab
+  }
+  d.box(0, 0.73, zR - 0.01, 0.3, 0.025, 0.02, C(0xfff2c8));   // plate lamp
+  d.box(0, 0.48, zR - 0.005, 0.34, 0.12, 0.02, C(0xe8e4d8));    // blank plate
+  d.box(0, (t.sections[0][2] + t.sections[0][3]) / 2, zF + 0.005, 0.34, 0.11, 0.02, C(0xe8e4d8));
+  const root = new THREE.Group(), body = new THREE.Group();
+  const tailMat = glowMaterial(); tailMat.color.setScalar(0.5);
+  body.add(new THREE.Mesh(doors.geometry(), ps1(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }))));
+  body.add(new THREE.Mesh(g.body, carMats.body), new THREE.Mesh(d.geometry(), carMats.body), new THREE.Mesh(g.lamps, carMats.lamps), new THREE.Mesh(g.tail, tailMat));
+  const front = new THREE.Mesh(g.front, carMats.front); front.renderOrder = 2; front.visible = false; body.add(front);
+  root.add(body, CAR_SHADOW(t.wid, t.len));
+  root.userData = { body, wheels: playerWheels(root, t, L), tailMat, front };
+  return root;
+}
+// Swap the driven car's mesh (buy, switch, rental, respray). The starter keeps its painted sheet; paint tints its grey only.
+function rebuildPlayerCar() {
+  if (!playerMesh) return;
+  const id = curCar(), p = paintOf(G.P.rental ? 'factory' : G.P.cars[id]?.paint);
+  if (playerMesh.userData.carId === id && playerMesh.userData.paint === p.id) return;
+  scene.remove(playerMesh); disposeTree(playerMesh);
+  playerMesh = makeCarBody(id, p.id); playerMesh.userData.carId = id; playerMesh.userData.paint = p.id; scene.add(playerMesh);
+  if (CARS[id].look === 'kitsune') { const c = C(p.hex ?? 0xffffff); PAINT_U.value.set(c.r, c.g, c.b, p.hex == null ? 0 : 1); }
+  if (typeof setCockpitCar === 'function') setCockpitCar(id);
+}
+// geometry is the car's own except the shared shadow plane; materials are the shared car set except the tail glow and door glass
+function disposeTree(o) { o.traverse(m => { if (!m.isMesh || m.material?.userData?.shared) return; m.geometry?.dispose(); if (![carMats.body, carMats.player, carMats.lamps, carMats.front].includes(m.material)) m.material?.dispose?.(); }); }
 
 // =============================================================================
 // COLLISION: every solid thing is an oriented box in the ground plane (x, z) with yaw.
@@ -2341,14 +2639,14 @@ function resolveWall(b, c, e = 0.12, mu = 0.32) {
 // PLAYER CAR: a 2D rigid body driven by a bicycle model with tyre saturation, weight transfer,
 // a torque curve and an automatic gearbox (manual optional).
 // =============================================================================
-const SPEC = { m: 1050, I: 1500, a: 1.1, b: 1.3, h: 0.5, r: 0.3, gears: [3.25, 2.05, 1.45, 1.12, 0.9], final: 4.3, rev: 3.4, idle: 850, red: 7400, brake: 9800, tank: 40, rearB: 15 };   // rearB: rear cornering stiffness (14 until Round 1: a touch less slide)
+const SPEC = { m: 1050, I: 1500, a: 1.1, b: 1.3, h: 0.5, r: 0.3, gears: [3.25, 2.05, 1.45, 1.12, 0.9], final: 4.3, rev: 3.4, idle: 850, red: 7400, brake: 9800, tank: 40, rearB: 15, tq: 150, drag: 0.4, hw: 0.86, hl: 2.12, mu: 1, wetK: 1, burn: 1, heat: 1, cool: 1, frag: 1, note: 1 };   // VEHICLES: applyCar() overwrites these per car; the starter's are v1.5.1's   // rearB: rear cornering stiffness (14 until Round 1: a touch less slide)
 const DRIFT = { cap: 0.8, B: 15, lim: 0.55, grip: 0.12, K: 60, Kv: 15, out: 0.9 };   // rear grip and stiffness at full drift mode (Shift held)
 const car = {};
 function resetCar(s, u, yawOff = 0) {
   const f = roadFrame(s, {});
   Object.assign(car, {
     x: f.x + f.rx * u, z: f.z + f.rz * u, y: f.y, yaw: f.h + yawOff, vx: 0, vz: 0, w: 0,
-    hw: 0.86, hl: 2.12, invM: 1 / SPEC.m, invI: 1 / SPEC.I, kind: 'player',
+    hw: SPEC.hw, hl: SPEC.hl, invM: 1 / SPEC.m, invI: 1 / SPEC.I, kind: 'player',
     s, u, steer: 0, delta: 0, throttle: 0, brake: 0, hand: false, drift: 0, gear: 1, rpm: SPEC.idle, shiftT: 0, revHold: 0,
     engineOn: false, crank: 0, ax: 0, ay: 0, pitch: 0, roll: 0, pitchV: 0, rollV: 0, slip: 0, spin: 0,
     scrape: 0, contactCd: 0, lastHit: 0, heave: 0, heaveV: 0,
@@ -2357,7 +2655,7 @@ function resetCar(s, u, yawOff = 0) {
 function carSpeed() { return Math.hypot(car.vx, car.vz); }
 function torqueAt(rpm) {
   if (rpm > SPEC.red + 100) return 0;
-  return 150 * (rpm < 4800 ? 0.6 + 0.4 * (rpm / 4800) : 1 - 0.32 * ((rpm - 4800) / 2700));
+  return SPEC.tq * (rpm < 4800 ? 0.6 + 0.4 * (rpm / 4800) : 1 - 0.32 * ((rpm - 4800) / 2700));
 }
 function stepCar(dt, input, env) {
   const fx = Math.sin(car.yaw), fz = Math.cos(car.yaw), lx = Math.cos(car.yaw), lz = -Math.sin(car.yaw);
@@ -2423,7 +2721,7 @@ function stepCar(dt, input, env) {
   const af = Math.atan2(vy + SPEC.a * car.w, sv) - car.delta * Math.sign(vx || 1);
   const ar = Math.atan2(vy - SPEC.b * car.w, sv);
   const tyre = (alpha, Nmax, B = 9) => -Nmax * Math.sin(1.4 * Math.atan(B * alpha));
-  const rearCap = Math.sqrt(Math.max(0.04 * (mu * Nr) ** 2, (mu * Nr) ** 2 - Fxr * Fxr)) * lerp(1, input.hand ? 0.42 : DRIFT.cap, car.drift);
+  const rearCap = Math.sqrt(Math.max(0.04 * (mu * Nr) ** 2, (mu * Nr) ** 2 - Fxr * Fxr)) * lerp(1, input.hand ? 0.42 : DRIFT.cap * SPEC.dcap, car.drift);
   // load sensitivity: a tyre's cornering stiffness grows with the square root of its load, so braking
   // (front loaded, rear light) cannot flip the car into oversteer; the rear is stiffer, a stable road car
   const Nf0 = m * g * SPEC.b / L, Nr0 = m * g * SPEC.a / L;
@@ -2431,7 +2729,7 @@ function stepCar(dt, input, env) {
   const Fyf = tyre(af, frontCap, 8 * Math.sqrt(Nf0 / Nf) * mu * Nf / frontCap), Fyr = tyre(ar, rearCap, lerp(SPEC.rearB, input.hand ? 9 : DRIFT.B, car.drift) * Math.sqrt(Nr0 / Nr));
   car.slip = Math.max(Math.abs(ar) > 0.12 ? (Math.abs(ar) - 0.12) * 4 : 0, car.spin * 0.6, Math.abs(af) > 0.16 ? (Math.abs(af) - 0.16) * 3 : 0) * clamp(speed / 6, 0, 1);
   const cd = Math.cos(car.delta), sd = Math.sin(car.delta);
-  const drag = 0.4 * Math.hypot(vx, vy), roll = 160 * Math.sign(vx) * clamp(Math.abs(vx), 0, 1);
+  const drag = SPEC.drag * Math.hypot(vx, vy), roll = 160 * Math.sign(vx) * clamp(Math.abs(vx), 0, 1);
   let Fx = Fxr + Fxf * cd - Fyf * sd - drag * vx - roll - m * g * env.grade;
   let Fy = Fyr + Fyf * cd + Fxf * sd - drag * vy * 3;
   const torque = SPEC.a * (Fyf * cd + Fxf * sd) - SPEC.b * Fyr;
@@ -2447,7 +2745,7 @@ function stepCar(dt, input, env) {
   // is pulled toward what the steering asks for, capped at what the grip can turn (stability control), so a held full
   // lock no longer swaps ends and a lane change cannot pendulum. car.drift blends the two, so letting go of Shift eases from one to the other.
   if (vx > 2) {
-    const beta = Math.atan2(vy, vx), overD = beta - clamp(beta, -DRIFT.lim, DRIFT.lim);
+    const beta = Math.atan2(vy, vx), overD = beta - clamp(beta, -DRIFT.lim * SPEC.dlim, DRIFT.lim * SPEC.dlim);
     car.w += overD * DRIFT.K * car.drift * dt;
     const overG = Math.abs(beta) - DRIFT.grip;
     if (overG > 0 && car.drift < 1) { const wRef = clamp(vx * Math.tan(car.delta) / L, -mu * 9.81 / vx, mu * 9.81 / vx); car.w += (wRef - car.w) * Math.min(1, DRIFT.Kv * dt) * Math.min(1, overG / 0.05) * (1 - car.drift); }
@@ -2837,57 +3135,204 @@ function buildBobble(sc) {
   const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.046 * S, 0.05 * S, 0.006, 16), rubber); cup.position.y = -0.026;                 // suction cup on the vinyl
   BOB.group.add(body, lower, stand, cup); BOB.spring = lower; BOB.head = pivot; sc.add(BOB.group);
 }
+// ---------- cockpit parts ------------------------------------------------------------------------
+// The gauge picture in metres on the binnacle and in canvas pixels. foot, dial and small come from the car's own binnacle.
+const CL = { w: 0.290, h: 0.092, y0: 0.070, W: 1024, H: 325 };
+CL.px = CL.W / CL.w; CL.X = x => CL.W / 2 + x * CL.px; CL.Y = y => CL.H - (y - CL.y0) * CL.px;
+// Where the big km/h and gear read out. 'cluster' is the default; Malek may choose 'pod' (a lit block on the dash left of the wheel).
+const READOUT = 'cluster';
+// Lay a mesh's texture in metres, by the axis each face looks along, so the grain keeps one size on every part.
+function metricUV(mesh) {
+  const g = mesh.geometry, p = g.attributes.position, n = g.attributes.normal, uv = g.attributes.uv;
+  for (let i = 0; i < p.count; i++) {
+    const x = Math.abs(n.getX(i)), y = Math.abs(n.getY(i)), z = Math.abs(n.getZ(i));
+    if (y >= x && y >= z) uv.setXY(i, p.getX(i), -p.getZ(i)); else if (x >= z) uv.setXY(i, p.getZ(i), p.getY(i)); else uv.setXY(i, p.getX(i), p.getY(i));
+  }
+  return mesh;
+}
+// Each car's own upholstery: a clean patch of its painted fascia (dash_trim_<look>, 256 x 64), away from the printed vents and
+// dials, mirrored into a seamless tile. The patches are all near the same grey, so `tint` carries the car's colour and the
+// patch only its grain. `line`: the seam across the deck.
+const TRIM = {
+  kei: { at: [118, 3, 60, 18], tint: 0xd8cba8, line: 0x6a5c44 }, wagon: { at: [180, 41, 24, 20], tint: 0x4a6c98, line: 0x9ab4d0 },
+  sedan: { at: [210, 46, 42, 16], tint: 0x84634c, line: 0xd6dade }, pickup: { at: [36, 3, 46, 16], tint: 0x76784a, line: 0x2c2c20 },
+  coupe: { at: [8, 40, 28, 22], tint: 0x8e5052, line: 0xf04a38 }, sports: { at: [8, 46, 24, 14], tint: 0x7c8694, line: 0xc89058 },
+  super: { at: [2, 31, 9, 16], tint: 0x3a3a42, line: 0xff2a22, stitched: true } };
+function trimTile(name, { at: [x, y, w, h], tint }) {
+  const tex = canvasTex(w * 2, h * 2, () => {}, { repeat: true }), g = tex.userData.ctx, img = new Image(), t = [tint >> 16, tint >> 8 & 255, tint & 255];
+  tex.repeat.set(1 / (w * 2 * 0.004), 1 / (h * 2 * 0.004));   // 4 mm to a texel
+  img.onload = () => {
+    for (const mx of [0, 1]) for (const my of [0, 1]) { g.setTransform(mx ? -1 : 1, 0, 0, my ? -1 : 1, mx * w * 2, my * h * 2); g.drawImage(img, x, y, w, h, 0, 0, w, h); }
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    const im = g.getImageData(0, 0, w * 2, h * 2), d = im.data; let sum = 0;
+    for (let i = 0; i < d.length; i += 4) sum += d[i] + d[i + 1] + d[i + 2];
+    const mean = sum / (d.length / 4);
+    for (let i = 0; i < d.length; i += 4) { const k = clamp((d[i] + d[i + 1] + d[i + 2]) / mean, 0.5, 1.7); for (let c = 0; c < 3; c++) d[i + c] = Math.min(255, t[c] * k); }
+    g.putImageData(im, 0, 0); tex.needsUpdate = true;
+  };
+  img.src = window.ME_TEX[name];
+  return TEX[name] = tex;
+}
+// Air vents, real depth: a body with a mouth cut through it, a proud bezel, 42 mm of dark throat, slats and vanes set back inside.
+const VENTS = {
+  rect: { w: 0.078, h: 0.058, slats: 4, bezel: 0x4a4b52 }, wide: { w: 0.08, h: 0.05, slats: 3, bezel: 0x9a9ca2 },
+  fine: { w: 0.079, h: 0.06, slats: 6, bezel: 0x3a3b42 }, round: { r: 0.034, slats: 3, bezel: 0xb4ada0 }, ringed: { r: 0.036, slats: 5, bezel: 0xb8b2a8 } };
+function buildVent({ w, h, r, slats, bezel }, trim) {
+  const g = new THREE.Group(), W = 0.1, H = 0.092, D = 0.046;
+  const outline = (hw, hh, c = 0.008) => [[-hw + c, -hh], [hw - c, -hh], [hw, -hh + c], [hw, hh - c], [hw - c, hh], [-hw + c, hh], [-hw, hh - c], [-hw, -hh + c]].map(p => new THREE.Vector2(...p));
+  const mouth = grow => r ? Array.from({ length: 16 }, (_, i) => new THREE.Vector2(Math.cos(i * Math.PI / 8) * (r + grow), Math.sin(i * Math.PI / 8) * (r + grow))) : outline(w / 2 + grow, h / 2 + grow, 0.005 + grow * 0.4);
+  const cut = (out, hole, depth) => { const s = new THREE.Shape(out); s.holes.push(new THREE.Path(hole)); return new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: false }); };
+  const add = (geo, mat, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; g.add(m); return m; };
+  metricUV(add(cut(outline(W / 2, H / 2), mouth(0.001), D), trim, 0, 0, -D));
+  add(cut(mouth(0.006), mouth(0), 0.006), new THREE.MeshLambertMaterial({ color: bezel, emissive: 0x0c0c0e }), 0, 0, -0.001).name = 'vent bezel';
+  // the throat: walls fall from dark grey at the mouth to black at the back
+  const m = mouth(0), wall = new Builder(), lit = C(0x34343a), deep = C(0x020203);
+  for (let i = 0; i < m.length; i++) {
+    const a = m[i], b = m[(i + 1) % m.length]; wall.quad([a.x, a.y, 0.002], [a.x, a.y, -D + 0.004], [b.x, b.y, -D + 0.004], [b.x, b.y, 0.002], lit);
+    for (const k of [1, 2, 4]) { const o = wall.c.length - 18 + k * 3; wall.c[o] = deep.r; wall.c[o + 1] = deep.g; wall.c[o + 2] = deep.b; }
+  }
+  add(wall.geometry(), new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })).name = 'vent throat';
+  add(new THREE.ShapeGeometry(new THREE.Shape(m)), new THREE.MeshBasicMaterial({ color: 0x020203 }), 0, 0, -D + 0.004).name = 'vent back';
+  const hh = r ?? h / 2, half = y => r ? Math.sqrt(Math.max(0, r * r - y * y)) : w / 2, b = new Builder();
+  for (let i = 0; i < slats; i++) {   // each slat leans down toward the driver: light top, dark underside
+    const y = -hh + (i + 0.5) * 2 * hh / slats, x = half(Math.abs(y) + 0.002) - 0.001, zf = -0.007, zb = -0.022, t = 0.0014, dy = 0.0055;
+    const F = (sx, up) => [sx * x, y - dy / 2 + up * t, zf], K = (sx, up) => [sx * x, y + dy / 2 + up * t, zb];
+    b.quad(F(-1, 1), F(1, 1), K(1, 1), K(-1, 1), C(0x6c6d76)); b.quad(F(-1, -1), F(1, -1), F(1, 1), F(-1, 1), C(0x9a9ba4)); b.quad(K(-1, -1), K(1, -1), F(1, -1), F(-1, -1), C(0x121216));
+  }
+  for (const x of [-0.5, 0, 0.5]) { const vx = x * (r ?? w / 2) * 1.1, vh = r ? half(vx) - 0.002 : hh; b.box(vx, 0, -0.03, 0.002, vh * 2, 0.012, C(0x1c1c22)); }   // vanes behind the slats
+  const mid = -hh + (Math.floor(slats / 2) + 0.5) * 2 * hh / slats; b.box(0, mid - 0.002, -0.005, 0.011, 0.007, 0.009, C(0x5a5b64));   // thumb tab on the middle slat
+  add(b.geometry(), new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })).name = 'vent slats';
+  return g;
+}
+// The binnacle for one wheel opening (k: opening over the super's 0.165). Metres before the scale k, origin at the wheel hub.
+// Its foot stops above the subtitle strip at the bottom of the screen (86% of the way down from the horizon), its brow meets the
+// inside of the rim, and the dials take the largest radius that leaves 15 mm under the brow and a centre column for the gear.
+function buildBinnacle(k, { cowl: cowlMat, dark, plastic, edge }) {
+  const RO = 0.164, RI = 0.1605, foot = (0.0861 + 0.0038 * k) / k, low = foot + 0.002, top = RI - 0.0155, L = { k, foot };
+  for (let r = 0.045; r > 0.015; r -= 0.0001) { const y = low + r, x = Math.sqrt(Math.max(0, (top - r) ** 2 - y * y)); if (x >= r + 0.018) { L.dial = { x, y, r }; break; } }
+  for (let r = 0.022; r > 0.008; r -= 0.0001) { const y = low + r, x = Math.sqrt((RI - 0.003 - r) ** 2 - y * y); if (Math.hypot(x - L.dial.x, y - L.dial.y) >= L.dial.r + r + 0.001) { L.small = { x, y, r }; break; } }
+  const bin = L.group = new THREE.Group(); bin.scale.setScalar(k);
+  const part = (geo, mat, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; bin.add(m); return m; };
+  const arch = (r, y) => { const a = Math.asin(y / r), s = new THREE.Shape(); s.moveTo(-Math.cos(a) * r, y); s.lineTo(Math.cos(a) * r, y); s.absarc(0, 0, r, a, Math.PI - a, false); return s; };
+  part(new THREE.ExtrudeGeometry(arch(RO, foot - 0.003), { depth: 0.010, bevelEnabled: false, curveSegments: 20 }), dark, 0, 0, 0.036);
+  part(new THREE.BoxGeometry(2 * Math.sqrt(RO * RO - foot * foot), 0.003, 0.014), edge, 0, foot - 0.0015, 0.046);                 // the sill under the dials
+  part(new THREE.BoxGeometry(0.056, foot + 0.02, 0.014), plastic, 0, foot / 2 - 0.01, 0.041);        // column neck, up from the hub
+  // The brow: a real lip over the dials, deepest at the top and running out down the sides.
+  const b = new Builder(), lip = new Builder(), N = 22, a0 = Math.asin(foot / RI), grey = c => new THREE.Color(c, c, c);
+  const ring = i => { const t = i / N, a = a0 + (Math.PI - 2 * a0) * t, z = 0.052 + 0.026 * Math.sin(Math.PI * t) ** 0.6, P = (r, d) => [Math.cos(a) * r, Math.sin(a) * r, d]; return [P(RO, 0.036), P(RO, z - 0.003), P(RO - 0.0015, z), P(RI, z - 0.001), P(RI, 0.046)]; };
+  for (let i = 0; i < N; i++) {
+    const p = ring(i), q = ring(i + 1);
+    for (const [j, c, to] of [[0, 1, b], [1, 1, lip], [2, 1, lip], [3, 0.3, b]]) to.quad(p[j], p[j + 1], q[j + 1], q[j], grey(c));
+  }
+  L.brow = metricUV(part(b.geometry(), cowlMat));
+  part(lip.geometry(), new THREE.MeshLambertMaterial({ color: 0x8a8a92, emissive: 0x16161a, side: THREE.DoubleSide }));   // the rolled edge catches the light
+  // gauge face, cut to the arch
+  const face = new THREE.ShapeGeometry(arch(RI, foot), 20), fp = face.attributes.position;
+  for (let i = 0; i < fp.count; i++) face.attributes.uv.setXY(i, fp.getX(i) / CL.w + 0.5, (fp.getY(i) - CL.y0) / CL.h);
+  L.face = part(face, new THREE.MeshBasicMaterial({ map: clusterTex }), 0, 0, 0.047); L.face.castShadow = false;
+  for (const side of [-1, 1]) for (const [d, tube] of [[L.dial, 0.0013], [L.small, 0.001]]) part(new THREE.TorusGeometry(d.r, tube, 4, 28), edge, side * d.x, d.y, 0.0475);
+  // The brow's own shade on the face under it, darkest at the root.
+  const pos = [], col = [], idx = [], R = [[RI, 0.92], [RI - 0.0145, 0.6], [RI - 0.0315, 0]];
+  for (let i = 0; i <= N; i++) for (const [r, c] of R) { const a = a0 + (Math.PI - 2 * a0) * i / N; pos.push(Math.cos(a) * r, Math.max(foot, Math.sin(a) * r), 0); col.push(0, 0, 0, c); }
+  for (let i = 0; i < N; i++) for (let j = 0; j < 2; j++) { const a = i * 3 + j; idx.push(a, a + 3, a + 1, a + 1, a + 3, a + 4); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 4)); g.setIndex(idx);
+  part(g, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide }), 0, 0, 0.0492).castShadow = false;
+  return L;
+}
+// The alternative readout (READOUT = 'pod'): a lit block standing on the deck left of the wheel.
+function buildReadoutPod(sc, plastic, dark) {
+  const pod = new THREE.Group(); pod.position.set(-0.33, -0.142, -0.774); pod.rotation.y = 0.36; sc.add(pod);
+  const add = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); pod.add(m); return m; };
+  add(new THREE.BoxGeometry(0.094, 0.24, 0.068), plastic, 0.019, -0.095, -0.036); add(new THREE.BoxGeometry(0.148, 0.05, 0.052), dark, 0, 0, -0.022);
+  const cv = document.createElement('canvas'); cv.width = 240; cv.height = 70;
+  COCK.digital = add(new THREE.PlaneGeometry(0.139, 0.041), new THREE.MeshBasicMaterial({ map: lowResTex(cv, 2) }), 0, 0, 0.006);
+}
 function buildCockpit() {
   const sc = COCK.scene;
   cockAmbient = new THREE.AmbientLight(0x5c5e70, 3); sc.add(cockAmbient);
   cockLight = new THREE.DirectionalLight(0xffa050, 0); cockLight.position.set(0.3, 1, -0.6); sc.add(cockLight);
+  // The street lamps' light throws real shadows from the parts on the dash (only those cast: the roof and pillars do not).
+  cockLight.castShadow = true; cockLight.target.position.set(0, -0.3, -0.85); cockLight.position.add(cockLight.target.position); sc.add(cockLight.target);
+  Object.assign(cockLight.shadow.camera, { left: -0.85, right: 0.85, top: 0.45, bottom: -0.45, near: 0.3, far: 1.9 }); cockLight.shadow.mapSize.set(1024, 512); cockLight.shadow.bias = -0.002; cockLight.shadow.normalBias = 0.002;
   cockGlow = new THREE.PointLight(0xffb347, 0.18, 0.9, 1.2); cockGlow.position.set(0, -0.2, -0.62); sc.add(cockGlow);
   const grain = canvasTex(128, 128, (g, w, h) => {
     g.fillStyle = '#5a5b60'; g.fillRect(0, 0, w, h);   // MWAH: lighter vinyl grain; the dash was multiplying down to pure black
     const r = mulberry(3); for (let i = 0; i < 2200; i++) { const v = 74 + r() * 30; g.fillStyle = `rgb(${v},${v},${v + 3})`; g.fillRect(r() * w, r() * h, 1, 1); }
   }, { repeat: true });
-  grain.repeat.set(6, 3);
-  const vinyl = new THREE.MeshLambertMaterial({ color: 0x9898a2, map: grain });
+  grain.repeat.set(4, 5.5);   // per metre: parts are laid out by metricUV
+  const vinyl = new THREE.MeshLambertMaterial({ color: 0x9898a2, map: grain }); vinyl.userData.v151 = 0x9898a2; _dashMats.push([vinyl, 'dash']);
   const plastic = new THREE.MeshLambertMaterial({ color: 0x2c2d32 });
   const dark = new THREE.MeshLambertMaterial({ color: 0x1c1d21 });   // MWAH: near-black reads as a hole in the frame; dark grey reads as trim
   const box = (w, h, d, mat, x, y, z, rx = 0, ry = 0, rz = 0) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); sc.add(m); return m; };
-  // Keep the dash behind the rotating rim. The top meets the cup and the base of the glass.
-  const dashHalf = 0.75, dashFront = -0.59;
-  box(2 * dashHalf, 0.065, dashFront - WS.zb, vinyl, 0, WS.yb - 0.0325, (WS.zb + dashFront) / 2);
-  box(2 * dashHalf, 0.48, 0.06, plastic, 0, WS.yb - 0.305, dashFront - 0.03);
-  // instrument binnacle: hood and cheeks around the cluster
-  // judge 2: a rounded cowl arching over the cluster, not a box lid on two cheeks
-  const hood = new THREE.Group(); hood.position.set(0, -0.238, -0.77); hood.lookAt(0, 0.02, 0); sc.add(hood);
-  const cowl = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 0.10, 14, 1, true, Math.PI / 2, Math.PI), new THREE.MeshLambertMaterial({ color: 0x8c8c94, map: grain, side: THREE.DoubleSide }));
-  cowl.scale.set(0.31, 1, 0.12); cowl.rotation.x = Math.PI / 2; cowl.position.set(0, -0.06, 0.06); hood.add(cowl);
-
-  // Cut only the skirt of the arch to the vinyl plane in hood coordinates.
-  // Its rear edge stops 10 mm in front of the instrument face.
-  const rim = cowl.geometry.attributes.position, pitch = hood.rotation.x;
-  for (let i = 0; i < rim.count; i++) {
-    if (Math.abs(rim.getZ(i)) > 0.001) continue;
-    const z = cowl.position.z + rim.getY(i);
-    const y = (WS.yb - hood.position.y + z * Math.sin(pitch)) / Math.cos(pitch);
-    rim.setZ(i, (cowl.position.y - y) / cowl.scale.z);
+  // The deck slopes down from the glass and stops at it.
+  const dashHalf = 0.75, dashFront = -0.59, pitchDeck = 0.061;
+  const topAt = z => WS.yb - (z - WS.zb) * Math.tan(pitchDeck);
+  const deckFrom = WS.zb + 0.004, deckMid = (deckFrom + dashFront) / 2;
+  metricUV(box(2 * dashHalf, 0.055, (dashFront - deckFrom) / Math.cos(pitchDeck), vinyl, 0, topAt(deckMid) - 0.02755, deckMid, pitchDeck)).receiveShadow = true;
+  metricUV(box(2 * dashHalf, 0.48, 0.06, vinyl, 0, topAt(dashFront) - 0.29, dashFront - 0.03));
+  const edgeMat = new THREE.MeshLambertMaterial({ color: 0x898680, emissive: 0x17151a });
+  // A raised seam across the deck in the car's own accent: piping, a chrome strip, or separate stitches.
+  const accent = new THREE.MeshLambertMaterial({ color: 0xffffff }), seamZ = -0.985;
+  COCK.seam = { accent, strip: box(2 * dashHalf, 0.006, 0.007, accent, 0, topAt(seamZ) + 0.002, seamZ, pitchDeck), stitches: new THREE.InstancedMesh(new THREE.BoxGeometry(0.017, 0.005, 0.006), accent, 58) };
+  for (let i = 0, m = new THREE.Matrix4(); i < 58; i++) COCK.seam.stitches.setMatrixAt(i, m.makeTranslation(-0.741 + i * 0.026, topAt(seamZ) + 0.002, seamZ));
+  sc.add(COCK.seam.stitches);
+  // Soft contact shadow where a part stands on the deck.
+  const contact = (x, z, w, d, yaw = 0) => {
+    const g = new THREE.CircleGeometry(0.5, 20), a = []; for (let i = 0; i < g.attributes.position.count; i++) a.push(0, 0, 0, i ? 0 : 0.95);
+    g.setAttribute('color', new THREE.Float32BufferAttribute(a, 4));
+    const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false }));
+    m.scale.set(w, d, 1); m.rotation.set(-Math.PI / 2 + pitchDeck, 0, yaw); m.position.set(x, topAt(z) + 0.0012, z); sc.add(m); return m;
+  };
+  // Low dark foot for the suction cup.
+  for (const [r, y, h, c] of [[0.052, -0.3425, 0.011, 0x101014], [0.045, -0.333, 0.009, 0x1a1a1f]]) {
+    const pad = new THREE.Mesh(new THREE.CylinderGeometry(r - 0.004, r, h, 24), new THREE.MeshLambertMaterial({ color: c }));
+    pad.position.set(0.43, y, -0.84); pad.castShadow = pad.receiveShadow = true; sc.add(pad);
   }
+  contact(0.43, -0.835, 0.17, 0.17);
+  // Face-level end vents, one set per mouth shape: setCockpitCar shows the car's own.
+  COCK.vents = {};
+  for (const [kind, v] of Object.entries(VENTS)) {
+    const pair = COCK.vents[kind] = new THREE.Group(); sc.add(pair);
+    for (const side of [-1, 1]) {
+      const g = buildVent(v, vinyl); g.position.set(side * 0.664, topAt(-0.80) + 0.043, -0.80);
+      g.rotation.order = 'YXZ'; g.rotation.set(-0.2, -side * 0.5, 0); pair.add(g);
+    }
+  }
+  contact(-0.437, -0.735, 0.19, 0.14);
+  for (const side of [-1, 1]) contact(side * 0.664, -0.795, 0.2, 0.15, -side * 0.5);
 
-  // gauge face
-  const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 288;
+  // The instruments. The wheel turns 137 degrees each way, so its spokes sweep everything behind the rim on every car. The
+  // binnacle therefore stands on the fixed column, through the hub, just in front of the spokes: nothing on it is ever covered.
+  const cowlMat = new THREE.MeshLambertMaterial({ color: 0x8c8c94, map: grain, vertexColors: true, side: THREE.DoubleSide }); cowlMat.userData.v151 = 0x8c8c94; _dashMats.push([cowlMat, 'cowl']);
+  COCK.binnacle = new THREE.Group(); COCK.binnacle.position.set(0, -0.3, -0.46); COCK.binnacle.rotation.x = -0.34; sc.add(COCK.binnacle);
+  COCK.binMats = { cowl: cowlMat, dark, plastic, edge: edgeMat }; COCK.bins = {};
+  const cv = document.createElement('canvas'); cv.width = CL.W; cv.height = CL.H;
   clusterTex = lowResTex(cv, 2);   // Malek 20:30: div 3 blurred the numerals into blocks at 720p; div 2 keeps the dither but the digits hold
-  cluster = new THREE.Mesh(new THREE.PlaneGeometry(0.54, 0.153), new THREE.MeshBasicMaterial({ map: clusterTex }));
-  cluster.position.set(0, -0.238, -0.77); cluster.lookAt(0, 0.02, 0); sc.add(cluster);
+  clusterTex.minFilter = THREE.LinearFilter;   // at 360p the face is drawn smaller than its pixels: average them, or numeral strokes drop out
+  if (READOUT === 'pod') buildReadoutPod(sc, plastic, dark);
+
   // radio + clock pod on the dash centre
   const rc = document.createElement('canvas'); rc.width = 512; rc.height = 112;
   radioTex = lowResTex(rc, 2);
   // The radio faces the driver but stays level on its foot. The shell, bezel
   // and display have separate depths, including at maximum lateral head travel.
-  const pod = new THREE.Group(); pod.position.set(-0.563, -0.258, -0.86); pod.rotation.y = 0.54; sc.add(pod);
-  const podBox = new THREE.Mesh(new THREE.BoxGeometry(0.254, 0.074, 0.074), plastic); podBox.position.z = -0.037; pod.add(podBox);
-  const bezel = new THREE.Mesh(new THREE.BoxGeometry(0.244, 0.062, 0.008), dark); bezel.position.z = 0.004; pod.add(bezel);
-  const stem = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.034, 0.056), plastic); stem.position.set(0, -0.054, -0.037); pod.add(stem);
+  const pod = new THREE.Group(); pod.position.set(-0.504, -0.258, -0.86); pod.rotation.y = 0.54; sc.add(pod);
+  const socket = (w,h,d,x,y,z,m) => {
+    const piece = new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);
+    piece.position.set(x,y,z); piece.castShadow = piece.receiveShadow = true; pod.add(piece);
+  };
+  socket(0.244,0.074,0.06,0,0,-0.03,plastic);
+  socket(0.236,0.06,0.008,0,0,0.004,dark);
+  socket(0.21,0.052,0.07,0,-0.064,-0.03,plastic);
+  for (const sign of [-1,1]) {
+    socket(0.007,0.08,0.07,sign*0.1225,0,-0.017,plastic);
+    socket(0.252,0.007,0.07,0,sign*0.0385,-0.017,plastic);
+    socket(0.252,0.0025,0.004,0,sign*0.0385,0.019,edgeMat);
+  }
+  contact(-0.519, -0.885, 0.36, 0.17, 0.54);
   const radio = new THREE.Mesh(new THREE.PlaneGeometry(0.228, 0.05), new THREE.MeshBasicMaterial({ map: radioTex })); radio.position.z = 0.012; pod.add(radio); COCK.radio = radio;
   // The detector sits beside the cowl, with the lamps on its driver-facing edge.
-  box(0.11, 0.03, 0.07, dark, -0.437, -0.314, -0.735);
+  box(0.11, 0.06, 0.07, dark, -0.437, -0.329, -0.735);
   for (let k = 0; k < 5; k++) { const led = box(0.012, 0.008, 0.006, new THREE.MeshBasicMaterial({ color: 0x220806 }), -0.473 + k * 0.018, -0.308, -0.697); radarLeds.push(led); }
   // steering wheel: the Blender three-spoke (assets/models/src/wheel.py); hub on the bottom edge, the whole cluster framed inside the rim
   wheelGroup = new THREE.Group(); wheelGroup.position.set(0, -0.3, -0.46); wheelGroup.rotation.x = -0.34; wheelGroup.scale.setScalar(1.26); sc.add(wheelGroup);
@@ -2939,7 +3384,7 @@ function buildCockpit() {
   }
   box(2 * (WS.top + 0.052), 0.34, -0.04 - WS.zt, dark, 0, WS.yt + 0.17, (WS.zt - 0.04) / 2);
   box(2 * WS.top, 0.022, 0.04, trim, 0, WS.yt - 0.011, WS.zt + 0.02);
-  box(1.84, 0.045, 0.6, vinyl, 0, WS.yb - 0.035, WS.zb - 0.32, 0.045);
+  box(1.84, 0.045, 0.6, new THREE.MeshLambertMaterial({color:0x24242a}), 0, WS.yb - 0.035, WS.zb - 0.32, 0.045).name = 'Bonnet';   // the car's own nose, outside the glass
   // rear-view mirror showing a low-res render of the road behind
   mirrorRT = new THREE.WebGLRenderTarget(288, 80, { magFilter: THREE.NearestFilter, minFilter: THREE.NearestFilter });
     mirrorCam = new THREE.PerspectiveCamera(30, 288 / 80, 0.5, 600);
@@ -2968,17 +3413,18 @@ function buildCockpit() {
     pane.attributes.position.setX(i, i ? WS.top : -WS.top);
     pane.attributes.uv.setX(i, i ? 1 - inset / WS_W : inset / WS_W);
   }
-  glass.position.set(WS_W / 2, WS_H / 2, 0); glass.renderOrder = -1;
+  glass.position.set(WS_W / 2, WS_H / 2, 0); glass.renderOrder = -1; glass.name = 'Windshield';
   glassGroup.add(glass);
   // the plane's normal must face the eye: it does (local +z points back toward the driver after the tilt)
   const bladeMat = new THREE.MeshLambertMaterial({ color: 0x0c0c0d });
   for (const wp of wipers) {
-    const pivot = new THREE.Group(); pivot.position.set(wp.px, wp.py, -0.026); glassGroup.add(pivot);
+    const pivot = new THREE.Group(); pivot.position.set(wp.px, wp.py, -0.026); pivot.name = 'Wiper'; glassGroup.add(pivot);
     const arm = new THREE.Mesh(new THREE.BoxGeometry(wp.len * 0.95, 0.012, 0.012), bladeMat); arm.position.x = wp.len * 0.47; pivot.add(arm);
     const blade = new THREE.Mesh(new THREE.BoxGeometry(wp.len * 0.8, 0.008, 0.02), bladeMat); blade.position.set(wp.len * 0.55, 0.01, 0.006); pivot.add(blade);
     wp.mesh = pivot;
   }
   buildBobble(sc);
+  setCockpitCar(G.P?.cars ? curCar() : 'kitsune');
 }
 
 // ---------- gauges --------------------------------------------------------------------------------
@@ -3001,10 +3447,55 @@ function pixelate(tex) {
   }
   g.putImageData(im, 0, 0); tex.needsUpdate = true;
 }
+// VEHICLES: each car's own cockpit, dressed on the shared cabin shell (glass, posts, doors, mirror, wipers stay the one tested
+// shell, so every occlusion pin holds). Per car: its wheel, gauge face (scale, redline, needle and backlight colour), radio
+// faceplate colour, dash/cowl tint. The starter's entry is null: its v1.4.2 wheel and v1.5.1 cluster are never touched.
+const COCK_THEME = {
+  kitsune: null,
+  kei: { rim: 0x6c6a62, spokes: 2, vent: 'round', dish: 0.0, wheelR: 1.18, speedMax: 140, revMax: 8, red: 7, back: [255, 236, 200], needle: '#ff6a3c', radio: '#ffb347', dash: 0xb0aca0, cowl: 0xa8a49a },
+  wagon: { rim: 0x5c5c62, spokes: 4, vent: 'rect', dish: 0.0, wheelR: 1.22, speedMax: 180, revMax: 8, red: 6.5, back: [140, 220, 255], needle: '#ff7a3c', radio: '#8ad8ff', dash: 0x8a8a90, cowl: 0x7a7a82 },
+  sedan: { rim: 0x7a5236, spokes: 4, vent: 'wide', dish: 0.0, wheelR: 1.24, speedMax: 180, revMax: 8, red: 6.5, back: [200, 230, 255], needle: '#ffffff', radio: '#c8e4ff', dash: 0x7a6a5a, cowl: 0x6c5e52, wood: true },
+  pickup: { rim: 0x56524a, spokes: 4, vent: 'rect', dish: 0.0, wheelR: 1.28, speedMax: 180, revMax: 6, red: 5, back: [255, 200, 120], needle: '#ff5030', radio: '#ffb347', dash: 0x6e6a62, cowl: 0x625e56 },
+  coupe: { rim: 0x544a4c, spokes: 3, vent: 'round', dish: 0.0, wheelR: 1.16, speedMax: 220, revMax: 9, red: 7.5, back: [255, 140, 110], needle: '#ffd040', radio: '#ff8a70', dash: 0x5a5a62, cowl: 0x52525a, stitch: '#c83a2a' },
+  sports: { rim: 0x525258, spokes: 3, vent: 'fine', dish: 0.0, wheelR: 1.12, speedMax: 300, revMax: 9, red: 8, back: [255, 255, 255], needle: '#ff3020', radio: '#ffffff', dash: 0x3e3e44, cowl: 0x36363c, stitch: '#d0d0d0' },
+  super: { rim: 0x48484e, spokes: 3, vent: 'ringed', dish: 0.0, wheelR: 1.08, speedMax: 340, revMax: 10, red: 8.5, back: [255, 210, 60], needle: '#ff2010', radio: '#ffd040', dash: 0x2e2e32, cowl: 0x26262a, stitch: '#ffc020', carbon: true },
+};
+let COCK_ID = 'kitsune', COCK_TH = null, _cockWheels = {}, _starterWheel = null, _dashMats = [];
+// a car's wheel, built from boxes and a torus in the same space as the starter's model (rim radius ~0.17 before the 1.26 scale)
+function buildCockWheel(th) {
+  const grp = new THREE.Group(), rimMat = new THREE.MeshLambertMaterial({ color: th.rim }), spokeMat = new THREE.MeshLambertMaterial({ color: th.wood ? 0x3a3a40 : 0x44454c }), hubMat = new THREE.MeshLambertMaterial({ color: 0x34343a });
+  const R = 0.17;
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(R, 0.017, 6, 28), rimMat); grp.add(rim);
+  const top = new THREE.Mesh(new THREE.TorusGeometry(R, 0.0172, 6, 16, Math.PI * 0.7), new THREE.MeshLambertMaterial({ color: C(th.rim).multiplyScalar(1.45) })); top.rotation.z = Math.PI * 0.15; grp.add(top);
+  if (th.stitch) { const st = new THREE.Mesh(new THREE.TorusGeometry(R, 0.0175, 4, 28, Math.PI * 0.12), new THREE.MeshBasicMaterial({ color: th.stitch })); st.rotation.z = Math.PI / 2 - Math.PI * 0.06; grp.add(st); }   // top marker
+  const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.05, 0.03, 12), hubMat); hub.rotation.x = Math.PI / 2; hub.position.set(0, -0.02, 0.01); grp.add(hub);
+  const angles = { 2: [0, Math.PI], 3: [0, Math.PI, -Math.PI / 2], 4: [Math.PI * 0.15, Math.PI * 0.85, -Math.PI * 0.35, -Math.PI * 0.65] }[th.spokes];
+  for (const a of angles) { const sp = new THREE.Mesh(new THREE.BoxGeometry(R - 0.03, 0.022, 0.012), spokeMat); sp.position.set(Math.cos(a) * (R / 2 + 0.01), Math.sin(a) * (R / 2 + 0.01) - 0.01, 0.004); sp.rotation.z = a; grp.add(sp); }
+  return grp;
+}
+function setCockpitCar(id) {
+  if (!wheelGroup) return;
+  COCK_ID = id; COCK_TH = COCK_THEME[CARS[id].look === 'kitsune' ? 'kitsune' : id];
+  if (!_starterWheel) _starterWheel = [...wheelGroup.children];
+  wheelGroup.clear();
+  if (!COCK_TH) { for (const c of _starterWheel) wheelGroup.add(c); wheelGroup.scale.setScalar(1.26); }
+  else { _cockWheels[id] = _cockWheels[id] ?? buildCockWheel(COCK_TH); wheelGroup.add(_cockWheels[id]); wheelGroup.scale.setScalar(COCK_TH.wheelR); }
+  for (const [m, base] of _dashMats) m.color.setHex(COCK_TH ? (base === 'cowl' ? COCK_TH.cowl : COCK_TH.dash) : m.userData.v151);
+  // the instruments built for this wheel's opening (the starter's Blender rim, or buildCockWheel's 0.17 ring less its tube)
+  const bin = COCK.bins[id] = COCK.bins[id] ?? buildBinnacle((COCK_TH ? 0.153 * COCK_TH.wheelR : 0.1645 * 1.26) / 0.165, COCK.binMats);
+  COCK.binnacle.clear(); COCK.binnacle.add(bin.group); COCK.binnacle.updateMatrixWorld(true);   // placed now: the HUD keep-out measures it before the next render
+  cluster = bin.face; COCK.brow = bin.brow; Object.assign(CL, { k: bin.k, foot: bin.foot, dial: bin.dial, small: bin.small });
+  for (const [kind, pair] of Object.entries(COCK.vents)) pair.visible = kind === (COCK_TH?.vent ?? 'rect');
+  const T = COCK_TH && TRIM[id], name = 'dash_trim_' + CARS[id].look, trim = T && window.ME_TEX?.[name] ? TEX[name] ?? trimTile(name, T) : null;
+  for (const [m, base] of _dashMats) if (base === 'dash') { m.userData.grain = m.userData.grain ?? m.map; m.map = trim ?? m.userData.grain; if (trim) m.color.setHex(0xffffff); m.needsUpdate = true; }
+  const S = COCK.seam; S.strip.visible = !T?.stitched; S.stitches.visible = !!T?.stitched; S.accent.color.setHex(T?.line ?? 0x4a4038);
+  _clusterT = 0; _radioT = 0;
+}
 function drawCluster(st) {
-  const g = clusterTex.userData.hi.getContext('2d'), W = 1024, H = 288;
-  g.fillStyle = '#060607'; g.fillRect(0, 0, W, H);
-  const lit = st.lights ? 1 : 0.85, amber = `rgba(255,179,71,${lit})`, dimA = `rgba(255,179,71,${0.55 * lit})`, numC = `rgba(255,222,170,${lit})`;   // Malek 20:30: cream numerals over amber ticks, brighter backlight
+  const g = clusterTex.userData.hi.getContext('2d'), W = CL.W, H = CL.H;
+  g.fillStyle = '#1b1b20'; g.fillRect(0, 0, W, H);
+  const TH = COCK_TH, bk = TH?.back ?? [255, 179, 71];
+  const lit = st.lights ? 1 : 0.85, amber = `rgba(${bk},${lit})`, dimA = `rgba(${bk},${0.55 * lit})`, numC = TH ? `rgba(${bk},${lit})` : `rgba(255,222,170,${lit})`;   // Malek 20:30: cream numerals over amber ticks, brighter backlight
   const dial = (cx, cy, R, min, max, major, minor, value, label, red, fmt = v => v, labelY = 0.3) => {
     g.save(); g.translate(cx, cy);
     const grad = g.createRadialGradient(0, 0, R * 0.2, 0, 0, R * 1.05); grad.addColorStop(0, '#120e09'); grad.addColorStop(1, '#060505');
@@ -3016,12 +3507,12 @@ function drawCluster(st) {
       const a = ang(v), isMaj = Math.abs((v - min) / major - Math.round((v - min) / major)) < 1e-6;
       g.strokeStyle = isMaj ? amber : dimA; g.lineWidth = isMaj ? 6 : 3;
       g.beginPath(); g.moveTo(Math.cos(a) * R * (isMaj ? 0.74 : 0.8), Math.sin(a) * R * (isMaj ? 0.74 : 0.8)); g.lineTo(Math.cos(a) * R * 0.9, Math.sin(a) * R * 0.9); g.stroke();
-      if (isMaj && (max < 100 || Math.round(v) % 40 === 0)) { g.fillStyle = numC; g.font = `bold ${Math.round(R * 0.27)}px "Helvetica Neue", Arial, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(fmt(v), Math.cos(a) * R * 0.57, Math.sin(a) * R * 0.57); }
+      if (isMaj && (max < 100 || Math.round(v) % (max > 200 ? 60 : 40) === 0)) { g.fillStyle = numC; g.font = `bold ${Math.round(R * 0.27)}px "Helvetica Neue", Arial, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(fmt(v), Math.cos(a) * R * 0.57, Math.sin(a) * R * 0.57); }
     }
-    g.fillStyle = dimA; g.font = `bold ${Math.round(R * 0.12)}px "Helvetica Neue", Arial, sans-serif`; g.textAlign = 'center'; g.fillText(label, 0, R * labelY);   // below the hub, where the needle only points at rest
+    g.fillStyle = dimA; g.font = `bold ${Math.round(R * 0.17)}px "Helvetica Neue", Arial, sans-serif`; g.textAlign = 'center'; g.fillText(label, 0, R * labelY);   // below the hub, where the needle only points at rest
     const a = ang(clamp(value, min - (max - min) * 0.01, max * 1.02));
     g.shadowColor = 'rgba(255,90,40,0.8)'; g.shadowBlur = 10;
-    g.strokeStyle = '#ff6a3c'; g.lineWidth = 7; g.lineCap = 'round';
+    g.strokeStyle = TH?.needle ?? '#ff6a3c'; g.lineWidth = 7; g.lineCap = 'round';
     g.beginPath(); g.moveTo(-Math.cos(a) * R * 0.12, -Math.sin(a) * R * 0.12); g.lineTo(Math.cos(a) * R * 0.86, Math.sin(a) * R * 0.86); g.stroke();
     g.shadowBlur = 0; g.fillStyle = '#1c1c1e'; g.beginPath(); g.arc(0, 0, R * 0.09, 0, Math.PI * 2); g.fill();
     g.restore();
@@ -3038,28 +3529,40 @@ function drawCluster(st) {
     g.fillStyle = '#1c1c1e'; g.beginPath(); g.arc(0, 0, R * 0.12, 0, Math.PI * 2); g.fill();
     g.restore();
   };
-  small(100, 212, 60, st.fuel, 'E', 'F', 'low');   // judge 2: low in the corners, inside the wheel's opening
-  dial(300, 148, 136, 0, 9, 1, 0.5, st.rpm / 1000, 'x1000 r/min', 7.5, undefined, 0.3);
-  dial(724, 148, 136, 0, 180, 20, 10, st.kmh, 'km/h', undefined, undefined, 0.27);
-  small(924, 212, 60, st.temp, 'C', 'H', 'high');
-  // Malek 20:30: a big backlit digital km/h in the speedo's dead zone (the needle never sweeps the bottom 90 degrees): readable at 360p
-  g.fillStyle = '#000'; g.fillRect(724 - 50, 212, 100, 50); g.strokeStyle = '#3a2c18'; g.lineWidth = 2; g.strokeRect(724 - 50, 212, 100, 50);
-  g.fillStyle = '#ffe2b0'; g.shadowColor = 'rgba(255,170,70,0.7)'; g.shadowBlur = 8; g.font = 'bold 50px "Courier New", monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.fillText(String(Math.round(st.kmh)), 724, 239); g.shadowBlur = 0;
-  // odometer and trip moved to the tach's dead zone
-  const odo = String(Math.floor(st.odo)).padStart(6, '0');
-  g.fillStyle = '#000'; g.fillRect(300 - 45, 222, 90, 26);
-  g.font = 'bold 20px "Courier New", monospace'; g.textAlign = 'left'; g.textBaseline = 'middle';
-  for (let k = 0; k < 6; k++) { g.fillStyle = '#ddd6c8'; g.fillText(odo[k], 300 - 42 + k * 14, 235); }
-  g.fillStyle = dimA; g.font = 'bold 15px Arial, sans-serif'; g.textAlign = 'center'; g.fillText('TRIP ' + st.trip.toFixed(1), 300, 264);
-  // centre: gear and warning lights
-  g.fillStyle = '#0b0b0c'; g.fillRect(470, 60, 84, 98); g.strokeStyle = '#26262a'; g.strokeRect(470, 60, 84, 98);
-  g.fillStyle = st.gear === 'R' ? '#ff4a3c' : '#7fe0a0'; g.font = 'bold 70px "Courier New", monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.fillText(st.gear, 512, 112);
-  const warn = (x, y, on, col, txt) => { g.fillStyle = on ? col : '#151517'; g.font = 'bold 17px Arial, sans-serif'; g.fillText(txt, x, y); };
-  warn(490, 190, st.lowFuel, '#ffb347', 'FUEL'); warn(536, 190, st.hot, '#ff4a3c', 'TEMP');
-  warn(490, 216, st.check, '#ffb347', 'CHK'); warn(536, 216, st.hand, '#ff4a3c', 'BRK');
-  warn(490, 242, st.high, '#5aa8ff', 'HI'); warn(536, 242, st.blink, '#7fe0a0', '<>');
+  const { dial: D, small: Q, px: S, X, Y } = CL, R = D.r * S / 1.04, sr = Q.r * S / 1.04, tx = X(-D.x), sx = X(D.x), dy = Y(D.y);
+  small(X(-Q.x), Y(Q.y), sr, st.fuel, 'E', 'F', 'low');
+  dial(tx, dy, R, 0, TH?.revMax ?? 9, 1, 0.5, st.rpm / 1000, 'x1000', TH?.red ?? 7.5, undefined, 0.3);
+  dial(sx, dy, R, 0, TH?.speedMax ?? 180, 20, 10, st.kmh, 'km/h', undefined, undefined, 0.27);
+  small(X(Q.x), Y(Q.y), sr, st.temp, 'C', 'H', 'high');
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  if (READOUT === 'cluster') {
+    // Malek 20:30: a big backlit digital km/h in the speedo's dead zone (the needle never sweeps the bottom 90 degrees): readable at 360p
+    const [x, y, w, h] = CL.speed = [sx - R * 0.58, dy + R * 0.5, R * 1.16, R * 0.5].map(Math.round);
+    g.fillStyle = '#000'; g.fillRect(x, y, w, h); g.strokeStyle = '#3a2c18'; g.lineWidth = 2; g.strokeRect(x, y, w, h);
+    g.fillStyle = '#ffe2b0'; g.shadowColor = 'rgba(255,170,70,0.7)'; g.shadowBlur = 8; g.font = `bold ${Math.round(R * 0.76)}px "Courier New", monospace`;
+    g.save(); g.translate(sx, y + h * 0.55); g.scale(0.8, 1); g.fillText(String(Math.round(st.kmh)), 0, 0); g.restore(); g.shadowBlur = 0;
+    // centre: gear
+    const gy = Y(0.1285), gw = 104, gh = 98; CL.gear = [W / 2 - gw / 2, gy - gh / 2, gw, gh].map(Math.round);
+    g.fillStyle = '#0b0b0c'; g.fillRect(...CL.gear); g.strokeStyle = '#26262a'; g.strokeRect(...CL.gear);
+    g.fillStyle = st.gear === 'R' ? '#ff4a3c' : '#7fe0a0'; g.font = 'bold 94px "Courier New", monospace'; g.fillText(st.gear, W / 2, gy + 4);
+  } else {
+    const d = COCK.digital.material.map.userData.hi.getContext('2d');
+    d.fillStyle = '#08090b'; d.fillRect(0, 0, 240, 70); d.fillStyle = '#302e2b'; d.fillRect(171, 6, 3, 58);
+    d.textAlign = 'center'; d.textBaseline = 'middle'; d.font = 'bold 60px "Courier New", monospace'; d.fillStyle = '#ffe2b0'; d.fillText(String(Math.round(st.kmh)), 61, 38);
+    d.fillStyle = st.gear === 'R' ? '#ff4a3c' : '#7fe0a0'; d.fillText(st.gear, 207, 38); d.fillStyle = amber; d.font = 'bold 26px Arial'; d.fillText('km/h', 141, 39);
+    if (!st.engineOn) { d.fillStyle = 'rgba(0,0,0,0.55)'; d.fillRect(0, 0, 240, 70); }
+    pixelate(COCK.digital.material.map);
+  }
+  // odometer and trip in the tach's dead zone
+  const odo = String(Math.floor(st.odo)).padStart(6, '0'), oy = dy + R * 0.66;
+  g.fillStyle = '#000'; g.fillRect(tx - 45, oy - 13, 90, 26);
+  g.font = 'bold 21px "Courier New", monospace'; g.textAlign = 'left'; g.textBaseline = 'middle';
+  for (let k = 0; k < 6; k++) { g.fillStyle = '#ddd6c8'; g.fillText(odo[k], tx - 42 + k * 14, oy); }
+  g.fillStyle = dimA; g.font = 'bold 15px Arial, sans-serif'; g.textAlign = 'center'; g.fillText('TRIP ' + st.trip.toFixed(1), tx, dy + R * 0.88);
+  const pitch = (0.112 - CL.foot) / 3;
+  const warn = (k, on, col, txt) => { g.fillStyle = on ? col : '#4a4a52'; g.font = `bold ${Math.round(clamp(pitch * S * 0.75, 19, 21))}px Arial, sans-serif`; g.fillText(txt, W / 2 + (k & 1 ? 32 : -32), Y(0.112 - pitch * ((k >> 1) + 0.5))); };
+  warn(0, st.lowFuel, '#ffb347', 'FUEL'); warn(1, st.hot, '#ff4a3c', 'TEMP'); warn(2, st.check, '#ffb347', 'CHK'); warn(3, st.hand, '#ff4a3c', 'BRK');
+  warn(4, st.high, '#5aa8ff', 'HI'); warn(5, st.blink, '#7fe0a0', '<>');
   if (!st.engineOn) { g.fillStyle = 'rgba(0,0,0,0.55)'; g.fillRect(0, 0, W, H); }
   pixelate(clusterTex);
 }
@@ -3067,7 +3570,7 @@ function drawRadio(st) {
   const g = radioTex.userData.hi.getContext('2d'), W = 512, H = 112;
   g.fillStyle = '#0a0d0a'; g.fillRect(0, 0, W, H);
   g.fillStyle = st.on ? 'rgba(127,224,160,0.035)' : 'rgba(0,0,0,0)'; g.fillRect(6, 6, W - 12, H - 12);
-  const c = st.on ? '#7fe0a0' : '#1f3326';
+  const RC = COCK_TH?.radio ?? '#7fe0a0', c = st.on ? RC : '#1f3326';
   g.fillStyle = c; g.font = 'bold 44px "Courier New", monospace'; g.textBaseline = 'middle'; g.textAlign = 'left';
   g.fillText(st.freq, 18, 40);
   g.font = 'bold 38px "Courier New", monospace'; g.fillText(st.name.slice(0, 14), 18, 88);   // R5: readable at 360p
@@ -3437,7 +3940,7 @@ function updateAudio(dt, A) {
   const on = !_muted && A.active;
   glide(AU.master.gain, on ? A.volume : 0, 0.05);
   const rpm = A.rpm, load = A.throttle;
-  const f0 = Math.max(18, rpm / 60 * 2);
+  const f0 = Math.max(18, rpm / 60 * 2 * SPEC.note);
   glide(AU.o1.frequency, f0, 0.03); glide(AU.o2.frequency, f0 * 1.004, 0.03); glide(AU.o3.frequency, f0 / 2, 0.03); glide(AU.pulse.frequency, f0, 0.03);
   glide(AU.engF.frequency, 380 + load * 1700 + rpm * 0.16 * A.damageRough, 0.06);
   glide(AU.engDrive.gain, 0.45 + load * 0.9, 0.06);                                          // more throttle, more bark
@@ -3529,6 +4032,128 @@ const UPGRADES = [
   { id: 'tank', name: 'Long-range tank', price: 12000, note: '+15 L' },
   { id: 'lamps', name: 'Halogen high beams', price: 9000, note: '+35% reach' },
 ];
+// =============================================================================
+// VEHICLES (Big Round, 19 Dec 2026): eight cars, each its own physics, cargo, heat, fuel, damage, paint and upgrades.
+// The live car's numbers are written into SPEC by applyCar(), so every existing reader (stepCar, gripNow, burnFuel, addHeat,
+// impacts, audio, cameras) follows the car without a second code path. The starter's row reproduces v1.5.1 exactly.
+// price: list price; cargo: slots (a contract's size must fit); heat: police attention gained x; cool: attention fading x;
+// frag: body damage taken x; burn: fuel used x; wetK: how much wet/rain costs grip; aquaK: aquaplaning x; windK: gusts x;
+// dcap/dlim: rear grip and held slip angle in drift mode (lower cap and higher lim slide easier); note: engine pitch x.
+// Names are working names (proposed 19 Dec, Malek to pick; one table to rename).
+// =============================================================================
+const CARS = {
+  kitsune: { name: 'Kitsune 86', cls: 'Starter', price: 0, value: 250000, blurb: 'your car. the one u owe money on. balanced, honest, and it will never leave u. also u literally cannot sell it so dont even try.',
+    spec: {}, cargo: 1, look: 'kitsune' },
+  kei: { name: 'Tanuki Pony', cls: 'Kei truck', price: 150000, blurb: 'a kei truck. tiny shoebox with 2 cargo slots, slow as hell, but it prints money. courier king for a reason.',
+    spec: { m: 760, I: 900, a: 0.92, b: 0.98, h: 0.62, r: 0.26, tq: 92, drag: 0.5, final: 5.0, red: 7200, brake: 7600, tank: 34, rearB: 13.5, mu: 0.97, wetK: 1.05, burn: 0.7, heat: 0.85, cool: 1.1, frag: 1.15, note: 1.22, hw: 0.74, hl: 1.7, windK: 1.4, aquaK: 1.1, eye: [-0.3, 1.25, 0.3], camH: 0.15 },
+    cargo: 2, look: 'kei' },
+  wagon: { name: 'Hakone Estate', cls: 'Wagon', price: 300000, blurb: 'the wagon. rain snow fog whatever, it just goes. 2 cargo slots and grip for days. boring? maybe. stuck? never.',
+    spec: { m: 1250, I: 1900, a: 1.25, b: 1.4, h: 0.55, r: 0.3, tq: 172, drag: 0.43, final: 4.1, brake: 10400, tank: 55, rearB: 17, mu: 1.0, wetK: 0.55, aquaK: 0.6, burn: 1.05, heat: 0.85, frag: 0.85, note: 0.92, hw: 0.86, hl: 2.35, eye: [-0.36, 1.12, -0.05], camH: 0.1 },
+    cargo: 2, look: 'wagon' },
+  sedan: { name: 'Kagero Silhouette', cls: 'Sedan', price: 450000, blurb: 'the sedan nobody remembers. police least of all. lowest heat in the game, just a shadow with headlights.',
+    spec: { m: 1300, I: 2000, a: 1.3, b: 1.4, h: 0.5, r: 0.31, tq: 200, drag: 0.37, final: 3.9, brake: 10800, tank: 60, rearB: 16.5, mu: 1.02, wetK: 0.95, burn: 1.0, heat: 0.5, cool: 1.7, frag: 0.95, note: 0.94, hw: 0.86, hl: 2.35, eye: [-0.36, 1.06, -0.05] },
+    cargo: 1, look: 'sedan4' },
+  pickup: { name: 'Ox Rancher', cls: 'Pickup', price: 600000, blurb: 'pickup. 3 cargo slots, puddles and gusts do nothing to it. drinks fuel like its free tho. it is not free.',
+    spec: { m: 1480, I: 2350, a: 1.35, b: 1.45, h: 0.68, r: 0.34, tq: 200, drag: 0.5, final: 4.3, brake: 11800, tank: 65, rearB: 16, mu: 0.99, wetK: 0.8, aquaK: 0.55, windK: 0.7, burn: 1.5, heat: 1.0, frag: 0.72, note: 0.84, hw: 0.86, hl: 2.35, eye: [-0.36, 1.22, -0.05], camH: 0.2 },
+    cargo: 3, look: 'pickup' },
+  coupe: { name: 'Tsubame RS', cls: 'Coupe', price: 900000, blurb: 'the drift one. light rear, long slides, stupid grin every corner. careful, it will happily spin u into a wall.',
+    spec: { m: 1150, I: 1600, a: 1.15, b: 1.35, h: 0.48, r: 0.31, tq: 205, drag: 0.36, final: 4.3, brake: 10600, tank: 50, rearB: 13, mu: 1.03, burn: 1.15, heat: 1.15, frag: 1.05, note: 1.04, dcap: 0.88, dlim: 1.3, hw: 0.86, hl: 2.26, eye: [-0.36, 1.02, -0.1] },
+    cargo: 1, look: 'coupe' },
+  sports: { name: 'Raijin GT', cls: 'Sports', price: 1300000, blurb: 'twin turbo pace, still loves a slide. fast fast. also fragile fast, one good hit and ur repair bill cries.',
+    spec: { m: 1420, I: 1900, a: 1.2, b: 1.35, h: 0.46, r: 0.33, tq: 330, drag: 0.33, final: 3.8, red: 7600, brake: 12500, tank: 70, rearB: 14, mu: 1.1, burn: 1.35, heat: 1.35, frag: 1.45, note: 1.07, dcap: 0.93, dlim: 1.15, hw: 0.88, hl: 2.16, eye: [-0.37, 0.98, -0.1] },
+    cargo: 1, look: 'sports' },
+  super: { name: 'Kirin Zero', cls: 'Supercar', price: 2000000, blurb: 'the supercar. 2 million yen of top speed and every patrol car on the coast knows ur name. made of glass. worth it.',
+    spec: { m: 1350, I: 1700, a: 1.42, b: 1.13, h: 0.42, r: 0.33, tq: 380, drag: 0.31, final: 3.75, red: 8000, brake: 13600, tank: 75, rearB: 16, mu: 1.14, burn: 1.6, heat: 1.8, cool: 0.7, frag: 1.6, note: 1.1, aquaK: 1.15, hw: 0.9, hl: 2.2, eye: [-0.37, 0.93, 0.05], camH: -0.1 },
+    cargo: 1, look: 'super' },
+};
+const CAR_IDS = Object.keys(CARS);
+const SPEC_BASE = { ...SPEC, windK: 1, aquaK: 1, dcap: 1, dlim: 1, eye: null, camH: 0 };
+function applyCar(id) { Object.assign(SPEC, SPEC_BASE, CARS[id].spec); }
+// Paint: a multiply over the body-grey pixels of the car's sheet only (mask from the sheet: low saturation, mid-light value),
+// so glass, chrome, lamps, rubber and grime keep their own colours under every paint. 'factory' is the sheet untouched.
+const PAINT_SET = [
+  { id: 'factory', name: 'Factory', hex: null }, { id: 'pearl', name: 'Pearl white', hex: 0xf2efe6 }, { id: 'black', name: 'Night black', hex: 0x4a4e58 },
+  { id: 'red', name: 'Signal red', hex: 0xc4382c }, { id: 'blue', name: 'Harbour blue', hex: 0x3a5e9a }, { id: 'teal', name: 'Sea teal', hex: 0x3a8a84 },
+  { id: 'cream', name: 'Tofu cream', hex: 0xe6d6a8 }, { id: 'green', name: 'Pine green', hex: 0x3e6a48 }, { id: 'yellow', name: 'Taxi yellow', hex: 0xe0b032 },
+  { id: 'silver', name: 'Moon silver', hex: 0xb8bcc2 },
+];
+const paintOf = id => PAINT_SET.find(p => p.id === id) ?? PAINT_SET[0];
+// money scales: repairs, parts and resprays cost more on dearer cars (starter 1.0 exactly, as v1.5.1)
+const carScale = id => id === 'kitsune' ? 1 : Math.max(0.8, Math.sqrt(CARS[id].price / CARS.kitsune.value));
+const RESPRAY = 20000, SELL_BACK = 0.6, DOWN = 0.2, CAR_MIN_RATE = 0.03, RENT_RATE = 0.05;
+const curCar = () => G.P?.rental?.id ?? G.P?.car ?? 'kitsune';
+const ownedCars = () => CAR_IDS.filter(id => G.P.cars[id]);
+// One debt pool. fin = the part of the pool a financed car brought in; the pool's own payments clear the original loan first,
+// so the fins only shrink once the pool is smaller than their sum. Each financed car adds 3% of its fin to the nightly minimum.
+function finSum() { return ownedCars().reduce((a, id) => a + (G.P.cars[id].fin || 0), 0); }
+function settleFin() { const s = finSum(), d = Math.max(0, G.debt); if (s > d) for (const id of ownedCars()) G.P.cars[id].fin = Math.round((G.P.cars[id].fin || 0) * (s ? d / s : 0)); }
+function carMinNow() { settleFin(); return Math.round(finSum() * CAR_MIN_RATE / 100) * 100; }
+// Adaptive contracts (Malek's ECONOMY RULE): the garage's worth unlocks bigger loads, longer routes and VIP clients.
+function garageWorth() { return G.P?.cars ? ownedCars().reduce((a, id) => a + CARS[id].price, 0) : 0; }
+function vipMult() { return 1 + 1.8 * Math.min(1, garageWorth() / 3000000) ** 0.8; }   // up to x2.8 once the garage holds ~¥3M (tuned by the nights-to-afford sim)
+const SIZE_PAY = [0, 1, 1.75, 2.5];
+// Stash the live car's state into its garage entry, then make `id` the live car (fuel, damage, upgrades, physics, meshes).
+function stashCar() { const e = G.P.rental ? G.P.rental : G.P.cars[curCar()]; if (!e) return; Object.assign(e, { fuel: G.fuel, body: dmg.body, lamps: dmg.lamps }); }
+function enterCar(id) {
+  const e = G.P.rental?.id === id ? G.P.rental : G.P.cars[id];
+  applyCar(id);
+  G.P.up = e.up ?? (e.up = {});
+  G.fuel = clamp(e.fuel ?? tankSize(), 0, tankSize()); dmg.body = e.body ?? 0; dmg.lamps = e.lamps ?? 0; dmg.temp = 82;
+  if (isFinite(car.x)) Object.assign(car, { hw: SPEC.hw, hl: SPEC.hl, invM: 1 / SPEC.m, invI: 1 / SPEC.I });   // the footprint collisions and near misses use
+  if (typeof rebuildPlayerCar === 'function') rebuildPlayerCar();
+}
+function switchCar(id) { stashCar(); if (!G.P.rental) G.P.car = id; enterCar(id); writeSave(); }
+function buyCar(id, paint, financed) {
+  const price = CARS[id].price, down = financed ? Math.ceil(price * DOWN) : price;
+  if (G.money < down || G.P.cars[id]) return false;
+  spend(down, financed ? `${CARS[id].name}, 20% down` : `Bought the ${CARS[id].name}`);
+  if (financed) G.debt += price - down;
+  G.P.cars[id] = { paint, up: {}, fuel: CARS[id].spec.tank ?? SPEC_BASE.tank, body: 0, lamps: 0, fin: financed ? price - down : 0 };
+  if (!G.P.rental) switchCar(id); else writeSave();
+  return true;
+}
+function sellCar(id) {
+  if (id === 'kitsune' || !G.P.cars[id] || G.P.rental) return false;
+  settleFin();
+  const e = G.P.cars[id], back = Math.round(CARS[id].price * SELL_BACK), toPool = Math.min(back, e.fin || 0, Math.max(0, G.debt));
+  if (curCar() === id) { stashCar(); G.P.car = ownedCars().filter(x => x !== id).sort((a, b) => CARS[b].price - CARS[a].price)[0] ?? 'kitsune'; }
+  delete G.P.cars[id];
+  if (toPool > 0) G.debt -= toPool;
+  G.money += back - toPool; popCash(back - toPool);
+  feed(`Sold the ${CARS[id].name} for ${yen(back)}${toPool > 0 ? `, ${yen(toPool)} of it to the loan` : ''}`, 'good', 4000);
+  enterCar(curCar());
+  if (toPool > 0 && G.debt === 0) finaleTrigger();
+  writeSave();
+  return true;
+}
+function rentCar(id) {
+  const fee = Math.round(CARS[id].price * RENT_RATE / 100) * 100;
+  if (G.money < fee || G.P.rental || G.P.cars[id]) return false;
+  spend(fee, `Rented the ${CARS[id].name} for tonight`);
+  stashCar();
+  G.P.rental = { id, night: G.P.night, paint: 'factory', up: {}, fuel: CARS[id].spec.tank ?? SPEC_BASE.tank, body: 0, lamps: 0 };
+  enterCar(id); writeSave();
+  return true;
+}
+// Dawn returns a rental (after the night's job settled, the existing overtime rule). No charge beyond the fee.
+function returnRental(quiet) {
+  if (!G.P.rental) return;
+  const name = CARS[G.P.rental.id].name; G.P.rental = null;
+  enterCar(curCar());
+  if (!quiet) feed(`The ${name} went back to the rental desk.`, 'warn', 4000);
+}
+function normalizeCars(raw) {
+  const num = (v, lo, hi, fb) => (typeof v === 'number' && isFinite(v) ? clamp(v, lo, hi) : fb);
+  const ups = u => u && typeof u === 'object' ? Object.fromEntries(UPGRADES.filter(x => u[x.id] === true).map(x => [x.id, true])) : {};
+  const entry = (e, id) => ({ paint: PAINT_SET.some(p => p.id === e?.paint) ? e.paint : 'factory', up: ups(e?.up), fuel: num(e?.fuel, 0, 90, CARS[id].spec.tank ?? 40), body: num(e?.body, 0, 1, 0), lamps: num(e?.lamps, 0, 1, 0), fin: num(e?.fin, 0, 1e8, 0) });
+  const cars = {};
+  if (raw.cars && typeof raw.cars === 'object') for (const id of CAR_IDS) if (raw.cars[id]) cars[id] = entry(raw.cars[id], id);
+  // v1-v4: the starter alone, carrying the save's upgrades and its live fuel and damage
+  cars.kitsune = cars.kitsune ?? entry({ up: raw.up, fuel: raw.fuel, body: raw.body, lamps: raw.lamps }, 'kitsune');
+  const car = CAR_IDS.includes(raw.car) && cars[raw.car] ? raw.car : 'kitsune';
+  const r = raw.rental, rental = r && CAR_IDS.includes(r.id) && r.id !== 'kitsune' && !cars[r.id] && Number.isInteger(r.night) && r.night >= (raw.night | 0) ? { id: r.id, night: r.night, ...entry(r, r.id) } : null;   // past its dawn it has gone back
+  return { cars, car, rental };
+}
 // frag: how much a hit hurts it; pay: rate multiplier; tight: share of the standard time (under 1 is a rush job)
 const CARGO = [
   { name: 'Sealed envelope', who: 'a law office in Kanagi', frag: 0.15, pay: 1.0 },
@@ -3561,8 +4186,8 @@ const TEACH = [
   { id: 'job', text: 'Courier jobs pay best. Pull into a service area, stop under the canopy and press E.', show: () => !G.contract, done: () => !!G.contract },
   { id: 'deliver', text: () => `Take it to ${road.stations[G.contract?.dest ?? 0].name} SA. The slip at top left shows distance${G.cruise ? '' : ' and the time left for full pay'}. Bumps cost you.`, show: () => !!G.contract, done: () => G.stats.deliveries > 0 },
 ];
-const SAVE_V = 4;                          // v1 money/debt only, v2 the full night, v3 onboarding steps (teach), v4 weather (truth timelines, forecast, road/glass state)
-const DEFAULT_SAVE = () => ({ v: SAVE_V, seed: (Date.now() % 100000) + 1, money: 8000, debt: 250000, night: 1, rep: 0, up: {}, tape: false, finished: false, odo: 48213, visited: [0], fuel: 14, body: 0, lamps: 0, station: 0, best: 0, deliveries: 0, races: 0, seenTutorial: false, heardUnknown: 0, pos: null, temp: 70, clock: NIGHT_START, contract: null, teach: {}, paid: 0, wx: null });
+const SAVE_V = 5;                          // v5 vehicles (garage, current car, rental, per-car paint/upgrades/fuel/damage/finance); v1 money/debt only, v2 the full night, v3 onboarding steps (teach), v4 weather (truth timelines, forecast, road/glass state)
+const DEFAULT_SAVE = () => ({ v: SAVE_V, seed: (Date.now() % 100000) + 1, money: 8000, debt: 250000, night: 1, rep: 0, up: {}, tape: false, finished: false, odo: 48213, visited: [0], fuel: 14, body: 0, lamps: 0, station: 0, best: 0, deliveries: 0, races: 0, seenTutorial: false, heardUnknown: 0, pos: null, temp: 70, clock: NIGHT_START, contract: null, teach: {}, paid: 0, wx: null, car: 'kitsune', rental: null, cars: { kitsune: { paint: 'factory', up: {}, fuel: 14, body: 0, lamps: 0, fin: 0 } } });
 // Reading a slot reports junk instead of hiding it, so a damaged save can be recovered from the backup.
 function readSlot(key) {
   let text = null;
@@ -3585,7 +4210,7 @@ function loadSave() {
 }
 // Runtime jobs reference catalog objects. Every storage path uses the catalog index.
 function storedContract(c) {
-  return c ? { c: CARGO.indexOf(c.cargo), dest: c.dest, pay: c.pay, time: c.time, integrity: c.integrity, base: c.base, tbase: c.tbase, wx: c.wx, wxl: c.wxl } : null;
+  return c ? { c: CARGO.indexOf(c.cargo), dest: c.dest, pay: c.pay, time: c.time, integrity: c.integrity, base: c.base, tbase: c.tbase, wx: c.wx, wxl: c.wxl, size: c.size ?? 1 } : null;
 }
 function normalizeSave(raw) {
   const job = raw.contract;
@@ -3602,10 +4227,11 @@ function normalizeSave(raw) {
     best: num(raw.best, 0, 1e9, 0), deliveries: num(raw.deliveries, 0, 1e6, 0) | 0, races: num(raw.races, 0, 1e6, 0) | 0, seenTutorial: raw.seenTutorial === true, heardUnknown: num(raw.heardUnknown, 0, 99, 0) | 0,
     pos: raw.pos && raw.pos.s <= 72000000 && [raw.pos.s, raw.pos.u, raw.pos.yaw].every(v => typeof v === 'number' && isFinite(v)) ? { s: Math.max(30, raw.pos.s), u: clamp(raw.pos.u, -38, 6), yaw: raw.pos.yaw } : null,
     temp: num(raw.temp, 40, 140, 70), clock: num(raw.clock, NIGHT_START, DAWN + OVERTIME_MAX - 1, NIGHT_START), paid: num(raw.paid, 0, 1e8, 0),   // paid: loan paid early tonight (MWAH r2; older saves have none)
-    contract: cargo && Number.isInteger(job.dest) && job.dest > 0 && job.dest <= 9999 ? { cargo, dest: raw.contract.dest, pay: num(raw.contract.pay, 0, 1e7, 0), time: num(raw.contract.time, -1e4, 1e4, 0), integrity: num(raw.contract.integrity, 0, 1, 1),
+    contract: cargo && Number.isInteger(job.dest) && job.dest > 0 && job.dest <= 9999 ? { cargo, dest: raw.contract.dest, pay: num(raw.contract.pay, 0, 1e7, 0), time: num(raw.contract.time, -1e4, 1e4, 0), size: num(raw.contract.size, 1, 3, 1) | 0, integrity: num(raw.contract.integrity, 0, 1, 1),
       ...(isFinite(raw.contract.base) && isFinite(raw.contract.wx) ? { base: num(raw.contract.base, 0, 1e7, 0), tbase: num(raw.contract.tbase, 0, 1e4, 0), wx: num(raw.contract.wx, 1, 1.75, 1), wxl: String(raw.contract.wxl ?? 'Clear').slice(0, 40) } : {}) } : null,
     // v3: onboarding steps done; a v2 player who already saw the first night skips them all
     wx: raw.wx && typeof raw.wx === 'object' && !Array.isArray(raw.wx) ? raw.wx : null,   // v4: sanitised field by field in wxLoad; older saves get the model's weather
+    ...normalizeCars(raw),   // v5: older saves migrate to the starter alone, carrying their upgrades, fuel and damage
     teach: raw.teach && typeof raw.teach === 'object' ? Object.fromEntries(TEACH.filter(t => raw.teach[t.id] === true).map(t => [t.id, true])) : raw.seenTutorial === true ? Object.fromEntries(TEACH.map(t => [t.id, true])) : {},
   };
 }
@@ -3613,6 +4239,7 @@ function writeSave() {
   if (FIXED_SEED || G.testing) return;
   const P = G.P;
   const c = G.contract, night = !G.dawned;                     // after dawn the next night starts fresh
+  stashCar();
   const out = { ...P, v: SAVE_V, fuel: G.fuel, body: dmg.body, lamps: dmg.lamps, temp: dmg.temp, money: Math.round(G.money), debt: Math.round(G.debt), odo: G.odo, station: G.lastStation,
     pos: night && (state === 'playing' || state === 'paused') && isFinite(car.s) ? { s: car.s, u: car.u, yaw: car.yaw - roadFrame(car.s, {}).h } : null,
     clock: night ? G.clock : NIGHT_START, paid: night ? Math.round(G.paidNight) : 0, contract: night ? storedContract(c) : null, wx: wxSaveBlock() };
@@ -3840,6 +4467,23 @@ function contractOffers(stIndex) {
     const pay = Math.round(dist / 1000 * PRICES.courierPerKm * cargo.pay * (1 + G.P.rep * 0.06) / 100) * 100;
     offers.push({ cargo, dest, dist, timeMax: time, pay });
   }
+  return adaptOffers(offers, stIndex);
+}
+// VEHICLES economy: loads sized to the garage, a long haul for a grown garage, VIP rates. Only reads offers v1.5.1 made.
+function adaptOffers(offers, stIndex) {
+  const own = G.P.cars ? ownedCars() : ['kitsune'], maxSlots = Math.max(...own.map(id => CARS[id].cargo)), worth = garageWorth(), vip = vipMult();
+  if (maxSlots <= 1 && worth === 0) return offers;
+  const r = mulberry(G.P.seed * 53 + stIndex * 4211 + G.P.night * 29);
+  if (worth >= 450000) {   // long haul: three service areas on, a VIP client
+    const pool = CARGO.filter(c => (!c.rep || G.P.rep >= c.rep) && !offers.some(o => o.cargo === c)), cargo = pool[Math.floor(r() * pool.length)], dest = stIndex + 3;
+    while (road.stations.length <= dest + 1) planRoad(road.planEnd + 20000);
+    const dist = stationGeo(road.stations[dest]).mid - stationGeo(road.stations[stIndex]).mid;
+    offers.push({ cargo, dest, dist, timeMax: contractTime(dist, cargo), pay: Math.round(dist / 1000 * PRICES.courierPerKm * cargo.pay * (1 + G.P.rep * 0.06) / 100) * 100, haul: true });
+  }
+  for (const [k, o] of offers.entries()) {
+    o.size = k === 0 ? 1 : 1 + Math.floor(r() * maxSlots);   // every board has a load every car can carry (no dead board in a small car)
+    o.pay = Math.round(o.pay * SIZE_PAY[o.size] * vip / 100) * 100;
+  }
   return offers;
 }
 function contractPay(c) {
@@ -3867,7 +4511,7 @@ function earn(v, why) {
 }
 // MWAH r2 (Malek): loan money paid at a service area during the night counts toward tonight's dawn payment,
 // so spending the wallet below the due afterwards cannot undo it. dawnDue(): tonight's total and what is still open.
-function dawnDue() { const total = Math.min(G.debt + G.paidNight, PRICES.dawnPayment); return { total, left: Math.max(0, total - G.paidNight) }; }
+function dawnDue() { const total = Math.min(G.debt + G.paidNight, PRICES.dawnPayment + (G.P?.cars ? carMinNow() : 0)); return { total, left: Math.max(0, total - G.paidNight) }; }
 function payLoan(requested, dawn = false) {
   const v = Math.min(requested, G.debt);
   if (!(v > 0)) return;
@@ -3881,7 +4525,7 @@ function popCash(v) { const el = $('cash-money'); el.classList.remove('pop', 'po
 function addHeat(v, why) {
   if (G.relaxed) return;
   const before = G.heat;
-  G.heat = clamp(G.heat + v, 0, 5);
+  G.heat = clamp(G.heat + v * SPEC.heat, 0, 5);
   if (Math.floor(G.heat) > Math.floor(before) && why) feed(`Police attention: ${why}`, 'warn');
 }
 function policeNear(range) { return traffic.some(t => t.kind === 'police' && Math.abs(t.s - car.s) < range); }
@@ -4207,7 +4851,7 @@ function fogDensity(w, high, lamps = 0) {
 const visibilityM = (w, high, lamps) => 1.73 / fogDensity(w, high, lamps);   // metres at which fog has swallowed 95% of a dark shape
 function gripNow() {
   const w = G.weather, rk = G.relaxed ? 0.6 : 1;
-  let mu = 1.05 * (1 - w.wet * 0.24) * (1 - w.rain * 0.06);
+  let mu = 1.05 * SPEC.mu * (1 - w.wet * 0.24 * SPEC.wetK) * (1 - w.rain * 0.06 * SPEC.wetK);
   if (G.P.up.tires) mu *= 1.04 + w.wet * 0.1;
   mu *= 1 - (w.puddle ?? 0) * 0.08;                                 // FIX1-7: standing water on the road: the puddled step below wet
   mu *= (1 - (w.snowpack ?? 0) * 0.45 * rk) * (1 - (w.ice ?? 0) * 0.5 * rk);   // the ladder: dry > wet > puddled > snow > ice
@@ -4420,7 +5064,7 @@ function finaleStep(dt) {
     feed('Loan paid off. The road is yours now.', 'good', 5000);
   }
 }
-function closeStation() { menu.open = false; $('station').classList.remove('show'); if (state === 'playing' && G.P) writeSave(); }
+function closeStation() { closeGarageView(); menu.open = false; $('station').classList.remove('show'); if (state === 'playing' && G.P) writeSave(); }
 function menuItems() {
   const st = menu.station, items = [];
   const need = Math.max(0, tankSize() - G.fuel), fuelCost = Math.ceil(need * PRICES.fuel / 10) * 10;
@@ -4435,11 +5079,12 @@ function menuItems() {
       if (fuelItem) items.push(fuelItem);
     }
     const pct = Math.round(Math.max(dmg.body, dmg.lamps) * 100);
-    if (pct > 0) { const cost = pct * PRICES.repairPct; items.push({ label: `Repair body and lamps, ${pct}% damage`, price: yen(cost), dis: G.money < cost, act: () => { spend(cost); dmg.body = 0; dmg.lamps = 0; dmg.temp = 82; SFX.chime(); feed('Repaired', 'good'); } });
+    if (pct > 0) { const cost = Math.round(pct * PRICES.repairPct * carScale(curCar()) / 10) * 10; items.push({ label: `Repair body and lamps, ${pct}% damage`, price: yen(cost), dis: G.money < cost, act: () => { spend(cost); dmg.body = 0; dmg.lamps = 0; dmg.temp = 82; SFX.chime(); feed('Repaired', 'good'); } });
       if (G.money < cost && owedNow() > 0) items.push({ label: 'Repair on credit (added to the loan)', price: yen(cost * 1.5), act: () => { G.debt += cost * 1.5; dmg.body = 0; dmg.lamps = 0; dmg.temp = 82; SFX.chime(); feed('Repaired on credit', 'warn'); } }); }   // never stranded with a wreck and no cash
     if (!G.contract) items.push({ label: 'Courier board', price: `${menu.offers.length} jobs`, act: () => { menu.page = 'jobs'; menu.sel = 0; } });
     else items.push({ label: `Job: ${G.contract.cargo.name} to ${road.stations[G.contract.dest].name}`, price: G.cruise ? 'no rush' : mmss(G.contract.time), dis: true });
     items.push({ label: 'Garage parts', price: `${UPGRADES.filter(u => !G.P.up[u.id]).length} for sale`, act: () => { menu.page = 'parts'; menu.sel = 0; } });
+    items.push({ label: 'Car garage', price: `${ownedCars().length} of ${CAR_IDS.length} cars`, act: () => { menu.page = 'garage'; menu.sel = 0; } });
     if (!G.P.tape) items.push({ label: 'Cassette: Aoi Circuit', price: yen(PRICES.tape), dis: G.money < PRICES.tape, act: () => { spend(PRICES.tape); G.P.tape = true; SFX.chime(); feed('New tape in the glovebox. R to play it.', 'good', 3600); } });
     const dd = dawnDue();
     if (!G.relaxed && dd.left > 0 && G.money >= 1000) {   // pay tonight's due early: it counts at dawn whatever the wallet does next
@@ -4453,20 +5098,143 @@ function menuItems() {
   } else if (menu.page === 'jobs') {
     for (const o of menu.offers) {
       const st2 = road.stations[o.dest];
-      items.push({ label: `${o.cargo.name} → ${st2.name}, ${(o.dist / 1000).toFixed(1)} km${G.cruise ? '' : ', ' + mmss(wxTimeFor(o.timeMax))}${(o.cargo.tight ?? 1) < 0.95 ? ', rush' : ''}${o.cargo.frag >= 1.2 ? ', fragile' : ''}`, price: yen(wxPayFor(o.pay)), act: () => {
-        G.contract = { cargo: o.cargo, dest: o.dest, pay: wxPayFor(o.pay), time: wxTimeFor(o.timeMax), integrity: 1, base: o.pay, tbase: o.timeMax, wx: WX.pay.mult, wxl: WX.pay.label };   // weather pay locks in now and can only rise
+      const big = (o.size ?? 1) > CARS[curCar()].cargo;
+      items.push({ label: `${o.size > 1 ? `${o.size}× ` : ''}${o.cargo.name} → ${st2.name}, ${(o.dist / 1000).toFixed(1)} km${G.cruise ? '' : ', ' + mmss(wxTimeFor(o.timeMax))}${(o.cargo.tight ?? 1) < 0.95 ? ', rush' : ''}${o.cargo.frag >= 1.2 ? ', fragile' : ''}${o.haul ? ', long haul' : ''}${big ? `, needs ${o.size} slots` : ''}`, price: yen(wxPayFor(o.pay)), dis: big, act: () => {
+        G.contract = { cargo: o.cargo, dest: o.dest, pay: wxPayFor(o.pay), time: wxTimeFor(o.timeMax), integrity: 1, base: o.pay, tbase: o.timeMax, wx: WX.pay.mult, wxl: WX.pay.label, size: o.size ?? 1 };   // weather pay locks in now and can only rise
         if (o.cargo.hot) addHeat(1.2, 'unmarked cargo');
         SFX.chime(); feed(`Job taken: ${o.cargo.name} to ${st2.name} SA`, 'good'); closeStation();
       } });
     }
     items.push({ label: 'Back', price: '', act: () => { menu.page = 'main'; menu.sel = 0; } });
   } else if (menu.page === 'parts') {
-    for (const u of UPGRADES) items.push(G.P.up[u.id] ? { label: `${u.name} (fitted)`, price: '', dis: true } : { label: `${u.name}, ${u.note}`, price: yen(u.price), dis: G.money < u.price, act: () => { spend(u.price); G.P.up[u.id] = true; SFX.cash(2); feed(`${u.name} fitted`, 'good'); writeSave(); } });
+    for (const u of UPGRADES) { const price = partPrice(u); items.push(G.P.up[u.id] ? { label: `${u.name} (fitted)`, price: '', dis: true } : G.P.rental ? { label: `${u.name}: not on a rental`, price: '', dis: true } : { label: `${u.name}, ${u.note}`, price: yen(price), dis: G.money < price, act: () => { spend(price); G.P.up[u.id] = true; SFX.cash(2); feed(`${u.name} fitted to the ${CARS[curCar()].name}`, 'good'); writeSave(); } }); }
     items.push({ label: 'Back', price: '', act: () => { menu.page = 'main'; menu.sel = 0; } });
-  }
+  } else garageItems(items);
   return items;
 }
+// VEHICLES: the station's car garage. Pages: garage (the line-up), car (one car: drive, buy, finance, rent, sell, paint),
+// paint (pick a colour: at purchase or a respray). Changing cars happens here only, parked under the canopy.
+const partPrice = u => Math.round(u.price * carScale(curCar()) / 1000) * 1000;
+// top speeds measured flat-out on the flat in stepCar (VEHICLES handling probe, 19 Dec), rounded to 5
+const CAR_TOP = { kitsune: 190, kei: 150, wagon: 195, sedan: 215, pickup: 195, coupe: 220, sports: 265, super: 285 };
+const carStatLine = id => { const c = CARS[id], s = { ...SPEC_BASE, ...c.spec };
+  return `${c.cls} · ${c.cargo} cargo slot${c.cargo > 1 ? 's' : ''} · ${CAR_TOP[id]} km/h · ${s.tank} L tank`; };
+function garageItems(items) {
+  const go = (page, car) => () => { menu.page = page; menu.car = car ?? menu.car; menu.sel = 0; };
+  const P = G.P, cur = curCar();
+  if (menu.page === 'garage') {
+    menu.back = 'main';
+    for (const id of CAR_IDS) {
+      const c = CARS[id], own = !!P.cars[id], here = id === cur;
+      items.push({ label: `${c.name}  ·  ${c.cls}${here ? (P.rental ? ' (rented tonight)' : ' (driving)') : own ? ' (yours)' : ''}`,
+        price: own || here ? (here ? 'in use' : 'parked') : yen(c.price), act: go('car', id) });
+    }
+    items.push({ label: 'Walk round the garage', price: '', act: () => openGarageView() });
+    items.push({ label: 'Back', price: '', act: go('main') });
+  } else if (menu.page === 'car') {
+    menu.back = 'garage';
+    const id = menu.car, c = CARS[id], own = !!P.cars[id], here = id === cur, rentFee = Math.round(c.price * RENT_RATE / 100) * 100;
+    items.push({ label: c.blurb, price: '', dis: true, note: true });
+    items.push({ label: carStatLine(id), price: '', dis: true, note: true });
+    if (here) items.push({ label: P.rental ? `Rented until dawn, back to the desk then` : `You are driving it`, price: '', dis: true });
+    else if (own) items.push({ label: P.rental ? 'Drive it (after the rental goes back at dawn)' : `Drive the ${c.name}`, price: '', dis: !!P.rental, act: () => { switchCar(id); SFX.chime(); feed(`Keys to the ${c.name}`, 'good'); menu.page = 'main'; menu.sel = 0; } });
+    if (!own && !here) {
+      const down = Math.ceil(c.price * DOWN);
+      items.push({ label: `Buy outright`, price: yen(c.price), dis: G.money < c.price, act: () => { menu.buy = 'cash'; go('paint', id)(); } });
+      items.push({ label: `Finance: ${yen(down)} down, the rest to your loan (+${yen(Math.round(c.price * (1 - DOWN) * CAR_MIN_RATE / 100) * 100)} a night)`, price: yen(down), dis: G.money < down, act: () => { menu.buy = 'fin'; go('paint', id)(); } });
+      if (G.money < down) items.push({ label: `Not enough cash yet: ${yen(down - G.money)} short of the down payment`, price: '', dis: true, note: true });
+      items.push({ label: P.rental ? 'Rent it tonight (one rental at a time)' : 'Rent it for tonight, back at dawn', price: yen(rentFee), dis: !!P.rental || G.money < rentFee, act: () => { rentCar(id); SFX.chime(); menu.page = 'main'; menu.sel = 0; } });
+    }
+    if (own) {
+      items.push({ label: 'Respray', price: yen(Math.round(RESPRAY * carScale(id) / 1000) * 1000), dis: !!P.rental && here, act: () => { menu.buy = 'respray'; go('paint', id)(); } });
+      if (id === 'kitsune') items.push({ label: 'Not for sale: this one is yours for good', price: '', dis: true, note: true });
+      else { settleFin(); const back = Math.round(c.price * SELL_BACK), fin = P.cars[id].fin || 0;
+        items.push({ label: `Sell back at 60%${fin > 0 ? `, ${yen(Math.min(back, fin))} of it clears its loan` : ''}`, price: yen(back), dis: !!P.rental, act: () => { menu.confirm = id; go('sell', id)(); } }); }
+    }
+    items.push({ label: 'Back', price: '', act: go('garage') });
+  } else if (menu.page === 'sell') {
+    menu.back = 'car';
+    const id = menu.car;
+    items.push({ label: `Sell the ${CARS[id].name} for ${yen(Math.round(CARS[id].price * SELL_BACK))}?`, price: '', dis: true, note: true });
+    items.push({ label: 'Yes, sell it', price: '', act: () => { sellCar(id); SFX.cash(2); menu.page = 'garage'; menu.sel = 0; } });
+    items.push({ label: 'No, keep it', price: '', act: go('car') });
+  } else if (menu.page === 'paint') {
+    menu.back = 'car';
+    const id = menu.car, mode = menu.buy, rs = Math.round(RESPRAY * carScale(id) / 1000) * 1000, cost = mode === 'respray' ? rs : mode === 'fin' ? Math.ceil(CARS[id].price * DOWN) : CARS[id].price;
+    const now = P.cars[id]?.paint;
+    for (const pt of PAINT_SET) items.push({ label: pt.name + (pt.id === now ? ' (now)' : ''), price: mode === 'respray' ? yen(rs) : '', swatch: pt.hex, dis: G.money < cost || (mode === 'respray' && pt.id === now),
+      act: () => {
+        if (mode === 'respray') { spend(rs, `Resprayed ${pt.name}`); P.cars[id].paint = pt.id; if (id === curCar() && typeof rebuildPlayerCar === 'function') rebuildPlayerCar(); writeSave(); SFX.chime(); go('car', id)(); }
+        else if (buyCar(id, pt.id, mode === 'fin')) { SFX.cash(4); feed(`The ${CARS[id].name} is yours. Keys in hand.`, 'good', 4000); menu.page = 'main'; menu.sel = 0; }
+      }, hover: pt.id });
+    items.push({ label: 'Back', price: '', act: go('car') });
+  }
+}
+// VEHICLES: station garage walk-around. A view, not a drive: your cars parked nose-out in a row of bays beside the canopy,
+// under a corrugated back wall with pink and cyan neon. ← → walks to the next car, Esc/Backspace goes back to the garage menu.
+// No physics runs while it is open (the station menu already holds the car still).
+const GARAGE = { open: false, group: null, idx: 0, yaw: 0, t: 0, ids: [] };
+function openGarageView() {
+  GARAGE.ids = [...new Set([curCar(), ...ownedCars()])]; GARAGE.idx = 0; GARAGE.t = 0; GARAGE.z = 0; GARAGE.open = true;
+  // a closed room of its own, 60 m under the station: it never meets the forecourt, the kiosk or the scenery
+  const grp = new THREE.Group(), bay = 3.4, n = GARAGE.ids.length;
+  grp.position.set(car.x, car.y - 60, car.z); scene.add(grp); grp.updateMatrixWorld(true);
+  // local frame: cars nose to +x in a row along z; back wall at -x, roll-up shutters at +x, end walls past the camera's reach
+  const B = new Builder(), wallX = -5.8, frontX = 4.8, z0 = -bay / 2 - 3.2, z1 = (n - 1) * bay + bay / 2 + 3.2, zc = (z0 + z1) / 2, zl = z1 - z0, H = 4.6;
+  // VEHICLES P2: painted wall (garage_wall, 1024 x 320, one repeat per 3.2 wall heights) and floor (garage_floor: one tile per bay,
+  // its yellow edge lines framing each car). Without the sheets, the code-drawn wall, corrugation and bay lines stay.
+  const wallTex = window.ME_TEX?.garage_wall ? TEX.garage_wall ?? loadTex('garage_wall') : null, floorTex = window.ME_TEX?.garage_floor ? TEX.garage_floor ?? loadTex('garage_floor') : null;
+  const fx0 = -4.8, fxl = 5.6;   // floor tile across x: the bay from the back of the tyre stacks to past the nose
+  B.box((wallX + frontX) / 2, -0.01, zc, frontX - wallX, 0.02, zl, C(0x2a2b2e), { skip: floorTex ? '+y' : '' });   // concrete floor
+  if (!floorTex) for (let k = 0; k <= n; k++) B.box(-1.6, 0.012, k * bay - bay / 2, 5.0, 0.01, 0.1, C(0xc8a428));   // yellow bay lines
+  B.box(wallX, H / 2, zc, 0.2, H, zl, C(0x3a3e46), { skip: wallTex ? '+x' : '' });                     // back wall
+  if (!wallTex) for (let z = z0; z < z1; z += 0.36) B.box(wallX + 0.11, H / 2, z, 0.02, H, 0.06, C(0x2a2d34));      // corrugation
+  const W1 = C(0xffffff), painted = (tex, quad) => { const P = new Builder(); quad(P); const m = new THREE.Mesh(P.geometry(), ps1(new THREE.MeshLambertMaterial({ vertexColors: true, map: tex }))); grp.add(m); };
+  if (wallTex) painted(wallTex, P => { const x = wallX + 0.1, u = z => (z - z0) / (H * 3.2); P.quad([x, 0, z1], [x, 0, z0], [x, H, z0], [x, H, z1], W1, [[u(z1), 0], [u(z0), 0], [u(z0), 1], [u(z1), 1]]); });
+  if (floorTex) painted(floorTex, P => { const u = x => (x - fx0) / fxl, v = z => (z + bay / 2) / bay; P.quad([wallX + 0.1, 0, z0], [wallX + 0.1, 0, z1], [frontX - 0.1, 0, z1], [frontX - 0.1, 0, z0], W1, [[u(wallX + 0.1), v(z0)], [u(wallX + 0.1), v(z1)], [u(frontX - 0.1), v(z1)], [u(frontX - 0.1), v(z0)]]); });
+  B.box(frontX, H / 2, zc, 0.2, H, zl, C(0x34373e));                                                    // shutters, rolled down
+  for (let y = 0.2; y < H; y += 0.16) B.box(frontX - 0.11, y, zc, 0.02, 0.03, zl, C(0x272a30));       // shutter slats
+  for (const z of [z0, z1]) B.box((wallX + frontX) / 2, H / 2, z, frontX - wallX, H, 0.2, C(0x383b42)); // end walls
+  B.box((wallX + frontX) / 2, H, zc, frontX - wallX, 0.2, zl, C(0x1c1d22));                            // roof
+  for (let z = z0 + 1.5; z < z1; z += 3) B.box(0, H - 0.2, z, frontX - wallX, 0.16, 0.12, C(0x2a2c32)); // roof beams
+  for (let k = 0; k < n; k++) { B.box(wallX + 0.25, 0.9, k * bay, 0.3, 0.5, 0.9, C(0x1e1e22)); B.box(wallX + 0.25, 1.25, k * bay, 0.34, 0.2, 0.9, C(0x2a2a30)); }   // tyre stacks
+  const wall = new THREE.Mesh(B.geometry(), ps1(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })));
+  grp.add(wall);
+  const neon = (z0, z1, y, col) => { const m = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, z1 - z0), new THREE.MeshBasicMaterial({ color: col })); m.position.set(wallX + 0.16, y, (z0 + z1) / 2); if (!wallTex) grp.add(m);   // the painted wall carries its own tubes; the light stays
+    const l = new THREE.PointLight(col, 6, 9, 1.4); l.position.set(wallX + 1.2, y - 0.2, (z0 + z1) / 2); grp.add(l); };
+  neon(-bay / 2 + 0.3, (n - 1) * bay / 2 - 0.2, 3.5, 0xff4a9a); neon((n - 1) * bay / 2 + 0.2, n * bay - bay / 2 - 0.3, 3.5, 0x40d8e8);
+  neon(-bay / 2 + 0.3, n * bay - bay / 2 - 0.3, 3.82, 0xff8ac0);
+  const amb = new THREE.AmbientLight(0x5a5c78, 1.4); grp.add(amb);
+  const fill = new THREE.PointLight(0xffd8a8, 4, 12, 1.2); fill.position.set(1.5, 3.6, (n - 1) * bay / 2); grp.add(fill);
+  GARAGE.cars = GARAGE.ids.map((id, k) => { const m = makeCarBody(id, G.P.rental?.id === id ? 'factory' : G.P.cars[id]?.paint); m.position.set(-2.0, 0, k * bay); m.rotation.y = Math.PI / 2; m.userData.front.visible = false; grp.add(m); return m; });
+  GARAGE.group = grp; GARAGE.bay = bay;
+  $('station').classList.remove('show'); $('garage-cap').classList.add('show'); garageCaption();
+}
+function closeGarageView() {
+  if (!GARAGE.open) return;
+  GARAGE.open = false; scene.remove(GARAGE.group); disposeTree(GARAGE.group); GARAGE.group = null; GARAGE.cars = null;
+  $('garage-cap').classList.remove('show'); if (menu.open) { $('station').classList.add('show'); renderMenu(); }
+}
+function garageCaption() {
+  const id = GARAGE.ids[GARAGE.idx], c = CARS[id], e = G.P.rental?.id === id ? G.P.rental : G.P.cars[id], p = paintOf(e?.paint);
+  $('gc-name').textContent = c.name; $('gc-sub').textContent = `${c.cls} · ${p.name}${id === curCar() ? (G.P.rental ? ' · rented tonight' : ' · driving') : ''}`;
+  $('gc-nav').textContent = `${GARAGE.idx + 1} / ${GARAGE.ids.length}`;
+}
+function garageInput() {
+  if (wasPressed('left') || wasPressed('up')) { GARAGE.idx = (GARAGE.idx + GARAGE.ids.length - 1) % GARAGE.ids.length; SFX.tick(); garageCaption(); }
+  if (wasPressed('right') || wasPressed('down')) { GARAGE.idx = (GARAGE.idx + 1) % GARAGE.ids.length; SFX.tick(); garageCaption(); }
+  if (wasPressed('back') || wasPressed('pause') || wasPressed('interact') || wasPressed('select')) { SFX.click(); closeGarageView(); }
+}
+// camera: a slow walk round the focused car, eye height, under the neon
+function garageCamera(dt) {
+  GARAGE.t += dt; const g = GARAGE.group, k = GARAGE.idx;
+  GARAGE.z += (k * GARAGE.bay - GARAGE.z) * Math.min(1, dt * 4);
+  const a = Math.sin(GARAGE.t * 0.25) * 0.38, r = 5.2, lx = -2.0 + Math.cos(a) * r, lz = GARAGE.z + Math.sin(a) * r;
+  const p = new THREE.Vector3(lx, 1.55, lz).applyMatrix4(g.matrixWorld), q = new THREE.Vector3(-2.0, 0.65, GARAGE.z).applyMatrix4(g.matrixWorld);
+  camera.position.copy(p); camera.rotation.order = 'XYZ'; camera.lookAt(q);
+}
 function renderMenu() {
+  $('station').classList.toggle('garage', menu.page === 'garage');
   menu.items = menuItems();
   menu.sel = clamp(menu.sel, 0, menu.items.length - 1);
   const st = menu.station;
@@ -4476,6 +5244,8 @@ function renderMenu() {
   menu.items.forEach((it, k) => {
     const row = document.createElement('div'); row.className = 'row' + (k === menu.sel ? ' sel' : '') + (it.dis ? ' dis' : '');
     const a = document.createElement('span'); a.textContent = it.label; const b = document.createElement('span'); b.className = 'price'; b.textContent = it.price;
+    if (it.note) row.classList.add('note');
+    if (it.swatch !== undefined) { const sw = document.createElement('i'); sw.className = 'sw'; sw.style.background = it.swatch === null ? 'linear-gradient(135deg,#c9c2b0 50%,#8a8478 50%)' : '#' + it.swatch.toString(16).padStart(6, '0'); a.prepend(sw); }
     row.append(a, b); row.dataset.click = k; row.onclick = () => { menu.sel = k; menuChoose(); };
     list.append(row);
   });
@@ -4583,7 +5353,7 @@ function physicsStep(dt, input) {
     power: (P.up.engine ? 1.14 : 1) * (dmg.body >= 1 ? 0.18 : 1 - Math.max(0, dmg.body - 0.6) * 0.6) * (overheat ? 0.8 : 1),
     brakes: P.up.brakes ? 1.2 : 1, pull: dmg.body > 0.25 ? (dmg.body - 0.25) * 0.0015 * dmg.pullSign : 0,
     ...(() => { const q = aquaAt(speed), w = G.weather, rel = Math.sin((w.windDir ?? 0) - car.yaw), ex = 1 + (regionBlend(car.s).coast ?? 0) * 0.35;
-      return { aqua: q.k, aquaPull: q.pull, windF: -(w.gust ?? 0) * (w.gust ?? 0) * rel * ex * SPEC.m * 1.1 * (0.55 + Math.min(1, speed / 40)) * (G.relaxed ? 0.6 : 1) }; })(),   // weather: puddles under the wheels, gusts on the flank
+      return { aqua: Math.min(1, q.k * SPEC.aquaK), aquaPull: q.pull, windF: -(w.gust ?? 0) * (w.gust ?? 0) * rel * ex * SPEC.m * 1.1 * SPEC.windK * (0.55 + Math.min(1, speed / 40)) * (G.relaxed ? 0.6 : 1) }; })(),   // weather: puddles under the wheels, gusts on the flank
     canStart: G.fuel > 0, noFuel: G.fuel <= 0,
     onStart: () => { SFX.start(); }, onShift: () => SFX.shift(),
   };
@@ -4642,11 +5412,11 @@ function handleImpact(im, dt) {
   const lateral = (c.cx - car.x) * Math.cos(car.yaw) - (c.cz - car.z) * Math.sin(car.yaw);
   if (vt > 2.5 && vn < 5) {                                    // scraping along something
     car.scrape = Math.max(car.scrape, Math.min(1, vt / 22));
-    dmg.body = Math.min(1, dmg.body + vt * 0.00009 * (G.P.up.armor ? 0.6 : 1));
+    dmg.body = Math.min(1, dmg.body + vt * 0.00009 * SPEC.frag * (G.P.up.armor ? 0.6 : 1));
     if (Math.random() < 0.6) spawnSparks(c.cx, car.y + 0.35, c.cz, 2 + Math.floor(vt / 8), car.vx * 0.6, car.vz * 0.6);
   }
   if (vn < 0.5) return;
-  const d = impactDamage(vn, localF, { armor: G.P.up.armor ? 0.6 : 1, lateral });
+  const d = impactDamage(vn, localF, { armor: SPEC.frag * (G.P.up.armor ? 0.6 : 1), lateral });
   G.lastImpact = { vn, d, kind: im.kind };
   if (car.contactCd <= 0) {
     if (vn < 4) SFX.thud(vn); else SFX.crunch(vn);
@@ -4689,11 +5459,12 @@ function gpEdge(i) { const gp = navigator.getGamepads?.()?.[0]; const now = !!gp
 
 function update(dt) {
   G.time += dt;
+  if (GARAGE.open) { garageInput(); car.vx *= 0.9; car.vz *= 0.9; car.w = 0; return; }
   if (menu.open) {
     if (wasPressed('down')) { menu.sel = Math.min(menu.items.length - 1, menu.sel + 1); SFX.tick(); renderMenu(); }
     if (wasPressed('up')) { menu.sel = Math.max(0, menu.sel - 1); SFX.tick(); renderMenu(); }
     if (wasPressed('interact') || wasPressed('hand') || wasPressed('select')) menuChoose();   // pad A arrives as Enter via padBridge (a gpEdge here chose twice)
-    if (wasPressed('back')) { if (menu.page !== 'main') { menu.page = 'main'; menu.sel = 0; renderMenu(); } else closeStation(); }
+    if (wasPressed('back')) { if (menu.page !== 'main') { menu.page = ['garage', 'car', 'paint', 'sell'].includes(menu.page) ? menu.back ?? 'main' : 'main'; menu.sel = 0; renderMenu(); } else closeStation(); }
     car.vx *= 0.9; car.vz *= 0.9; car.w = 0;
     return;
   }
@@ -4767,7 +5538,7 @@ function update(dt) {
   let prompt = '';
   if (st) {
     const z = stationGeo(st).zone;
-    G.heat = Math.max(0, G.heat - dt * (G.pursuer ? 0 : 0.3));
+    G.heat = Math.max(0, G.heat - dt * (G.pursuer ? 0 : 0.3 * SPEC.cool));
     if (car.s > z.s0 && car.s < z.s1 && car.u > z.u0 && car.u < z.u1) {
       if (speed < 2.5) { prompt = `E  ${st.name} Service Area: fuel, repairs, courier jobs`; if (wasPressed('interact')) { openStation(st); setPrompt(''); return; } }
       else prompt = 'Stop under the canopy';
@@ -4797,7 +5568,7 @@ function dawnCheck() {
 function burnFuel(ds, throttle, dt) {
   if (!car.engineOn) return;
   const before = G.fuel, low = tankSize() * 0.15;
-  G.fuel = Math.max(0, G.fuel - (ds * (0.0012 + throttle * 0.0022) + dt * 0.0006) * (G.relaxed ? 0.5 : 1));
+  G.fuel = Math.max(0, G.fuel - (ds * (0.0012 + throttle * 0.0022) + dt * 0.0006) * SPEC.burn * (G.relaxed ? 0.5 : 1));
   if (before >= low && G.fuel < low) { const nx = road.stations.find(x => stationGeo(x).mid > car.s); feed(`Fuel low, ${G.fuel.toFixed(1)} L.${nx ? ` ${nx.name} SA in ${((stationGeo(nx).mid - car.s) / 1000).toFixed(1)} km` : ''}`, 'warn', 4500, () => G.fuel > 0 && G.fuel < low); }
   if (G.fuel <= 0) { car.engineOn = false; feed(`Engine coughs and dies. Out of fuel. Hold E for a tow${G.relaxed ? ' (free in relaxed)' : ''}.`, 'bad', 5000, () => G.fuel <= 0); }
 }
@@ -4825,7 +5596,7 @@ function stepPolice(dt, speed) {
   if (G.relaxed) return;
   const p = G.pursuer;
   if (!p) {
-    G.heat = Math.max(0, G.heat - dt * 0.03);
+    G.heat = Math.max(0, G.heat - dt * 0.03 * SPEC.cool);
     if (G.heat >= 1.5) {
       const cop = traffic.find(t => t.kind === 'police' && Math.abs(t.s - car.s) < 140);
       if (cop) startPursuit(cop);
@@ -4932,6 +5703,7 @@ function nightEnd() {
   score = Math.max(0, Math.round(G.earned));
   const n = G.P.night;
   G.P.night++;
+  stashCar(); returnRental();
   G.P.best = Math.max(G.P.best, score);
   writeSave();
   const free = G.debt <= 0;
@@ -4993,7 +5765,7 @@ function buildVisuals() {
     transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
   sparks.frustumCulled = false; sparks.userData.p = []; scene.add(sparks);
   // the player's car and its headlights
-  playerMesh = makePlayerCar(); scene.add(playerMesh);
+  playerMesh = makePlayerCar(); playerMesh.userData.carId = 'kitsune'; playerMesh.userData.paint = 'factory'; scene.add(playerMesh);
   lightRig = new THREE.Group(); scene.add(lightRig);
   carFill = new THREE.PointLight(0x9fb0d0, 0, 12, 1.2); carFill.position.set(-2.4, 3.6, -2.2); lightRig.add(carFill);
   for (const side of [-1, 1]) {
@@ -5583,6 +6355,8 @@ function reset() {
   G.weather = WX_DEF();
   while (road.stations.length <= G.lastStation + 4) planRoad(road.planEnd + 20000);
   dmg.body = G.P.body; dmg.lamps = G.P.lamps; dmg.temp = G.P.temp; dmg.pullSign = 1;
+  if (G.P.rental && G.P.rental.night < G.P.night) G.P.rental = null;   // a rental saved past its dawn has gone back
+  enterCar(curCar()); dmg.temp = G.P.temp;
   G.clock = G.P.clock; G.dawned = false; G.saveT = 5; G.paidNight = G.P.paid ?? 0; G.overtime = false;
   if (G.P.contract && G.P.contract.dest >= G.lastStation && road.stations[G.P.contract.dest]) G.contract = G.P.contract;   // the job you were on, with the clock where you left it
   placeAtStation(road.stations[G.lastStation]);
@@ -5649,7 +6423,7 @@ function draw(dt) {
   const body = playerMesh.userData.body;
   body.rotation.set(-gradePitch + car.pitch, 0, car.roll * 0.8); body.position.y = car.heave * 0.5;
   const sp = carSpeed(), fwd = car.vx * fx + car.vz * fz;
-  for (const wh of playerMesh.userData.wheels) { wh.spin.rotation.x += fwd / 0.3 * dt; if (wh.front) wh.pivot.rotation.y = car.delta; }
+  for (const wh of playerMesh.userData.wheels) { wh.spin.rotation.x += fwd / SPEC.r * dt; if (wh.front) wh.pivot.rotation.y = car.delta; }
   playerMesh.userData.tailMat.color.setScalar(state === 'playing' && isHeld('down') && fwd > 0.5 ? 1.0 : G.lights ? 0.5 : 0.18);
   if (car.gear === -1) playerMesh.userData.tailMat.color.setRGB(1, 1, 1);
   const lampsOK = 1 - dmg.lamps * 0.75, flick = dmg.lamps > 0.5 && Math.sin(time * 37) > 0.6 ? 0.3 : 1;
@@ -5657,8 +6431,11 @@ function draw(dt) {
   for (const l of [headL, headR]) { l.intensity = lampLvl * (hb ? 90 : 55); l.distance = hb ? 150 * (G.P.up.lamps ? 1.35 : 1) : 80; l.angle = hb ? 0.36 : 0.46; l.target.position.y = hb ? 0.3 : -0.9; l.decay = 1.35; }
   HEAD.uHeadPos.value.set(car.x, car.y, car.z); HEAD.uHeadDir.value.set(Math.sin(car.yaw), Math.cos(car.yaw));
   HEAD.uHeadAmt.value = lampLvl * 2.6; HEAD.uHeadRange.value = hb ? 150 * (G.P.up.lamps ? 1.35 : 1) : 80; HEAD.uHeadCos.value = hb ? 0.975 : 0.955;
-  playerMesh.userData.front.visible = G.lights;
-  const cockpit = G.cam === 'cockpit' && state !== 'title';
+  const ud = playerMesh.userData; ud.front.visible = G.lights;
+  if (ud.lampMesh) ud.lampMesh.visible = G.lights;
+  if (ud.lamp) { const t = ud.tailMat.color.r, braking = t > 0.9; if (!G.lights && !braking) ud.tailMat.color.setScalar(0); ud.lamp.value.set(lampLvl * 2.4, braking ? 3.2 : G.lights ? 1.5 : 0); }
+  ud.loads?.forEach((m, k) => m.visible = !!G.contract && k === clamp(G.contract.size ?? 1, 1, 3) - 1);
+  const cockpit = G.cam === 'cockpit' && state !== 'title' && !GARAGE.open;
   document.body.classList.toggle('chase', !cockpit);
   playerMesh.visible = !cockpit; carFill.intensity = cockpit ? 0 : 9;
   // head motion from the car: small, damped, scaled down by reduced motion
@@ -5672,7 +6449,7 @@ function draw(dt) {
     camera.rotation.order = 'XYZ';
     camera.lookAt(tp.x, tp.y + T[5], tp.z);
   } else if (cockpit) {
-    const ex = -0.36, ey = 1.07, ez = -0.12;
+    const [ex, ey, ez] = SPEC.eye ?? [-0.36, 1.07, -0.12];
     camera.position.set(car.x + lx * (ex + hx) + fx * (ez + hz), car.y + ey + hy, car.z + lz * (ex + hx) + fz * (ez + hz));
     camera.rotation.set(0, 0, 0); camera.rotation.order = 'YXZ';
     camera.rotation.y = car.yaw + Math.PI; camera.rotation.x = gradePitch - car.pitch * 0.6 * motion; camera.rotation.z = -car.roll * 0.35 * motion;
@@ -5682,12 +6459,13 @@ function draw(dt) {
     let dy = car.yaw - _chaseYaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
     _chaseYaw += dy * Math.min(1, dt * 5);
     const vo = window.ME?.view, vy = _chaseYaw + (vo?.yaw ?? 0);
-    const cx = Math.sin(vy), cz = Math.cos(vy), back = vo?.dist ?? 6.6 + Math.min(1.2, sp * 0.02);
-    camera.position.set(car.x - cx * back, car.y + (vo?.h ?? 2.45), car.z - cz * back);
+    const cx = Math.sin(vy), cz = Math.cos(vy), back = vo?.dist ?? 6.6 + (SPEC.hl - 2.12) * 1.4 + Math.min(1.2, sp * 0.02);
+    camera.position.set(car.x - cx * back, car.y + (vo?.h ?? 2.45 + (SPEC.camH ?? 0)), car.z - cz * back);
     camera.rotation.order = 'XYZ';
     if (vo?.pos) { camera.position.set(...vo.pos); camera.lookAt(...vo.at); }   // debug: a free camera for proof shots
     else if (vo) camera.lookAt(car.x, car.y + 0.6, car.z); else camera.lookAt(car.x + cx * 4, car.y + 0.9, car.z + cz * 4);
   }
+  if (GARAGE.open) garageCamera(dt);
   sky.position.copy(camera.position);
   // dome fix: drawSky ran before the camera was placed this frame, so after a long jump (a teleport, a resume, a station exit) the
   // 960 m cloud sphere still sat on last frame's camera and showed its dark outside for a frame. Re-centre the sky on this camera.
@@ -5707,9 +6485,11 @@ function draw(dt) {
   near.sort((a, b) => a[0] - b[0]);
   lightPool.forEach((pl, k) => { const n = near[k]; if (!n) { pl.intensity = 0; return; } const l = n[1]; pl.position.set(l.x, l.y - (l.strong ? 1.6 : 0.4), l.z); pl.color.set(l.color); pl.distance = l.strong ? 34 : l.tunnel ? 14 : 26; pl.intensity = (l.strong ? 16 : l.tunnel ? 18 : 55) * (l.worn && Math.sin(time * 23) > 0.85 ? 0.2 : 1); });
   // cockpit light: sodium sweeps across the dash as lamps pass overhead, tunnels pulse
-  let lightAmt = 0; const lc = new THREE.Color(0, 0, 0);
-  for (const [d, l] of near.slice(0, 4)) { const k = Math.max(0, 1 - Math.sqrt(d) / (l.tunnel ? 10 : 24)); lightAmt += k; lc.add(new THREE.Color(l.color).multiplyScalar(k)); }
+  let lightAmt = 0, lampSide = 0, lampAhead = 0; const lc = new THREE.Color(0, 0, 0);
+  for (const [d, l] of near.slice(0, 4)) { const k = Math.max(0, 1 - Math.sqrt(d) / (l.tunnel ? 10 : 24)); lightAmt += k; lc.add(new THREE.Color(l.color).multiplyScalar(k)); lampSide -= k * ((l.x - car.x) * lx + (l.z - car.z) * lz); lampAhead += k * ((l.x - car.x) * fx + (l.z - car.z) * fz); }
   if (lightAmt > 0) lc.multiplyScalar(1 / lightAmt);
+  // the light comes from where the lamps are, so the shadows in the vents and under the brow swing as each one goes by
+  if (lightAmt > 0) { const side = clamp(lampSide / lightAmt / 9, -0.6, 0.6), ahead = clamp(lampAhead / lightAmt / 9, -1, 1); cockLight.position.set(side, 1, -ahead).setLength(1.2).add(cockLight.target.position); }
   cockLight.color.copy(lightAmt > 0 ? lc : new THREE.Color(0xffa050)); cockLight.intensity = Math.min(0.94, lightAmt * 0.82) + w.flash * 2;
   cockAmbient.intensity = 1.85 + w.flash * 8;   // MWAH: dash, pillars and wheel read as shapes, not one black slab
   // traffic and other moving things
@@ -5811,7 +6591,7 @@ function draw(dt) {
 }
 // replaces renderer.render in the frame: PS1 world at low res, then the cockpit crisp on top
 function renderFrame() {
-  const cockpit = G.cam === 'cockpit' && state !== 'title';
+  const cockpit = G.cam === 'cockpit' && state !== 'title' && !GARAGE.open;
   postMat.uniforms.dither.value = settings.crt ? 1 : 0;
   if (cockpit && (Math.floor(G.time * 60) % 2 === 0 || !mirrorRT.rendered)) {
     const rv = rainLines.visible;                                    // FIX1-7: restore what draw() decided (canopy shelter, tunnel), never re-derive it
@@ -5821,7 +6601,7 @@ function renderFrame() {
   }
   renderer.setRenderTarget(worldRT); renderer.render(scene, camera);
   renderer.setRenderTarget(null); renderer.render(postScene, postCam);
-  if (cockpit) { renderer.autoClear = false; renderer.clearDepth(); renderer.render(COCK.scene, COCK.camera); renderer.autoClear = true; }
+  if (cockpit) { renderer.autoClear = false; renderer.clearDepth(); renderer.shadowMap.enabled = true; renderer.render(COCK.scene, COCK.camera); renderer.shadowMap.enabled = false; renderer.autoClear = true; }
 }
 
 // =============================================================================
@@ -5908,7 +6688,7 @@ function renderSettings() {
 // ROUND 1: settings panel, credits and changes, save export/import, first-night tips, objective line,
 // controller bridge, focus-loss pause
 // =============================================================================
-const VERSION = '1.5.2', VERSION_DATE = '19 Dec 2026';
+const VERSION = '1.6.0', VERSION_DATE = '23 Dec 2026';
 const CHANGES = [
   ['1.4.4', '13 Dec 2026', ['Near-miss and race banners are transparent again', 'Restored the original cash, goal and notification backgrounds']],
   ['1.4.3', '12 Dec 2026', ['Dimmer cockpit lighting at night', 'UI Size in Display settings: Classic (default), Revamped or Custom (50% to 200%)',
@@ -5966,6 +6746,9 @@ const CREDITS = [
 // { img: 'photo' } is one photo across the panel, { imgs: ['a', 'b'] } is a row of photos side by side. hero (optional) is the
 // big photo at the top; with no hero the title is printed instead.
 const NEWS = [
+  { v: '1.6.0', date: '23 Dec 2026', title: 'the vehicles update', body: [
+    "hello beoble... vehicles update is here. finally. u can buy cars now. 8 of them. yes 8.\nevery car is its own thing btw, own cockpit, own dash, own wheel, own sound, own handling. not reskins. i made sure.\nthe lineup:\n1. kitsune 86, ur starter. unsellable. she stays.\n2. tanuki pony, kei truck, 150k, 2 cargo slots, money printer\n3. hakone estate, wagon, 300k, grip in any weather\n4. kagero silhouette, sedan, 450k, police barely notice u\n5. ox rancher, pickup, 600k, 3 cargo slots, thirsty\n6. tsubame rs, coupe, 900k, drift machine\n7. raijin gt, sports, 1.3m, twin turbo, fragile\n8. kirin zero, supercar, 2m, top speed, maximum police attention, glass bones\nu can rent a car for a night if ur broke but curious, upgrade tyres/engine/lights per car, respray paint at purchase or in the garage, and walk around ur collection at the station like a proud dad.\ncar loans exist too, 20% down, rest goes into ur debt pool. yes more debt. this game is about debt. what did u expect.\ncontracts pay more as ur cars get pricier so the kirin doesnt take 900 years of 40k jobs. ur welcome.\nalso the dashboards are real 3d now, vents and everything. no more 2d air conditioners. mwah.",
+  ] },
   { v: '1.5.0', date: '15 Dec 2026', title: 'the weather update', hero: 'hero-weather-update', body: [
     "hello beoble... this is written by me (the creator) not the ai that made this game (yes, the game is ai genned) anyway welcome to... the first content update, the weather update. The weather update primarily does one thing. You guessed it, WEATHER!1!!!1!!1 So theres some cool features added with the fact that there's weather, but first let's just show the types of weather:\n1. clear (nothing pretty much, clear skies, more fun surprises, you'll see.)\n2. light rain, is simply light rain\n3. heavy rain is light rain but heavier (what a surprise)\n4. fog is... fog. its foggy. ooo lalal fogogogogogogog !!\n5. storm is.. storm, with lightnning and stuff. just a storm honestly\n6. snow. its snowy now. the snow goes on the windshield and stuff. wowowowow.\n7. heatwave, its hot, no kidding, i need wata.\n",
     { img: 'fog-chase' },
@@ -5980,16 +6763,27 @@ const NEWS = [
   ] },
 ];
 const NEWS_WEATHER_FNV = 0x6aa5d5a0;   // test: FNV-1a of Malek's verbatim text (CHANGELOG-ENTRY-WEATHER-VERBATIM.txt minus the photo marker)
-function newsHTML() {
+function newsHTML(only = NEWS[0]) {
   const esc = x => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const img = (n, cls, alt = '') => window.ME_NEWS?.[n] ? `<img class="${cls}" src="${window.ME_NEWS[n]}" alt="${esc(alt)}" data-n="${n}">` : '';
-  return NEWS.map(e => `<section class="nw-e"><p class="pv">Version ${esc(e.v)} · ${esc(e.date)}</p>`
+  return [only].map(e => `<section class="nw-e"><p class="pv">Version ${esc(e.v)} · ${esc(e.date)}</p>`
     + (e.hero && window.ME_NEWS?.[e.hero] ? img(e.hero, 'nw-hero', e.title) : `<h2 class="nw-title">${esc(e.title)}</h2>`)
     + e.body.map(b => typeof b === 'string' ? `<p class="nw-t">${esc(b.replace(/^\s+|\s+$/g, ''))}</p>`   // whitespace at a photo seam only
       : b.img ? img(b.img, 'nw-img') : `<div class="nw-row" style="--n:${b.imgs.length}">${b.imgs.map(n => img(n, 'nw-img')).join('')}</div>`).join('')
     + '</section>').join('');
 }
-const PANEL = { open: null, sel: 0, from: null };
+// CHANGELOG MENU (Malek 18 Dec): opening lands on the newest update; Back goes to the list of every update, title at the
+// left, date at the far right; Enter opens one, Back returns to the list, Back again closes. NEWS entries keep their
+// verbatim text and photos; older updates (CHANGES) open as their notes.
+const NEWS_LIST = () => [...NEWS.map((e, i) => ({ kind: 'news', i, v: e.v, date: e.date, title: e.title })),
+  ...CHANGES.filter(([v]) => !NEWS.some(e => e.v === v)).map(([v, date, l], i) => ({ kind: 'notes', i: CHANGES.findIndex(c => c[0] === v), v, date, title: `Version ${v}`, sub: l[0] }))];
+function newsEntryHTML(it) {
+  const esc = x => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  if (it.kind === 'news') return newsHTML(NEWS[it.i]);
+  const [v, d, l] = CHANGES[it.i];
+  return `<section class="nw-e"><p class="pv">Version ${esc(v)} · ${esc(d)}</p><h2 class="nw-title">Version ${esc(v)}</h2><ul class="nw-notes">${l.map(x => `<li>${esc(x)}</li>`).join('')}</ul></section>`;
+}
+const PANEL = { open: null, sel: 0, from: null, news: 'entry', entry: 0 };
 const pct = v => Math.round(v * 100) + '%';
 const onOff = v => v ? 'On' : 'Off';
 // grouped like a real options menu: rows render in this order, with a header wherever `sec` changes
@@ -6058,7 +6852,7 @@ function toggleFullscreen() {
   const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
   Promise.resolve(p).catch(() => feed('Fullscreen is not allowed here (the Game Vibes window sets it)', 'warn')).finally(() => setTimeout(renderPanel, 200));
 }
-function openPanel(which) { PANEL.open = which; PANEL.sel = 0; $('panel').classList.add('show'); renderPanel(); SFX.click(); }
+function openPanel(which) { PANEL.open = which; PANEL.sel = 0; if (which === 'news') { PANEL.news = 'entry'; PANEL.entry = 0; PANEL.shown = null; } $('panel').classList.add('show'); renderPanel(); SFX.click(); }
 function closePanel() { PANEL.open = null; $('panel').classList.remove('show'); }
 function renderPanel() {
   const box = $('panel-body');
@@ -6074,8 +6868,16 @@ function renderPanel() {
     $('panel-ft').innerHTML = '<kbd>Esc</kbd> back';
   } else if (PANEL.open === 'news') {
     $('panel-h').textContent = 'Changelog';
-    if (!box.querySelector('.nw-e')) box.innerHTML = newsHTML();
-    $('panel-ft').innerHTML = '<kbd>↑</kbd><kbd>↓</kbd> Scroll · <kbd>←</kbd><kbd>→</kbd> Page · <kbd>Esc</kbd> Back';
+    const list = NEWS_LIST(), sc = document.querySelector('#panel > div');
+    if (PANEL.news === 'list') {
+      box.innerHTML = `<div class="nw-list">${list.map((it, k) => `<button class="nw-li${k === PANEL.sel ? ' sel' : ''}" data-k="${k}"><span class="nw-lt">${it.kind === 'news' ? it.title : it.title}${k === 0 ? '<em>latest</em>' : ''}</span><span class="nw-ld">${it.date}</span></button>`).join('')}</div>`;
+      PANEL.shown = 'list'; box.querySelector('.nw-li.sel')?.scrollIntoView({ block: 'nearest' });
+      $('panel-ft').innerHTML = '<kbd>↑</kbd><kbd>↓</kbd> Choose · <kbd>Enter</kbd> Read · <kbd>Esc</kbd> Close';
+    } else {
+      const key = 'e' + PANEL.entry;
+      if (PANEL.shown !== key) { box.innerHTML = `<button class="nw-back" id="nw-back"><span>‹</span> All updates</button>` + newsEntryHTML(list[PANEL.entry]); sc.scrollTop = 0; PANEL.shown = key; }
+      $('panel-ft').innerHTML = '<kbd>↑</kbd><kbd>↓</kbd> Scroll · <kbd>←</kbd><kbd>→</kbd> Page · <kbd>Esc</kbd> All updates';
+    }
   } else if (PANEL.open === 'import') {
     $('panel-h').textContent = 'Import Save';
     if (!$('imp-text')) box.innerHTML = `<p class="pc">Paste a save code below, or choose a .json file. It replaces the current save.</p><textarea id="imp-text" rows="6" spellcheck="false"></textarea>
@@ -6126,8 +6928,15 @@ function panelInput() {
     return false;
   }
   if (PANEL.open === 'import') { if (pressed('Escape')) { PANEL.open = 'settings'; renderPanel(); } return true; }
+  if (PANEL.open === 'news' && PANEL.news === 'entry' && (pressed('Escape') || pressed('Backspace'))) { PANEL.news = 'list'; PANEL.sel = PANEL.entry; renderPanel(); SFX.click(); return true; }
+  if (PANEL.open === 'news' && PANEL.news === 'list') {
+    const n = NEWS_LIST().length;
+    if (pressed('ArrowUp') || pressed('KeyW')) { PANEL.sel = (PANEL.sel + n - 1) % n; renderPanel(); SFX.tick(); }
+    if (pressed('ArrowDown') || pressed('KeyS')) { PANEL.sel = (PANEL.sel + 1) % n; renderPanel(); SFX.tick(); }
+    if (pressed('Enter') || pressed('Space') || pressed('KeyE')) { PANEL.entry = PANEL.sel; PANEL.news = 'entry'; renderPanel(); SFX.click(); return true; }
+  }
   if (pressed('Escape') || pressed('Backspace') || (PANEL.open === 'info' && pressed('KeyI')) || (PANEL.open === 'news' && pressed('KeyU')) || (PANEL.open === 'settings' && pressed('KeyO'))) { closePanel(); return true; }
-  if (PANEL.open === 'news') {   // a long read: arrows scroll (held keeps scrolling), left/right and PgUp/PgDn page, Home/End jump
+  if (PANEL.open === 'news' && PANEL.news === 'entry') {   // a long read: arrows scroll (held keeps scrolling), left/right and PgUp/PgDn page, Home/End jump
     const sc = document.querySelector('#panel > div'), pg = Math.round(sc.clientHeight * 0.85), now = performance.now();
     const dir = (_held.has('ArrowDown') || _held.has('KeyS') ? 1 : 0) - (_held.has('ArrowUp') || _held.has('KeyW') ? 1 : 0);
     if (pressed('ArrowDown') || pressed('KeyS') || pressed('ArrowUp') || pressed('KeyW')) { PANEL.holdT = now; sc.scrollTop += (pressed('ArrowDown') || pressed('KeyS') ? 1 : -1) * 70; }
@@ -6154,6 +6963,8 @@ document.addEventListener('click', e => {
   if (e.target.id === 'to-settings') openPanel('settings');
   if (e.target.id === 'to-info') openPanel('info');
   if (e.target.closest?.('#to-news')) openPanel('news');
+  if (e.target.closest?.('#nw-back')) { PANEL.news = 'list'; PANEL.sel = PANEL.entry; renderPanel(); }
+  { const li = e.target.closest?.('#panel .nw-li'); if (li) { PANEL.entry = +li.dataset.k; PANEL.news = 'entry'; renderPanel(); } }
 });
 document.addEventListener('change', e => { if (e.target.id === 'imp-file' && e.target.files[0]) e.target.files[0].text().then(t => { $('imp-msg').textContent = importSave(t) || 'Loaded.'; }); });
 // leaving the window mid-drive pauses it: alt-tab never costs a crash or a job
@@ -6672,9 +7483,9 @@ function runTests() {
     const rc = new THREE.Raycaster(), solid = COCK.scene.children.filter(o => !(o.material?.transparent));
     const blockers = new Set(), clear = pts.every(v => { const d = v.clone().sub(cam.position).normalize(); rc.set(cam.position, d); const hit = rc.intersectObjects(solid, true)[0]; if (hit && hit.object !== R) blockers.add(hit.object.geometry.type + '@' + hit.object.position.toArray().map(n => n.toFixed(2))); return hit && hit.object === R; });
     check('radio: face fully on screen at 16:9 and nothing (wheel, dash, housing) covers it', onScreen && clear, `onScreen ${onScreen} clear ${clear} ${[...blockers].join(' ')}`);
-    const cw = [new THREE.Vector3(-0.27, 0, 0), new THREE.Vector3(0.27, 0, 0)].map(v => cluster.localToWorld(v).project(cam)), frac = Math.abs(cw[1].x - cw[0].x) / 2;
+    const cw = [-1, 1].map(d => new THREE.Vector3(d * Math.sqrt(0.1605 ** 2 - CL.foot ** 2), CL.foot, 0)).map(v => cluster.localToWorld(v).project(cam)), frac = Math.abs(cw[1].x - cw[0].x) / 2;
     cam.aspect = keepAsp; cam.updateProjectionMatrix();
-    const g = clusterTex.userData.hi.getContext('2d'), lum = () => { const d = g.getImageData(684, 222, 80, 34).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] > 200 && d[i + 1] > 170) n++; return n; };
+    const g = clusterTex.userData.hi.getContext('2d'), lum = () => { const d = g.getImageData(...CL.speed).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] > 200 && d[i + 1] > 170) n++; return n; };
     const base = { rpm: 2000, fuel: 0.5, temp: 0.5, odo: 1234, trip: 1, gear: '3', lights: false, engineOn: true };
     drawCluster({ ...base, kmh: 0 }); const z0 = lum(); drawCluster({ ...base, kmh: 188 }); const z1 = lum();
     check('speedo: big digital km/h readout, cluster spans 30%+ of a 16:9 screen', z1 > z0 + 40 && z0 > 20 && frac > 0.3, `lit px 0:${z0} 188:${z1} width ${(frac * 100).toFixed(0)}%`);
@@ -7052,15 +7863,157 @@ function runTests() {
       out.text = paras.join('') === e.body.filter(b => typeof b === 'string').map(b => b.replace(/^\s+|\s+$/g, '')).join('') && getComputedStyle(body.querySelector('.nw-t')).whiteSpace === 'pre-wrap';
       out.top = sc.scrollTop === 0; press('ArrowDown'); out.down = sc.scrollTop > 0; press('End'); out.end = sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 2;
       press('ArrowLeft'); out.page = sc.scrollTop + sc.clientHeight < sc.scrollHeight - 50; press('Home'); out.home = sc.scrollTop === 0;
-      press('KeyU'); out.closeU = !PANEL.open; press('KeyU'); press('Backspace'); out.closeB = !PANEL.open;   // pad B arrives as Backspace
+      press('KeyU'); out.closeU = !PANEL.open; press('KeyU'); press('Backspace'); out.backList = PANEL.news === 'list'; press('Backspace'); out.closeB = !PANEL.open;   // pad B arrives as Backspace: entry -> list -> closed (Malek 18 Dec)
       const pad = b => ({ buttons: Array.from({ length: 16 }, (_, i) => ({ pressed: i === b, value: +(i === b) })) }), clr = () => { padBridge(pad(-1)); _pressed.clear(); _stepPressed.clear(); };
       clr(); padBridge(pad(3)); out.padTitle = _pressed.has('KeyU'); clr();
       state = 'playing'; padBridge(pad(3)); out.padPlay = !_pressed.has('KeyU'); clr();   // in play Y stays the camera
       state = 'paused'; press('KeyU'); out.paused = PANEL.open === 'news'; closePanel();
       out.menus = $('title').textContent.includes('U Changelog') && !!document.querySelector('#paused #to-news');
     } finally { closePanel(); state = st0; document.querySelectorAll('.screen.show').forEach(x => x.classList.remove('show')); shown.forEach(x => x.classList.add('show')); }
-    check('changelog: U opens it (title and pause), hero first, photos in Malek\'s order, text as written, arrows/End/Home/page scroll, U and pad B close, pad Y opens in menus only',
+    check('changelog: U opens it (title and pause), hero first, photos in Malek\'s order, text as written, arrows/End/Home/page scroll, U closes, pad B goes to the list then closes, pad Y opens in menus only',
       Object.values(out).every(Boolean), JSON.stringify(out)); }
+    { // VEHICLES round (19 Dec): save migration, loans/debt pool, sell-back, rentals at dawn, boundary matrix, adaptive board, per-car physics
+      const keep = { P: JSON.parse(JSON.stringify(G.P)), money: G.money, debt: G.debt, fuel: G.fuel, paid: G.paidNight, body: dmg.body, lamps: dmg.lamps, temp: dmg.temp, car: { ...car }, menu: { open: menu.open, station: menu.station, page: menu.page, offers: menu.offers } };
+      const testingWas = G.testing; G.testing = true;
+      const fresh = () => { G.P = normalizeSave({ ...DEFAULT_SAVE(), seed: G.P.seed }); G.money = 0; G.debt = 0; G.paidNight = 0; enterCar('kitsune'); };
+      try {
+        // v4 save -> v5: starter owned and current, upgrades/fuel/damage carried, debt untouched
+        const v4 = normalizeSave({ v: 4, money: 1234, debt: 99000, up: { engine: true, tires: true }, fuel: 22, body: 0.3, lamps: 0.1 });
+        check('vehicles save: a v4 save migrates to v5 (starter owned and driven, its upgrades, fuel and damage carried, debt untouched)',
+          v4.v === SAVE_V && v4.car === 'kitsune' && !v4.rental && Object.keys(v4.cars).join() === 'kitsune' && v4.cars.kitsune.up.engine && v4.cars.kitsune.up.tires && v4.cars.kitsune.fuel === 22 && v4.cars.kitsune.body === 0.3 && v4.debt === 99000,
+          JSON.stringify(v4.cars));
+        // the starter's physics are exactly v1.5.1's
+        fresh(); const base = { m: 1050, I: 1500, a: 1.1, b: 1.3, h: 0.5, r: 0.3, final: 4.3, red: 7400, brake: 9800, tank: 40, rearB: 15, tq: 150, drag: 0.4, hw: 0.86, hl: 2.12 };
+        check('vehicles: the starter drives on v1.5.1 numbers exactly (every multiplier 1)', Object.entries(base).every(([k, v]) => SPEC[k] === v) && ['mu', 'wetK', 'burn', 'heat', 'cool', 'frag', 'note', 'aquaK', 'windK', 'dcap', 'dlim'].every(k => SPEC[k] === 1) && !SPEC.eye,
+          Object.entries(base).filter(([k, v]) => SPEC[k] !== v).map(([k]) => k).join() || 'all equal');
+        // buy outright / finance: 20% down, the rest joins the ONE debt pool, nightly minimum scales
+        fresh(); G.money = 1e6; buyCar('kei', 'teal', false);
+        const cashOk = G.money === 1e6 - 150000 && G.debt === 0 && curCar() === 'kei' && G.P.cars.kei.paint === 'teal' && SPEC.hl === CARS.kei.spec.hl && car.hl === CARS.kei.spec.hl;
+        fresh(); G.money = 100000; G.debt = 50000; const due0 = dawnDue().total; buyCar('sedan', 'black', true);
+        const finOk = G.money === 100000 - 90000 && G.debt === 50000 + 360000 && G.P.cars.sedan.fin === 360000 && dawnDue().total === PRICES.dawnPayment + 10800 && due0 === PRICES.dawnPayment;
+        check('vehicles loans: cash buy takes the full price; finance takes 20% down, adds the rest to the one debt pool, raises the nightly minimum by 3% of it', cashOk && finOk,
+          `cash ${cashOk}, fin money ${G.money} debt ${G.debt} due ${dawnDue().total}`);
+        // refusal: short of the down payment -> disabled rows and a plain reason, no softlock (Back is live)
+        fresh(); G.money = 50000; menu.page = 'car'; menu.car = 'wagon'; const it = menuItems();
+        check('vehicles boundary: short of the down payment the buy/finance rows are refused with the shortfall shown, Back still works',
+          it.find(x => x.label.startsWith('Buy outright')).dis && it.find(x => x.label.startsWith('Finance')).dis && it.some(x => x.label.includes('short of the down payment')) && it.some(x => x.label === 'Back' && !x.dis),
+          it.map(x => (x.dis ? '-' : '+') + x.label.slice(0, 22)).join(' / '));
+        // sell-back 60%: clears that car's loan share first; selling the driven car hands you the next; starter never sells
+        fresh(); G.money = 200000; buyCar('wagon', 'factory', true); G.paidNight = 0; const d0 = G.debt; sellCar('wagon');
+        const sellOk = G.money === 200000 - 60000 + (180000 - 180000) && G.debt === d0 - 180000 && curCar() === 'kitsune' && !G.P.cars.wagon;
+        fresh(); G.money = 400000; buyCar('wagon', 'factory', false); const m1 = G.money; sellCar('wagon'); const cashSell = G.money === m1 + 180000 && G.debt === 0;
+        fresh(); const starter = sellCar('kitsune') === false && G.P.cars.kitsune;
+        check('vehicles sell-back: 60% of price, the car\'s own loan share is cleared first, the rest is cash; the driven car hands you the next; the starter cannot be sold',
+          sellOk && cashSell && starter, `fin sell ${sellOk}, cash sell ${cashSell}, starter kept ${!!starter}`);
+        // Malek 19 Dec (relayed by Mr. Tux 11:28 AM EET): the starter is unsellable, and the car names are final
+        fresh(); G.money = 5e6; menu.page = 'car'; menu.car = 'kitsune'; const kRows = menuItems().map(x => x.label);
+        const kNoSell = !kRows.some(l => /^Sell/.test(l)) && kRows.some(l => l.startsWith('Not for sale')), kRefuse = sellCar('kitsune') === false && !!G.P.cars.kitsune && curCar() === 'kitsune';
+        buyCar('kei', 'factory', false); enterCar('kei'); const kFromOther = sellCar('kitsune') === false && !!G.P.cars.kitsune;
+        check('vehicles starter: the Kitsune can never be sold (no sell row on its page, sellCar refuses while driving it or another car)', kNoSell && kRefuse && kFromOther,
+          `no row ${kNoSell}, refuse ${kRefuse}, from kei ${kFromOther}`);
+        const NAMES = { kitsune: 'Kitsune 86', kei: 'Tanuki Pony', wagon: 'Hakone Estate', sedan: 'Kagero Silhouette', pickup: 'Ox Rancher', coupe: 'Tsubame RS', sports: 'Raijin GT', super: 'Kirin Zero' };
+        check('vehicles names: the eight final names (Malek via Mr. Tux, 19 Dec) are the ones the shop, garage and HUD read', CAR_IDS.length === 8 && CAR_IDS.every(id => CARS[id].name === NAMES[id]), CAR_IDS.map(id => CARS[id].name).join(', '));
+        // overpayment: paying the pool to zero zeroes every car's loan share and the extra minimum (never negative)
+        fresh(); G.money = 1e6; buyCar('pickup', 'factory', true); G.money = 1e6; G.debt = 1000; settleFin();
+        check('vehicles overpayment: a pool smaller than the car loans scales the car shares down (minimum never exceeds what is owed)', G.P.cars.pickup.fin === 1000 && carMinNow() <= 100, `fin ${G.P.cars.pickup.fin}, min ${carMinNow()}`);
+        // rental: 5% fee, its own car tonight, back at dawn with no further charge; the owned car is restored
+        fresh(); G.money = 100000; rentCar('super'); const rentOk = G.money === 0 && curCar() === 'super' && G.P.rental?.night === G.P.night && SPEC.tq === CARS.super.spec.tq;
+        const n0 = G.P.night, m0 = G.money; stashCar(); G.P.night++; returnRental(true);
+        check('vehicles rental: ~5% of price for one night, gone at dawn with no charge beyond the fee, your own car back', rentOk && !G.P.rental && curCar() === 'kitsune' && G.money === m0 && SPEC.tq === 150, `rent ${rentOk}, after ${curCar()} ${G.money}`);
+        G.P.night = n0;
+        // reload with a rental saved past its dawn: the rental is gone
+        fresh(); G.P.rental = { id: 'coupe', night: 3, paint: 'factory', up: {}, fuel: 40, body: 0, lamps: 0 }; G.P.night = 5;
+        const reload = normalizeSave(JSON.parse(JSON.stringify(G.P))); const stale = !reload.rental;
+        check('vehicles rental: a save carrying a rental past its dawn returns it on load', stale, `rental night ${reload.rental?.night}, night ${reload.night}`);
+        // broke + empty in every car: the station still offers fuel on credit while money is owed (and at owed 0 with a dead tank)
+        const brokeAll = CAR_IDS.every(id => { fresh(); G.P.cars[id] = G.P.cars[id] ?? { paint: 'factory', up: {}, fuel: 0, body: 0, lamps: 0, fin: 0 }; switchCar(id); G.money = 0; G.fuel = 0; G.debt = 5000; menu.page = 'main'; menu.station = road.stations[1]; menu.offers = [];
+          const a = menuItems().some(x => x.label.startsWith('Fuel on credit') && !x.dis); G.debt = 0; const b = menuItems().some(x => x.label.startsWith('Fuel on credit') && !x.dis); return a && b; });
+        check('vehicles boundary: broke with an empty tank, every car still gets fuel on credit (owed or not, the dead-tank rule)', brokeAll, '');
+        // repair scales with price; the starter keeps v1.5.1's rate
+        fresh(); dmg.body = 0.5; menu.page = 'main'; menu.station = road.stations[1]; menu.offers = []; const rs = menuItems().find(x => x.label.startsWith('Repair')).price;
+        G.P.cars.super = { paint: 'factory', up: {}, fuel: 40, body: 0.5, lamps: 0, fin: 0 }; switchCar('super'); const rx = menuItems().find(x => x.label.startsWith('Repair')).price;
+        check('vehicles repair: cost scales with the car\'s price; the starter is v1.5.1\'s rate', rs === yen(50 * PRICES.repairPct) && parseInt(rx.replace(/\D/g, '')) > 2 * 50 * PRICES.repairPct, `starter ${rs}, super ${rx}`);
+        // adaptive board: a starter-only garage gets v1.5.1's board exactly; a grown garage gets sizes, a long haul and VIP pay; a single-slot job always exists
+        fresh(); const b0 = contractOffers(1).map(o => o.pay + ':' + o.dest).join();
+        G.P.cars = { kitsune: G.P.cars.kitsune }; const same = adaptOffers(contractOffers(1).map(o => ({ ...o })), 1).length === 3;
+        G.P.cars.pickup = { paint: 'factory', up: {}, fuel: 40, body: 0, lamps: 0, fin: 0 }; G.P.cars.coupe = { paint: 'factory', up: {}, fuel: 40, body: 0, lamps: 0, fin: 0 };
+        const grown = contractOffers(1), oneSlot = grown[0].size === 1, haul = grown.some(o => o.haul), richer = grown[0].pay > +b0.split(',')[0].split(':')[0];
+        check('vehicles economy: starter-only board is v1.5.1\'s; a grown garage adds load sizes, a long haul and VIP pay; every board keeps a one-slot job', same && oneSlot && haul && richer && grown.every(o => o.size >= 1 && o.size <= 3),
+          `v151 ${b0} -> ${grown.map(o => o.size + 'x' + o.pay).join(' ')}`);
+        // jobs bigger than the car are refused, not hidden
+        switchCar('coupe'); menu.page = 'jobs'; menu.offers = grown.map((o, k) => k === 1 ? { ...o, size: 2 } : o); const jb = menuItems().filter(x => x.label !== 'Back');
+        check('vehicles cargo: a load bigger than the car\'s slots is shown and refused ("needs N slots")', jb.some(x => x.dis && x.label.includes('needs')) && jb.some(x => !x.dis), jb.map(x => (x.dis ? '-' : '+') + x.label.slice(0, 14)).join(' / '));
+        // garage view: opens a closed room, no driving, Back returns to the menu
+        fresh(); menu.open = true; menu.station = road.stations[1]; menu.page = 'garage'; openGarageView(); const gOpen = GARAGE.open && GARAGE.group && GARAGE.ids[0] === 'kitsune';
+        _stepPressed.add('Backspace'); _pressed.add('Backspace'); garageInput(); _stepPressed.clear(); _pressed.clear();
+        check('vehicles garage: the walk-around opens over the station menu and Back returns to it', gOpen && !GARAGE.open && !GARAGE.group, `open ${gOpen}`);
+        // VEHICLES textures (19 Dec): painted sheets on the seven cars, respray masks only the body grey, round wheels, dash trims, garage wall + floor
+        {
+          const looks = ['kei', 'wagon', 'sedan4', 'pickup', 'coupe', 'sports', 'super'], ids = Object.keys(CARS).filter(id => looks.includes(CARS[id].look));
+          const meshOf = (id, paint) => makeCarBody(id, paint), mapOf = m => { let r = null; m.userData.body.traverse(o => { if (o.isMesh && o.material.map && /car_/.test(Object.keys(TEX).find(k => TEX[k] === o.material.map) || '')) r = o.material; }); return r; };
+          const sheets = ids.map(id => { const m = meshOf(id, 'factory'), mat = mapOf(m), key = mat && Object.keys(TEX).find(k => TEX[k] === mat.map); disposeTree(m); return key === 'car_' + CARS[id].look; });
+          check('vehicles textures: each of the seven new cars wears its own painted sheet (starter keeps car_kitsune)', ids.length === 7 && sheets.every(Boolean) && mapOf(makePlayerCar()).map === TEX.car_kitsune, ids.map((id, k) => id + ':' + sheets[k]).join(' '));
+          // respray: a body-grey texel takes the paint, glass/lamp/rubber texels keep the sheet's colour (the shader's own mask, run here on numbers)
+          const mask = (r, g, b) => { const mx = Math.max(r, g, b), mn = Math.min(r, g, b), ss = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }; return ss(0.08, 0.16, mx) * (1 - ss(0.82, 0.95, mx)) * (1 - ss(0.28, 0.42, (mx - mn) / mx)); };
+          const red = meshOf('pickup', 'red'), u = mapOf(red), fac = meshOf('pickup', 'factory'), uf = mapOf(fac);
+          const grab = mat => { const sh = { uniforms: {}, vertexShader: '#include <project_vertex>', fragmentShader: '#include <map_fragment>' }; mat.onBeforeCompile(sh); return sh.uniforms.uPaint.value; };
+          const pr = grab(u), pf = grab(uf); disposeTree(red); disposeTree(fac);
+          check('vehicles textures: respray tints only body grey (grey 0.6 masked in; glass, red lamp, black tyre, bright glint left alone); factory = sheet as painted',
+            mask(0.6, 0.6, 0.62) > 0.95 && mask(0.1, 0.14, 0.3) < 0.05 && mask(0.8, 0.1, 0.08) < 0.05 && mask(0.08, 0.08, 0.08) < 0.05 && mask(0.97, 0.97, 0.97) < 0.05 && pr.w === 1 && Math.abs(pr.x - C(0xc4382c).r) < 1e-6 && pf.w === 0,
+            `grey ${mask(0.6, 0.6, 0.62).toFixed(2)} glass ${mask(0.1, 0.14, 0.3).toFixed(2)} paint w ${pr.w}/${pf.w}`);
+          // wheels stay round: the side view's px per metre is the same along and up the body (sheet aspect = mesh aspect within 6%)
+          const round = looks.map(l => { const s = SKINCAR[l]; if (!s) return 9; const [x0, y0, x1, y1] = s.rect.side, top = Math.max(...s.type.sections.map(q => q[5])); return ((x1 - x0) / s.type.len) / ((y1 - y0) / top); });
+          check('vehicles textures: painted wheels stay round (side view stretched equally along and up, within 6%)', round.every(r => Math.abs(r - 1) < 0.06), round.map(r => r.toFixed(3)).join(' '));
+          // dash trim: bought car = its fascia on the dash top; starter = v1.5.1 grain back
+          const dashMap = () => _dashMats.find(([, b]) => b === 'dash')[0].map;
+          setCockpitCar('kei'); const kei = dashMap() === TEX.dash_trim_kei; setCockpitCar(ids.find(id => CARS[id].look === 'super')); const sup = dashMap() === TEX.dash_trim_super;
+          setCockpitCar('kitsune'); const back = dashMap() && !/dash_trim/.test(Object.keys(TEX).find(k => TEX[k] === dashMap()) || ''); setCockpitCar(curCar());
+          check('vehicles textures: each bought car shows its dash trim on the dash; the starter gets its own grain back', kei && sup && back, `kei ${kei} super ${sup} starter ${back}`);
+          // VEHICLES FIX: depth is geometry, instruments clear of the spokes, lamps follow the switch, the bed shows the job
+          {
+            const box = o => new THREE.Box3().setFromObject(o), keep = { P: JSON.stringify(G.P.cars), car: G.P.car, rental: G.P.rental, lights: G.lights, contract: G.contract, gear: car.gear };
+            const deep = [], eight = Object.keys(CARS);
+            for (const id of eight) { setCockpitCar(id); const v = Object.values(COCK.vents).flat().find(g => g.visible), th = v && box(v.getObjectByName('vent throat')), bz = v && box(v.getObjectByName('vent bezel')); deep.push(v ? Math.round(1000 * (bz.max.z - th.min.z)) : 0); }
+            check('vehicles fix: every cockpit has real recessed vents, 20 mm or deeper', deep.every(d => d >= 20), deep.join(' ') + ' mm');
+            G.P.rental = null; const seen = {};
+            for (const id of eight.filter(id => CARS[id].look !== 'kitsune')) {
+              G.P.cars[id] = G.P.cars[id] ?? { paint: 'factory', up: {}, fuel: 20, body: 0, lamps: 0, fin: 0 }; G.P.car = id; rebuildPlayerCar(); car.gear = 1;
+              const lv = on => { G.lights = on; G.contract = null; draw(0.001); return [playerMesh.userData.lamp.value.x, playerMesh.userData.lamp.value.y]; }, off = lv(false), on = lv(true);
+              seen[id] = off[0] === 0 && off[1] === 0 && on[0] > 0 && on[1] > 0;
+            }
+            check('vehicles fix: painted lamps are dark with the lights off and lit with them on, all seven', Object.values(seen).every(Boolean), JSON.stringify(seen));
+            const beds = eight.filter(id => BED_LOAD[CARS[id].look]).map(id => { G.P.car = id; rebuildPlayerCar(); return [0, 1, 2, 3].map(n => { G.contract = n ? { cargo: CARGO[0], dest: 1, pay: 1, time: 100, base: 1, tbase: 100, integrity: 1, size: n } : null; draw(0.001); return playerMesh.userData.loads.map(m => +m.visible).join(''); }).join(' '); });
+            check('vehicles fix: the open beds show one crate per cargo slot while a job is aboard, and nothing without one', beds.length === 2 && beds.every(b => b === '000 100 010 001'), beds.join(' | '));
+            const back = normalizeSave({ ...DEFAULT_SAVE(), contract: storedContract({ cargo: CARGO[2], dest: 1, pay: 1, time: 10, integrity: 1, base: 1, tbase: 10, wx: 1, wxl: 'Clear', size: 3 }) }).contract, old = normalizeSave({ ...DEFAULT_SAVE(), contract: { c: 2, dest: 1, pay: 1, time: 10, integrity: 1 } }).contract;
+            check('vehicles fix: a job keeps its load size through a save; an older save loads as one crate', back.size === 3 && old.size === 1, `${back.size} ${old.size}`);
+            G.P.cars = JSON.parse(keep.P); G.P.car = keep.car; G.P.rental = keep.rental; G.lights = keep.lights; G.contract = keep.contract; car.gear = keep.gear; rebuildPlayerCar(); setCockpitCar(curCar());
+          }
+          // garage: painted wall and floor present, the code-drawn corrugation and bay lines gone
+          menu.open = true; menu.station = road.stations[1]; menu.page = 'garage'; openGarageView(); const maps = []; GARAGE.group.traverse(o => { if (o.isMesh && o.material.map) maps.push(o.material.map); });
+          const gw = maps.includes(TEX.garage_wall), gf = maps.includes(TEX.garage_floor); closeGarageView();
+          check('vehicles textures: the garage walk-around has the painted back wall and the tiled painted floor', gw && gf, `wall ${gw} floor ${gf}`);
+        }
+      } finally {
+        closeGarageView(); G.testing = testingWas;
+        G.P = keep.P; G.money = keep.money; G.debt = keep.debt; G.paidNight = keep.paid; enterCar(curCar()); G.fuel = keep.fuel; dmg.body = keep.body; dmg.lamps = keep.lamps; dmg.temp = keep.temp; Object.assign(car, keep.car); Object.assign(menu, keep.menu);
+      }
+    }
+    { // CHANGELOG MENU (Malek 18 Dec): lands on the latest entry; back = list; rows title left, date far right; Enter opens; back = list; back = closed
+      const st0 = state, shown = [...document.querySelectorAll('.screen.show')], o = {};
+      try {
+        shown.forEach(x => x.classList.remove('show')); state = 'title'; $('title').classList.add('show');
+        const press = (...c) => { c.forEach(k => _pressed.add(k)); panelInput(); c.forEach(k => _pressed.delete(k)); };
+        press('KeyU'); o.latest = PANEL.news === 'entry' && PANEL.entry === 0 && $('panel-body').querySelector('.nw-e .pv')?.textContent === `Version ${NEWS[0].v} · ${NEWS[0].date}` && !!$('nw-back');
+        press('Escape'); const rows = [...document.querySelectorAll('#panel .nw-li')]; o.list = PANEL.open === 'news' && PANEL.news === 'list' && rows.length === NEWS_LIST().length;
+        const vn = v => v.split('.').map(Number).reduce((a, x) => a * 1000 + x, 0); o.order = rows.length > 1 && rows[0].querySelector('.nw-lt').textContent.startsWith(NEWS[0].title) && NEWS_LIST().every((it, k) => !k || vn(NEWS_LIST()[k - 1].v) >= vn(it.v));
+        const lay = rows.map(r => { const a = r.getBoundingClientRect(), t = r.querySelector('.nw-lt').getBoundingClientRect(), d = r.querySelector('.nw-ld').getBoundingClientRect(); return t.left - a.left < 24 && a.right - d.right < 24 && t.right <= d.left; });
+        o.leftRight = lay.every(Boolean);
+        press('ArrowDown'); press('ArrowDown'); press('Enter'); o.open2 = PANEL.news === 'entry' && PANEL.entry === 2 && $('panel-body').textContent.includes(NEWS_LIST()[2].v);
+        press('Backspace'); o.back = PANEL.news === 'list' && PANEL.sel === 2; press('Backspace'); o.closed = !PANEL.open && state === 'title';
+        state = 'paused'; press('KeyU'); o.pausedLatest = PANEL.news === 'entry' && PANEL.entry === 0; press('KeyU'); o.pausedClose = !PANEL.open && state === 'paused';
+      } finally { closePanel(); state = st0; document.querySelectorAll('.screen.show').forEach(x => x.classList.remove('show')); shown.forEach(x => x.classList.add('show')); }
+      check('changelog menu: opens on the latest entry, back to the list (title left, date far right, newest first), Enter opens a row, back to list, back closes; pause returns to pause', Object.values(o).every(Boolean), JSON.stringify(o));
+    }
     // panels are opaque (no title ghosting) and the settings panel fits the window, scrolling inside itself
     openPanel('settings'); const pd = document.querySelector('#panel > div'), cs = getComputedStyle(pd), rc = pd.getBoundingClientRect();
     check('visual: settings panel is opaque and fits the window (scrolls inside)', alpha(cs.backgroundColor) === 1 && rc.top >= 0 && rc.bottom <= innerHeight + 1 && cs.overflowY === 'auto', `bg ${cs.backgroundColor}, ${rc.top | 0}..${rc.bottom | 0} of ${innerHeight}, overflow ${cs.overflowY}`);

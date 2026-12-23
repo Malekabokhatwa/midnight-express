@@ -7,7 +7,7 @@
 <p align="center"><i>No destination. No witnesses. Just the road.</i></p>
 
 <p align="center">
-  <img alt="version" src="https://img.shields.io/badge/version-1.5.2-ffb347?style=flat-square&labelColor=16120c">
+  <img alt="version" src="https://img.shields.io/badge/version-1.6.0-ffb347?style=flat-square&labelColor=16120c">
   <img alt="tests" src="https://img.shields.io/badge/tests-171%2F171-6fbf73?style=flat-square&labelColor=16120c">
   <img alt="three.js" src="https://img.shields.io/badge/three.js-0.180-e8e2d0?style=flat-square&labelColor=16120c">
   <img alt="single file" src="https://img.shields.io/badge/build-none%2C%20one%20HTML%20file-e8e2d0?style=flat-square&labelColor=16120c">
